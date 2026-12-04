@@ -9,13 +9,41 @@
   }
 
   function logout() {
-    sessionStorage.removeItem(tokenKey);
-    sessionStorage.removeItem("tscloak_admin_refresh_token");
-    sessionStorage.removeItem("tscloak_admin_id_token");
-    sessionStorage.removeItem("tscloak_admin_client_id");
-    sessionStorage.removeItem("tscloak_admin_post_logout_redirect_uri");
-    sessionStorage.removeItem(userKey);
-    window.location.href = "/idp-admin/";
+    const issuer =
+      sessionStorage.getItem("tscloak_admin_issuer") ||
+      window.location.origin;
+    const clientId =
+      sessionStorage.getItem("tscloak_admin_client_id");
+    const idToken =
+      sessionStorage.getItem("tscloak_admin_id_token");
+    const postLogoutRedirectUri =
+      sessionStorage.getItem("tscloak_admin_post_logout_redirect_uri");
+
+    // Without an OIDC session hint, fall back to the portal login page.
+    if (!clientId || !idToken) {
+      sessionStorage.removeItem(tokenKey);
+      sessionStorage.removeItem("tscloak_admin_refresh_token");
+      sessionStorage.removeItem("tscloak_admin_id_token");
+      sessionStorage.removeItem("tscloak_admin_client_id");
+      sessionStorage.removeItem("tscloak_admin_post_logout_redirect_uri");
+      sessionStorage.removeItem("tscloak_admin_issuer");
+      sessionStorage.removeItem(userKey);
+      window.location.href = "/idp-admin/";
+      return;
+    }
+
+    const params = new URLSearchParams({
+      client_id: clientId,
+      id_token_hint: idToken,
+    });
+
+    if (postLogoutRedirectUri) {
+      params.set("post_logout_redirect_uri", postLogoutRedirectUri);
+    }
+
+    window.location.assign(
+      `${issuer.replace(/\/+$/, "")}/session/end?${params.toString()}`
+    );
   }
 
   async function apiFetch(url, options = {}) {
@@ -706,6 +734,7 @@
   window.Admin = {
     apiFetch,
     showMessage,
+    logout,
   };
 
   document.addEventListener(

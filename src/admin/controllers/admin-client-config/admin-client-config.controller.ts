@@ -47,6 +47,7 @@ export class AdminClientConfigController {
     clientId: string;
     redirectUri: string;
     postLogoutRedirectUri?: string;
+    issuer: string;
   }> {
     /*
      * The Referer is only a preference, never a source of a new redirect URI.
@@ -125,6 +126,7 @@ export class AdminClientConfigController {
       clientId: client.clientId,
       redirectUri,
       postLogoutRedirectUri,
+      issuer: process.env.OIDC_ISSUER ?? apiOrigin,
     };
   }
 

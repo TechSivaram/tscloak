@@ -256,48 +256,36 @@
      * Logout.
      */
     function logout() {
+        if (window.Admin && typeof window.Admin.logout === "function") {
+            window.Admin.logout();
+            return;
+        }
 
-        const idToken =
-            sessionStorage.getItem(
-                "tscloak_admin_id_token"
-            );
+        const issuer =
+            sessionStorage.getItem("tscloak_admin_issuer") ||
+            window.location.origin;
+        const clientId = sessionStorage.getItem("tscloak_admin_client_id");
+        const idToken = sessionStorage.getItem("tscloak_admin_id_token");
 
-        const params =
-            new URLSearchParams();
+        if (!clientId || !idToken) {
+            window.location.href = "/idp-admin/";
+            return;
+        }
 
-        params.set(
-            "post_logout_redirect_uri",
-            sessionStorage.getItem(
-                "tscloak_admin_post_logout_redirect_uri"
-            ) || `${window.location.origin}/idp-admin/`
+        const params = new URLSearchParams({
+            client_id: clientId,
+            id_token_hint: idToken,
+        });
+        const postLogoutRedirectUri = sessionStorage.getItem(
+            "tscloak_admin_post_logout_redirect_uri"
         );
-
-        const clientId =
-            sessionStorage.getItem(
-                "tscloak_admin_client_id"
-            );
-
-        if (clientId) {
-            params.set(
-                "client_id",
-                clientId
-            );
+        if (postLogoutRedirectUri) {
+            params.set("post_logout_redirect_uri", postLogoutRedirectUri);
         }
 
-        if (idToken) {
-
-            params.set(
-                "id_token_hint",
-                idToken
-            );
-        }
-
-
-        /*
-         * End the TSCloak OIDC session.
-         */
-        window.location.href =
-            `/session/end?${params.toString()}`;
+        window.location.assign(
+            `${issuer.replace(/\/+$/, "")}/session/end?${params.toString()}`
+        );
     }
 
 
