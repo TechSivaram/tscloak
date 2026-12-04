@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Controller,
   Get,
   NotFoundException,
@@ -49,29 +48,31 @@ export class AdminClientConfigController {
     redirectUri: string;
     postLogoutRedirectUri?: string;
   }> {
-    const referer = req.get('referer');
-
-    if (!referer) {
-      throw new BadRequestException('Referer header is required');
-    }
-
-    const origin = new URL(referer).origin;
+    /*
+     * The Referer is only a preference, never a source of a new redirect URI.
+     * It is accepted only when its origin already appears in this client's
+     * registered redirect URI list. Otherwise use the API's own public origin.
+     *
+     * main.ts enables Express trust proxy, so protocol reflects the HTTPS
+     * scheme forwarded by Render.
+     */
+    const apiOrigin = `${req.protocol}://${req.get('host')}`;
+    const refererOrigin = this.getRefererOrigin(req.get('referer'));
+    const preferredOrigin = refererOrigin ?? apiOrigin;
 
     const callbackPath =
       portal === 'idp-client-admin'
-        ? origin + '/idp-client-admin/callback.html'
+        ? '/idp-client-admin/callback.html'
         : portal === 'idp-admin'
-          ? origin + '/idp-admin/callback.html'
+          ? '/idp-admin/callback.html'
           : null;
 
-    /*
-     * A clientId resolves the client directly, so an unrecognized
-     * portal value no longer needs to block the request.
-     */
     const client = clientId
       ? await this.clientsService.findByClientId(clientId)
       : callbackPath
-        ? await this.clientsService.findClientForCallback(callbackPath)
+        ? await this.clientsService.findClientForCallback(
+            `${preferredOrigin}${callbackPath}`,
+          )
         : null;
 
     if (!client || !client.enabled) {
@@ -80,111 +81,129 @@ export class AdminClientConfigController {
       );
     }
 
-    /*
-     * client-admin is multi-tenant
-     * (/idp-client-admin/{clientId}/), so a client can have
-     * multiple post-logout redirect URIs registered -
-     * one per tenant path.
-     *
-     * Match on the specific tenant path instead of the
-     * bare portal path to avoid picking the wrong one.
-     */
+    const effectiveOrigin = this.findRegisteredOrigin(
+      client.redirectUris ?? [],
+      preferredOrigin,
+      apiOrigin,
+    );
+
+    if (!effectiveOrigin || !callbackPath) {
+      throw new NotFoundException(
+        'No registered callback URI exists for the Referer domain or the API domain',
+      );
+    }
+
+    const redirectUri = this.findUriForOriginAndPath(
+      client.redirectUris ?? [],
+      effectiveOrigin,
+      callbackPath,
+    );
+
+    if (!redirectUri) {
+      throw new NotFoundException(
+        'No registered callback URI exists for the selected domain',
+      );
+    }
+
     const postLogoutPath =
       portal === 'idp-client-admin'
-        ? origin + `/idp-client-admin/${client.clientId}/`
-        : origin + '/idp-admin/';
+        ? `/idp-client-admin/${client.clientId}`
+        : portal === 'idp-admin'
+          ? '/idp-admin'
+          : null;
+
+    const postLogoutRedirectUri = postLogoutPath
+      ? this.resolvePostLogoutRedirectUri(
+          client.postLogoutRedirectUris ?? [],
+          preferredOrigin,
+          apiOrigin,
+          postLogoutPath,
+        )
+      : undefined;
 
     return {
       clientId: client.clientId,
-
-      redirectUri: this.resolveRedirectUri(client.redirectUris, callbackPath),
-
-      postLogoutRedirectUri: this.resolvePostLogoutRedirectUri(
-        client.postLogoutRedirectUris ?? [],
-        postLogoutPath,
-      ),
+      redirectUri,
+      postLogoutRedirectUri,
     };
   }
 
+  private getRefererOrigin(referer?: string): string | null {
+    if (!referer) {
+      return null;
+    }
+
+    try {
+      const url = new URL(referer);
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+        return null;
+      }
+      return url.origin;
+    } catch {
+      return null;
+    }
+  }
+
   /*
-   * A client may have several redirect URIs registered
-   * (multiple tenants/environments).
-   *
-   * Search the whole list for one matching the expected
-   * callback path instead of assuming index [0].
+   * Return the preferred origin only if it is present in the registered
+   * callback list. Otherwise use the API origin, also only if registered.
    */
-  private resolveRedirectUri(
+  private findRegisteredOrigin(
     redirectUris: string[],
-    callbackPath: string | null,
-  ): string {
-    if (callbackPath) {
-      const match = redirectUris.find((uri) => {
+    preferredOrigin: string,
+    apiOrigin: string,
+  ): string | null {
+    const hasOrigin = (origin: string) =>
+      redirectUris.some((uri) => {
         try {
-          return new URL(uri).toString().includes(callbackPath);
+          return new URL(uri).origin === origin;
         } catch {
           return false;
         }
       });
 
-      if (match) {
-        return match;
-      }
+    if (hasOrigin(preferredOrigin)) {
+      return preferredOrigin;
     }
 
-    return (
-      redirectUris.find((uri) => {
-        try {
-          return new URL(uri).toString().includes('callback.html');
-        } catch {
-          return false;
-        }
-      }) ??
-      redirectUris[0] ??
-      ''
-    );
+    return hasOrigin(apiOrigin) ? apiOrigin : null;
   }
 
-  /*
-   * Same idea as resolveRedirectUri:
-   *
-   * A client may register several post-logout URIs
-   * (one per tenant), so search the whole list.
-   *
-   * Exact match first, then tenant-path prefix.
-   * Do not assume the array only has one useful entry.
-   */
-  private resolvePostLogoutRedirectUri(
-    postLogoutRedirectUris: string[],
-    postLogoutPath: string,
+  private findUriForOriginAndPath(
+    uris: string[],
+    origin: string,
+    path: string,
   ): string | undefined {
-    const exact = postLogoutRedirectUris.find((uri) => {
+    return uris.find((uri) => {
       try {
-        return new URL(uri)
-          .toString()
-          .replace(/\/+$/, '')
-          .toLowerCase()
-          .includes(postLogoutPath.replace(/\/+$/, '').toLowerCase());
+        const parsed = new URL(uri);
+        return (
+          parsed.origin === origin &&
+          this.normalizePath(parsed.pathname) === this.normalizePath(path)
+        );
       } catch {
         return false;
       }
     });
+  }
 
-    if (exact) {
-      return exact;
-    }
+  private normalizePath(path: string): string {
+    return path.replace(/\/+$/, '').toLowerCase() || '/';
+  }
 
+  private resolvePostLogoutRedirectUri(
+    postLogoutRedirectUris: string[],
+    preferredOrigin: string,
+    apiOrigin: string,
+    path: string,
+  ): string | undefined {
     return (
-      postLogoutRedirectUris.find((uri) => {
-        try {
-          return new URL(uri)
-            .toString()
-            .replace(/\/+$/, '')
-            .toLowerCase()
-            .includes(postLogoutPath.replace(/\/+$/, '').toLowerCase());
-        } catch {
-          return false;
-        }
-      }) ?? postLogoutRedirectUris[0]
+      this.findUriForOriginAndPath(
+        postLogoutRedirectUris,
+        preferredOrigin,
+        path,
+      ) ??
+      this.findUriForOriginAndPath(postLogoutRedirectUris, apiOrigin, path)
     );
   }
 }
