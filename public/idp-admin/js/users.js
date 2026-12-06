@@ -313,10 +313,12 @@
           .forEach((item) => {
             if (item !== menu) {
               item.hidden = true;
+              item.closest('.role-picker')?.classList.remove('is-open');
             }
           });
 
         menu.hidden = !menu.hidden;
+        menu.closest('.role-picker')?.classList.toggle('is-open', !menu.hidden);
       });
     });
 
@@ -375,6 +377,7 @@
         if (response && response.ok) {
           Admin.showMessage('User roles updated.');
           menu.hidden = true;
+          menu.closest('.role-picker')?.classList.remove('is-open');
           loadUsers();
         } else {
           Admin.showMessage('Unable to update user roles.', true);
@@ -447,6 +450,7 @@
           .querySelectorAll('.role-picker-menu')
           .forEach((menu) => {
             menu.hidden = true;
+            menu.closest('.role-picker')?.classList.remove('is-open');
           });
       }
     });
