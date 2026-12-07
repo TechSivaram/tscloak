@@ -66,3 +66,16 @@ retaining its configuration.
 The SMART scope allowlist is configuration only at this stage; authorization
 request enforcement, SMART discovery, launch-context handling, PKCE policy and
 FHIR token claims remain separate protocol-integration work.
+
+## Global SMART scope catalogue
+
+TSCloak exposes a provider-wide SMART scope catalogue in
+`src/clients/smart-scopes.ts`. This catalogue describes scopes understood by
+TSCloak; it does not grant them to every Client. Each Client Administrator
+selects a subset in the SMART Configuration page. The API validates selections
+against the catalogue, and the OIDC client adapter exposes only that Client's
+selected SMART scopes to the provider. FHIR resource-server scope metadata is
+also derived from that Client's current SMART configuration.
+
+The catalogue is intentionally static and does not require a database scan of
+all Clients. Client-specific selections are read by client ID.

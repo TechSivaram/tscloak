@@ -31,23 +31,19 @@
             <div class="field-grid"><label class="toggle-field"><input type="checkbox" name="enabled"> Enable SMART for this client</label></div>
           </section>
           <section class="settings-section">
-            <div class="section-heading"><span class="section-number">02</span><div><h3>SMART redirect URLs</h3><p>Register the callback URLs used by SMART applications. Each URL is stored independently.</p></div></div>
-            <div class="field-grid"><label>Allowed SMART redirect URLs<textarea name="redirectUris" placeholder="https://smart.example.com/callback"></textarea><small>One exact HTTPS callback URL per line (localhost may be used for development).</small></label></div>
-          </section>
-          <section class="settings-section">
-            <div class="section-heading"><span class="section-number">03</span><div><h3>Launch modes</h3><p>Select the SMART launch workflows this client supports.</p></div></div>
+            <div class="section-heading"><span class="section-number">02</span><div><h3>Launch modes</h3><p>Select the SMART launch workflows this client supports.</p></div></div>
             <div class="field-grid"><fieldset class="selection-fieldset"><legend>Supported launch types</legend><div class="selection-options">
               <label><input type="checkbox" name="launchTypes" value="launch-standalone"> Standalone launch</label>
               <label><input type="checkbox" name="launchTypes" value="launch-ehr"> EHR launch</label>
             </div></fieldset></div>
           </section>
           <section class="settings-section">
-            <div class="section-heading"><span class="section-number">04</span><div><h3>SMART scopes</h3><p>Enter the SMART scopes allowed for this client. These are additionally restricted by the client's existing OIDC allowed scopes.</p></div></div>
-            <div class="field-grid"><label>Allowed SMART scopes<textarea name="allowedScopes" placeholder="launch
-launch/patient
-openid
-fhirUser
-offline_access"></textarea><small>One scope per line or separated by spaces.</small></label></div>
+            <div class="section-heading"><span class="section-number">03</span><div><h3>SMART redirect URLs</h3><p>Register the callback URLs used by SMART applications. Each URL is stored independently.</p></div></div>
+            <div class="field-grid"><label>Allowed SMART redirect URLs<textarea name="redirectUris" placeholder="https://smart.example.com/callback"></textarea><small>One exact HTTPS callback URL per line (localhost may be used for development).</small></label></div>
+          </section>
+          <section class="settings-section">
+            <div class="section-heading"><span class="section-number">04</span><div><h3>SMART scopes</h3><p>Select the scopes this Client permits from TSCloak's global SMART scope catalogue.</p></div></div>
+            <fieldset class="selection-fieldset"><legend>Allowed SMART scopes</legend><div class="selection-options" id="smartScopeOptions"></div></fieldset>
           </section>
           <section class="settings-section">
             <div class="section-heading"><span class="section-number">05</span><div><h3>FHIR resource audience</h3><p>The primary FHIR resource-server audience for this EMR deployment.</p></div></div>

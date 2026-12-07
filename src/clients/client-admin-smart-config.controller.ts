@@ -16,12 +16,20 @@ import type { AuthenticatedRequest } from 'src/security/types/authenticated-requ
 import { ClientsService } from './clients.service';
 import { ClientSmartConfigDto } from './dto/client-smart-config.dto';
 import { ClientSmartConfig } from './entities/client-smart-config.entity';
+import { SMART_SUPPORTED_SCOPES } from './smart-scopes';
 
 @ApiTags('Client Admin SMART Configuration')
 @Controller('client-admin/smart-config')
 @UseGuards(OidcAuthGuard, RolesGuard)
 export class ClientAdminSmartConfigController {
   constructor(private readonly clientsService: ClientsService) {}
+
+  @Get('catalogue')
+  @Roles('IDP_CLIENT_ADMIN')
+  @ApiOperation({ summary: 'Get TSCloak-supported SMART scopes' })
+  getScopeCatalogue() {
+    return { scopes: SMART_SUPPORTED_SCOPES };
+  }
 
   @Get()
   @Roles('IDP_CLIENT_ADMIN')
@@ -30,7 +38,7 @@ export class ClientAdminSmartConfigController {
   })
   @ApiResponse({
     status: 200,
-    description: 'SMART configuration returned, or null when not configured.',
+    description: 'SMART configuration returned; an explicit unconfigured object is returned when no configuration exists.',
   })
   @ApiResponse({
     status: 403,
@@ -40,7 +48,9 @@ export class ClientAdminSmartConfigController {
     const config = await this.clientsService.getSmartConfigForClient(
       request.user.clientId,
     );
-    return config ? this.toResponse(config) : null;
+    // Always return JSON. Nest/Express can serialize a null handler result as an
+    // empty 200 response, which causes response.json() to fail in the admin UI.
+    return config ? this.toResponse(config) : this.emptyResponse();
   }
 
   @Patch()
@@ -64,8 +74,22 @@ export class ClientAdminSmartConfigController {
     return this.toResponse(config);
   }
 
+  private emptyResponse() {
+    return {
+      configured: false,
+      enabled: false,
+      redirectUris: [],
+      launchTypes: [],
+      allowedScopes: [],
+      fhirAudience: null,
+      createdAt: null,
+      updatedAt: null,
+    };
+  }
+
   private toResponse(config: ClientSmartConfig) {
     return {
+      configured: true,
       enabled: config.enabled,
       redirectUris: (config.redirectUris ?? []).map((item) => item.value),
       launchTypes: config.launchTypes ?? [],

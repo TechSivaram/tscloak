@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { ClientsService } from '../../../clients/clients.service';
+import { SMART_SUPPORTED_SCOPES } from '../../../clients/smart-scopes';
 import { Client } from '../../../clients/entities/client.entity';
 import { InteractionMode } from '../../../clients/enums/interaction-mode.enum';
 import { oidcRequestContext } from '../../oidc-request-context';
@@ -20,7 +21,7 @@ export class OidcClientAdapter {
    * - dynamic client registration management
    */
   async find(clientId: string): Promise<Record<string, unknown> | undefined> {
-    const client = await this.clientsService.findByClientId(clientId);
+    const client = await this.clientsService.findByClientIdWithSmartConfig(clientId);
 
     if (!client || !client.enabled) {
       return undefined;
@@ -148,7 +149,14 @@ export class OidcClientAdapter {
        */
       post_logout_redirect_uris: client.postLogoutRedirectUris ?? [],
 
-      scope: client.allowedScopes.join(' '),
+      // Expose the provider-wide SMART vocabulary so newly selected
+      // scopes do not require a client-metadata refresh or server restart.
+      // Actual SMART scope grants are restricted per request by
+      // getResourceServerInfo using this Client's live database config.
+      scope: [...new Set([
+        ...(client.allowedScopes ?? []),
+        ...SMART_SUPPORTED_SCOPES,
+      ])].join(' '),
 
       grant_types: client.grantTypes,
 

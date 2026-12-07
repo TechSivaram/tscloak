@@ -114,6 +114,16 @@ export class ClientsService {
     return null;
   }
 
+  async findByClientIdWithSmartConfig(clientId: string): Promise<Client | null> {
+    const client = await this.clients.findByClientIdWithSmartConfig(clientId);
+    if (client) {
+      client.redirectUris = this.resolveRedirectUris(client);
+      client.postLogoutRedirectUris = this.resolvePostLogoutRedirectUris(client);
+      if (client.smartConfig) this.hydrateLegacySmartValues(client.smartConfig);
+    }
+    return client;
+  }
+
   async findByClientId(clientId: string): Promise<Client | null> {
     const client = await this.clients.findByClientId(clientId);
 

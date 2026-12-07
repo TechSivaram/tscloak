@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { SMART_SUPPORTED_SCOPES } from '../../clients/smart-scopes';
 import { ConfigService } from '@nestjs/config';
 import { readFile } from 'fs/promises';
 import { interactionPolicy } from 'oidc-provider';
@@ -480,7 +481,7 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
             useGrantedResource: async () => true,
 
             getResourceServerInfo: async (_ctx, resourceIndicator, client) => {
-              const registeredClient = await this.clientsService.findByClientId(
+              const registeredClient = await this.clientsService.findByClientIdWithSmartConfig(
                 client.clientId,
               );
 
@@ -488,16 +489,29 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
                 client.clientId,
               )}`;
 
+              // Preserve the default TSCloak resource for ordinary OIDC.
+              if (resourceIndicator === clientResource) {
+                return {
+                  audience: client.clientId,
+                  scope: registeredClient?.allowedScopes.join(' ') ??
+                    'openid profile email offline_access roles',
+                  accessTokenFormat: 'jwt',
+                };
+              }
+
+              // Non-default resources must match this Client's enabled SMART
+              // FHIR audience; arbitrary Resource Indicators are not accepted.
+              if (
+                !registeredClient?.smartConfig?.enabled ||
+                !registeredClient.smartConfig.fhirAudience ||
+                resourceIndicator !== registeredClient.smartConfig.fhirAudience
+              ) {
+                throw new Error('Unregistered SMART FHIR audience');
+              }
+
               return {
-                audience:
-                  resourceIndicator === clientResource
-                    ? client.clientId
-                    : resourceIndicator,
-
-                scope:
-                  registeredClient?.allowedScopes.join(' ') ??
-                  'openid profile email offline_access roles',
-
+                audience: registeredClient.smartConfig.fhirAudience,
+                scope: (registeredClient.smartConfig.allowedScopes ?? []).join(' '),
                 accessTokenFormat: 'jwt',
               };
             },
@@ -599,6 +613,7 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
           'offline_access',
           'roles',
           'scim',
+          ...SMART_SUPPORTED_SCOPES.filter((scope) => !['openid', 'offline_access'].includes(scope)),
         ],
 
         /**

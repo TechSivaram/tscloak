@@ -39,3 +39,163 @@ body.settings-page .main-area main { max-width: 1180px; }
 .smart-page .toggle-field { display: inline-flex; align-items: center; gap: 10px; }
 .smart-page .toggle-field input[type="checkbox"] { width: 18px; min-height: auto; margin: 0; }
 .settings-actions #smartMessage { flex: 1; margin: 0; color: var(--green); font-size: 12px; font-weight: 750; }
+
+/* SMART configuration layout refinements */
+.smart-page .settings-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  column-gap: 18px;
+  row-gap: 18px;
+}
+.smart-page .settings-section {
+  min-width: 0;
+  align-self: start;
+  padding: 22px 24px 24px;
+}
+.smart-page .settings-section:nth-of-type(1),
+.smart-page .settings-section:nth-of-type(2) {
+  min-height: 0;
+}
+.smart-page .settings-section:nth-of-type(5) {
+  grid-column: 1 / -1;
+}
+.smart-page .settings-section .section-heading {
+  gap: 12px;
+  padding-bottom: 15px;
+}
+.smart-page .settings-section .section-heading p {
+  line-height: 1.45;
+}
+.smart-page .settings-section .field-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-top: 16px;
+}
+.smart-page .settings-section .selection-fieldset {
+  min-width: 0;
+  margin: 16px 0 0;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fcfdfc;
+}
+.smart-page .settings-section .field-grid .selection-fieldset {
+  margin-top: 0;
+}
+.smart-page .selection-fieldset legend {
+  padding: 0 7px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 750;
+}
+.smart-page .selection-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+  margin: 0;
+}
+.smart-page .selection-options label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  min-width: 0;
+  min-height: 38px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #e4ebe5;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.smart-page .selection-options label:hover {
+  border-color: rgba(20, 123, 55, .4);
+  background: #f5faf6;
+}
+.smart-page .selection-options input[type="checkbox"] {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--green);
+}
+.smart-page .settings-section .field-grid .selection-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+.smart-page .settings-section .field-grid .selection-options label {
+  width: auto;
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 0;
+  background: transparent;
+}
+.smart-page .settings-actions {
+  grid-column: 1 / -1;
+}
+@media (max-width: 900px) {
+  .smart-page .settings-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .smart-page .settings-section:nth-of-type(5),
+  .smart-page .settings-actions {
+    grid-column: auto;
+  }
+}
+@media (max-width: 560px) {
+  .smart-page .settings-section {
+    padding: 19px 16px 20px;
+  }
+  .smart-page .selection-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* SMART page: keep configuration cards in a left stack and the scope catalogue on the right. */
+@media (min-width: 901px) {
+  .smart-page .settings-form {
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 1fr);
+    grid-template-rows: auto auto auto auto auto;
+    grid-template-areas:
+      "availability scopes"
+      "redirect     scopes"
+      "launch       scopes"
+      "audience     scopes"
+      "actions      actions";
+    align-items: start;
+    align-content: start;
+    column-gap: 18px;
+    row-gap: 16px;
+  }
+  .smart-page .settings-form > .settings-section:nth-of-type(1) { grid-area: availability; }
+  .smart-page .settings-form > .settings-section:nth-of-type(2) { grid-area: redirect; }
+  .smart-page .settings-form > .settings-section:nth-of-type(3) { grid-area: launch; }
+  .smart-page .settings-form > .settings-section:nth-of-type(4) {
+    grid-area: scopes;
+    align-self: stretch;
+  }
+  .smart-page .settings-form > .settings-section:nth-of-type(5) { grid-area: audience; }
+  .smart-page .settings-form > .settings-actions { grid-area: actions; }
+}
+@media (max-width: 900px) {
+  .smart-page .settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .smart-page .settings-form > .settings-section,
+  .smart-page .settings-form > .settings-actions {
+    width: 100%;
+  }
+  /* On tablet/mobile, show the FHIR audience before the long scope catalogue. */
+  .smart-page .settings-form > .settings-section:nth-of-type(5) { order: 4; }
+  .smart-page .settings-form > .settings-section:nth-of-type(4) { order: 5; }
+  .smart-page .settings-form > .settings-actions { order: 6; }
+}

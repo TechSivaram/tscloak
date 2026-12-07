@@ -3,20 +3,27 @@
   const message = document.getElementById('smartMessage');
   const endpoint = '/api/client-admin/smart-config';
   const parseList = value => String(value || '').split(/\r?\n|,|\s+/).map(v => v.trim()).filter(Boolean);
+  const scopeOptions = document.getElementById('smartScopeOptions');
+  let supportedScopes = [];
 
   async function load() {
     message.textContent = 'Loading SMART configuration…';
     const response = await ClientAdmin.api(endpoint);
     if (!response || !response.ok) { message.textContent = 'Unable to load SMART configuration.'; return; }
     const config = await response.json();
+    const catalogueResponse = await ClientAdmin.api(`${endpoint}/catalogue`);
+    if (!catalogueResponse || !catalogueResponse.ok) { message.textContent = 'Unable to load the SMART scope catalogue.'; return; }
+    const catalogue = await catalogueResponse.json();
+    supportedScopes = catalogue.scopes || [];
+    const selectedScopes = config?.allowedScopes || [];
+    scopeOptions.innerHTML = supportedScopes.map(scope => `<label><input type=\"checkbox\" name=\"allowedScopes\" value=\"${scope.replaceAll('&', '&amp;').replaceAll('\"', '&quot;')}\" ${selectedScopes.includes(scope) ? 'checked' : ''}> ${scope}</label>`).join('');
     form.elements.enabled.checked = Boolean(config?.enabled);
     form.querySelectorAll('[name="launchTypes"]').forEach(input => {
       input.checked = (config?.launchTypes || []).includes(input.value);
     });
     form.elements.redirectUris.value = (config?.redirectUris || []).join('\n');
-    form.elements.allowedScopes.value = (config?.allowedScopes || []).join('\n');
     form.elements.fhirAudience.value = config?.fhirAudience || '';
-    message.textContent = config ? (config.enabled ? 'SMART is enabled.' : 'SMART is currently disabled. Your configuration is retained.') : 'SMART has not been configured for this client yet.';
+    message.textContent = config.configured ? (config.enabled ? 'SMART is enabled.' : 'SMART is currently disabled. Your configuration is retained.') : 'SMART has not been configured for this client yet.';
   }
 
   document.getElementById('reloadSmart').addEventListener('click', load);
@@ -29,7 +36,7 @@
         enabled: data.get('enabled') === 'on',
         redirectUris: parseList(data.get('redirectUris')),
         launchTypes: data.getAll('launchTypes'),
-        allowedScopes: parseList(data.get('allowedScopes')),
+        allowedScopes: data.getAll('allowedScopes'),
         fhirAudience: String(data.get('fhirAudience') || '').trim() || null,
       }),
     });
