@@ -23,30 +23,3 @@ body.page-users .client-scope-control select {
 	font-size: 11px;
 	text-transform: none;
 }
-
-
-/* Desktop users directory: allow role menus to extend beyond the table.
-   Keep the horizontal table layout; the mobile card layout is unchanged. */
-@media (min-width: 1101px) {
-  body.page-users .panel:has(> .table-wrap) {
-    overflow: visible;
-  }
-
-  body.page-users .table-wrap {
-    overflow: visible;
-  }
-
-  body.page-users .role-picker {
-    position: relative;
-    z-index: 1;
-  }
-
-  body.page-users .role-picker.is-open {
-    z-index: 50;
-  }
-
-  body.page-users .role-picker-menu {
-    z-index: 60;
-    max-height: min(330px, calc(100vh - 32px));
-  }
-}

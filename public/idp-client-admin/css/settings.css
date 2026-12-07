@@ -34,3 +34,8 @@ body.settings-page .main-area main { max-width: 1180px; }
 .field-grid .selection-options input[type="checkbox"] { width: 16px; min-height: auto; margin: 0; padding: 0; }
 .field-grid .selection-fieldset > input { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); }
 .field-grid .selection-fieldset > small { display: block; margin-top: 6px; color: var(--muted); font-size: 10px; font-weight: 500; }
+
+/* SMART client-admin configuration page */
+.smart-page .toggle-field { display: inline-flex; align-items: center; gap: 10px; }
+.smart-page .toggle-field input[type="checkbox"] { width: 18px; min-height: auto; margin: 0; }
+.settings-actions #smartMessage { flex: 1; margin: 0; color: var(--green); font-size: 12px; font-weight: 750; }

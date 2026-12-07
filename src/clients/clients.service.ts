@@ -8,6 +8,8 @@ import { randomBytes } from 'crypto';
 
 import { ConfigService } from '@nestjs/config';
 import { Client } from './entities/client.entity';
+import { ClientSmartConfig } from './entities/client-smart-config.entity';
+import { ClientSmartConfigDto } from './dto/client-smart-config.dto';
 import { InteractionMode } from './enums/interaction-mode.enum';
 import { ClientRepository } from './repositories/client.repository';
 
@@ -157,6 +159,71 @@ export class ClientsService {
 
   async save(client: Client): Promise<Client> {
     return this.clients.save(client);
+  }
+
+
+  async getSmartConfigForClient(
+    clientId: string,
+  ): Promise<ClientSmartConfig | null> {
+    const client = await this.clients.findByClientIdWithSmartConfig(clientId);
+    if (!client) throw new NotFoundException('Client not found');
+    const config = client.smartConfig;
+    if (!config) return null;
+    this.hydrateLegacySmartValues(config);
+    return config;
+  }
+
+  private hydrateLegacySmartValues(config: ClientSmartConfig): void {
+    config.redirectUris ??= [];
+    config.launchTypeRecords ??= [];
+    config.scopeRecords ??= [];
+    config.launchTypes = config.launchTypeRecords.length
+      ? config.launchTypeRecords.map((x) => x.value)
+      : (config.launchTypes ?? []);
+    config.allowedScopes = config.scopeRecords.length
+      ? config.scopeRecords.map((x) => x.value)
+      : (config.allowedScopes ?? []);
+    config.fhirAudience ??= config.allowedAudiences?.[0] ?? null;
+  }
+
+  async updateSmartConfigForClient(
+    clientId: string,
+    input: ClientSmartConfigDto,
+  ): Promise<ClientSmartConfig> {
+    const client = await this.clients.findByClientIdWithSmartConfig(clientId);
+    if (!client) throw new NotFoundException('Client not found');
+
+    const config = client.smartConfig ?? new ClientSmartConfig();
+    config.enabled = input.enabled ?? config.enabled ?? true;
+    config.redirectUris ??= [];
+    config.launchTypeRecords ??= [];
+    config.scopeRecords ??= [];
+
+    if (input.redirectUris !== undefined) {
+      config.redirectUris = [...new Set(input.redirectUris.map((v) => v.trim()).filter(Boolean))]
+        .map((value) => ({ value, smartConfig: config } as any));
+    }
+    if (input.launchTypes !== undefined) {
+      config.launchTypeRecords = [...new Set(input.launchTypes)]
+        .map((value) => ({ value, smartConfig: config } as any));
+      config.launchTypes = [];
+    }
+    if (input.allowedScopes !== undefined) {
+      config.scopeRecords = [...new Set(input.allowedScopes.map((v) => v.trim()).filter(Boolean))]
+        .map((value) => ({ value, smartConfig: config } as any));
+      config.allowedScopes = [];
+    }
+    if (input.fhirAudience !== undefined) {
+      config.fhirAudience = input.fhirAudience?.trim() || null;
+      config.allowedAudiences = [];
+    }
+    config.client = client;
+    client.smartConfig = config;
+
+    const saved = await this.save(client);
+    const result = saved.smartConfig ?? config;
+    this.hydrateLegacySmartValues(result);
+    return result;
   }
 
   async deleteByClientId(clientId: string): Promise<void> {

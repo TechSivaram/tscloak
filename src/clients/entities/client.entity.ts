@@ -3,12 +3,14 @@ import {
   CreateDateColumn,
   Entity,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 
 import { User } from '../../identity/entities/user.entity';
 import { InteractionMode } from '../enums/interaction-mode.enum';
+import { ClientSmartConfig } from './client-smart-config.entity';
 
 @Entity('clients')
 export class Client {
@@ -90,4 +92,9 @@ export class Client {
 
   @OneToMany(() => User, (user) => user.client)
   users: User[];
+
+  @OneToOne(() => ClientSmartConfig, (smartConfig) => smartConfig.client, {
+    cascade: true,
+  })
+  smartConfig: ClientSmartConfig | null;
 }
