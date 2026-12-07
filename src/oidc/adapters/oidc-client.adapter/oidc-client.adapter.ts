@@ -139,7 +139,16 @@ export class OidcClientAdapter {
 
       client_name: client.name,
 
-      redirect_uris: client.redirectUris ?? [],
+      // oidc-provider performs its own redirect_uri check before the SMART
+      // request can reach token issuance. Give it the union of registered
+      // callbacks; OidcOptionsService middleware enforces the protocol-specific
+      // list (OIDC vs SMART) before this provider validation runs.
+      redirect_uris: [...new Set([
+        ...(client.redirectUris ?? []),
+        ...(client.smartConfig?.enabled
+          ? (client.smartConfig.redirectUris ?? []).map((item) => item.value)
+          : []),
+      ])],
 
       /*
        * OIDC RP-Initiated Logout

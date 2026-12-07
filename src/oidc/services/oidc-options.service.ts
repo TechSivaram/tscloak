@@ -105,6 +105,101 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
         });
 
         /**
+         * Separate ordinary OIDC authorization requests from SMART on FHIR
+         * requests before oidc-provider performs its built-in redirect check.
+         * The provider adapter exposes the union of callbacks, while this
+         * middleware enforces the correct per-protocol registration.
+         */
+        provider.use(async (ctx, next) => {
+          if (ctx.method !== 'GET' || ctx.path !== '/auth') return next();
+
+          const query = ctx.query as Record<string, unknown>;
+          const clientId = typeof query.client_id === 'string' ? query.client_id : '';
+          if (!clientId) return next();
+
+          const requestedScopes = typeof query.scope === 'string'
+            ? query.scope.split(/\s+/).filter(Boolean)
+            : [];
+          const smartScopeSet = new Set<string>(SMART_SUPPORTED_SCOPES);
+          const requestedSmartScopes = requestedScopes.filter((scope) => smartScopeSet.has(scope));
+          const isSmartRequest =
+            typeof query.aud === 'string' ||
+            typeof query.launch === 'string' ||
+            requestedSmartScopes.some((scope) => !['openid', 'offline_access'].includes(scope));
+
+          const redirectUri = typeof query.redirect_uri === 'string' ? query.redirect_uri : '';
+          const registeredClient = await this.clientsService.findByClientIdWithSmartConfig(clientId);
+          if (!registeredClient) return next();
+
+          const reject = (description: string) => {
+            // Do not redirect an authorization error when a callback URI is
+            // invalid or belongs to the other protocol.
+            ctx.status = 400;
+            ctx.type = 'application/json';
+            ctx.body = { error: 'invalid_request', error_description: description };
+          };
+
+          const smartConfig = registeredClient.smartConfig;
+          const smartRedirectUris = smartConfig?.enabled
+            ? (smartConfig.redirectUris ?? []).map((item) => item.value)
+            : [];
+
+          if (!isSmartRequest) {
+            // Require an explicit callback when SMART callbacks are present;
+            // otherwise oidc-provider could infer the sole SMART URI when
+            // redirect_uri is omitted.
+            if (smartRedirectUris.length && (!redirectUri || smartRedirectUris.includes(redirectUri))) {
+              reject('Normal OIDC requests must use an explicitly registered OIDC redirect URI, not a SMART callback.');
+              return;
+            }
+            return next();
+          }
+
+          if (!smartConfig?.enabled) {
+            reject('SMART on FHIR is not enabled for this client.');
+            return;
+          }
+
+          if (!redirectUri || !smartRedirectUris.includes(redirectUri)) {
+            reject('redirect_uri is not registered in this client’s SMART configuration.');
+            return;
+          }
+
+          if (typeof query.aud !== 'string' || !smartConfig.fhirAudience || query.aud !== smartConfig.fhirAudience) {
+            reject('aud must exactly match this client’s configured FHIR resource audience.');
+            return;
+          }
+
+          const allowedSmartScopes = new Set(smartConfig.allowedScopes ?? []);
+          const disallowedScopes = requestedSmartScopes.filter((scope) => !allowedSmartScopes.has(scope));
+          if (disallowedScopes.length) {
+            reject(`SMART scopes are not enabled for this client: ${disallowedScopes.join(', ')}.`);
+            return;
+          }
+
+          const launchTypes = new Set(smartConfig.launchTypes ?? []);
+          if (typeof query.launch === 'string') {
+            if (!query.launch.trim()) {
+              reject('EHR launch requests must include a non-empty launch identifier.');
+              return;
+            }
+            if (!launchTypes.has('launch-ehr')) {
+              reject('EHR launch is not enabled for this client.');
+              return;
+            }
+            if (!requestedScopes.includes('launch')) {
+              reject('EHR launch requests must include the launch scope.');
+              return;
+            }
+          } else if (!launchTypes.has('launch-standalone')) {
+            reject('Standalone launch is not enabled for this client.');
+            return;
+          }
+
+          return next();
+        });
+
+        /**
          * oidc-provider's built-in UserInfo endpoint rejects every access
          * token with an audience. Our JWT access tokens are audience-bound,
          * so validate them here and return the same scope-filtered UserInfo
