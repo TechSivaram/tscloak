@@ -105,6 +105,54 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
         });
 
         /**
+         * SMART App Launch uses the `aud` authorization parameter to identify
+         * the FHIR resource server. oidc-provider implements RFC 8707 resource
+         * indicators using `resource`, so translate the SMART parameter before
+         * the provider parses the authorization request.
+         *
+         * Keep this limited to the authorization endpoint: ordinary OIDC
+         * requests without `aud` are unchanged. The resource indicator is
+         * subsequently checked against this Client's enabled SMART
+         * configuration by getResourceServerInfo, and oidc-provider carries
+         * the granted resource through the authorization-code exchange.
+         */
+        provider.use(async (ctx, next) => {
+          if (ctx.method === 'GET' && ctx.path === '/auth') {
+            const aud = ctx.query.aud;
+            const resource = ctx.query.resource;
+
+            if (aud !== undefined) {
+              if (typeof aud !== 'string' || !aud.trim()) {
+                ctx.status = 400;
+                ctx.body = {
+                  error: 'invalid_request',
+                  error_description: 'SMART aud must be a single non-empty URL',
+                };
+                return;
+              }
+
+              if (
+                resource !== undefined &&
+                (typeof resource !== 'string' || resource !== aud)
+              ) {
+                ctx.status = 400;
+                ctx.body = {
+                  error: 'invalid_request',
+                  error_description: 'aud and resource must identify the same FHIR server',
+                };
+                return;
+              }
+
+              // Koa's query object is the source used by oidc-provider's
+              // authorization request parser.
+              ctx.query.resource = aud;
+            }
+          }
+
+          await next();
+        });
+
+        /**
          * oidc-provider's built-in UserInfo endpoint rejects every access
          * token with an audience. Our JWT access tokens are audience-bound,
          * so validate them here and return the same scope-filtered UserInfo
