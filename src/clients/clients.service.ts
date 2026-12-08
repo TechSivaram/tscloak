@@ -119,9 +119,17 @@ export class ClientsService {
   async findByClientIdWithSmartConfig(clientId: string): Promise<Client | null> {
     const client = await this.clients.findByClientIdWithSmartConfig(clientId);
     if (client) {
-      client.redirectUris = this.resolveRedirectUris(client);
-      client.postLogoutRedirectUris = this.resolvePostLogoutRedirectUris(client);
+      // SMART callback URLs are deliberately stored separately from the
+      // generic OIDC redirect URI list. oidc-provider, however, validates
+      // redirect_uri against the client's single redirect_uris metadata
+      // property. Expose the union to the provider while keeping the two
+      // configuration stores independent.
       if (client.smartConfig) this.hydrateLegacySmartValues(client.smartConfig);
+      const smartRedirectUris = client.smartConfig?.enabled
+        ? (client.smartConfig.redirectUris ?? []).map((item) => item.value)
+        : [];
+      client.redirectUris = this.resolveRedirectUris(client, smartRedirectUris);
+      client.postLogoutRedirectUris = this.resolvePostLogoutRedirectUris(client);
     }
     return client;
   }
@@ -138,13 +146,19 @@ export class ClientsService {
     return client;
   }
 
-  private resolveRedirectUris(client: Client): string[] {
-    const registered = client.redirectUris ?? [];
+  private resolveRedirectUris(
+    client: Client,
+    additionalRedirectUris: string[] = [],
+  ): string[] {
+    const registered = [
+      ...(client.redirectUris ?? []),
+      ...additionalRedirectUris,
+    ];
 
     const issuer = this.config.get<string>('OIDC_ISSUER');
 
     if (!issuer) {
-      return registered;
+      return [...new Set(registered)];
     }
 
     const idpClientAdminCallback =

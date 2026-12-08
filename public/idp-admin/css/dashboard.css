@@ -986,6 +986,16 @@ button {
     overflow-x: auto;
 }
 
+/*
+ * A horizontal scroll container also becomes a vertical scroll container
+ * when its contents overflow. That clips the absolutely-positioned role
+ * picker menu. Let the users table overflow while a picker is open so the
+ * checkbox menu can extend below the table without being cut off.
+ */
+.page-users .table-wrap:has(.role-picker-row-open) {
+    overflow: visible;
+}
+
 table {
     width: 100%;
     min-width: 660px;
