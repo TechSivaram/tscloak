@@ -105,47 +105,182 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
         });
 
         /**
-         * SMART App Launch uses the `aud` authorization parameter to identify
-         * the FHIR resource server. oidc-provider implements RFC 8707 resource
-         * indicators using `resource`, so translate the SMART parameter before
-         * the provider parses the authorization request.
+         * Validate SMART App Launch requests and translate SMART's `aud`
+         * parameter to oidc-provider's RFC 8707 `resource` parameter.
          *
-         * Keep this limited to the authorization endpoint: ordinary OIDC
-         * requests without `aud` are unchanged. The resource indicator is
-         * subsequently checked against this Client's enabled SMART
-         * configuration by getResourceServerInfo, and oidc-provider carries
-         * the granted resource through the authorization-code exchange.
+         * The opaque EHR `launch` value is never interpreted or stored in a
+         * TSCloak-specific table. We bind it to the authorization code using
+         * the standard OIDC `claims` request, then add it to the resulting
+         * SMART access token at token issuance. The authorization code (and
+         * refresh-token chain, when enabled) is the normal short-lived OIDC
+         * grant state required to complete the protocol.
          */
         provider.use(async (ctx, next) => {
-          if (ctx.method === 'GET' && ctx.path === '/auth') {
-            const aud = ctx.query.aud;
-            const resource = ctx.query.resource;
+          if (ctx.method !== 'GET' || ctx.path !== '/auth') return next();
 
-            if (aud !== undefined) {
-              if (typeof aud !== 'string' || !aud.trim()) {
-                ctx.status = 400;
-                ctx.body = {
-                  error: 'invalid_request',
-                  error_description: 'SMART aud must be a single non-empty URL',
-                };
+          const clientId = typeof ctx.query.client_id === 'string'
+            ? ctx.query.client_id
+            : undefined;
+          if (!clientId) return next();
+
+          const scopeValue = typeof ctx.query.scope === 'string'
+            ? ctx.query.scope
+            : '';
+          const requestedScopes = scopeValue.split(/\s+/).filter(Boolean);
+          const smartScopes = requestedScopes.filter((scope) =>
+            SMART_SUPPORTED_SCOPES.includes(scope as (typeof SMART_SUPPORTED_SCOPES)[number]) &&
+            !['openid', 'offline_access'].includes(scope),
+          );
+
+          const launchValue = ctx.query.launch;
+          const audValue = ctx.query.aud;
+          const resourceValue = ctx.query.resource;
+          const isSmartRequest =
+            launchValue !== undefined || audValue !== undefined || smartScopes.length > 0;
+
+          if (!isSmartRequest) return next();
+
+          const client = await this.clientsService.findByClientIdWithSmartConfig(clientId);
+          const smartConfig = client?.smartConfig;
+          const fail = (description: string) => {
+            ctx.status = 400;
+            ctx.type = 'application/json';
+            ctx.body = {
+              error: 'invalid_request',
+              error_description: description,
+            };
+          };
+
+          if (!client?.enabled || !smartConfig?.enabled) {
+            fail('SMART is not enabled for this client.');
+            return;
+          }
+
+          if (!smartConfig.fhirAudience) {
+            fail('A FHIR audience must be configured for this client.');
+            return;
+          }
+
+          if (audValue !== undefined &&
+              (typeof audValue !== 'string' || !audValue.trim())) {
+            fail('SMART aud must be a single non-empty URL.');
+            return;
+          }
+
+          if (resourceValue !== undefined &&
+              (typeof resourceValue !== 'string' || !resourceValue.trim())) {
+            fail('resource must be a single non-empty URL.');
+            return;
+          }
+
+          const aud = typeof audValue === 'string' ? audValue : undefined;
+          const resource = typeof resourceValue === 'string' ? resourceValue : undefined;
+
+          if ((!aud && !resource) ||
+              (aud && aud !== smartConfig.fhirAudience) ||
+              (resource && resource !== smartConfig.fhirAudience) ||
+              (aud && resource && aud !== resource)) {
+            fail("The requested audience does not match this client's configured FHIR audience.");
+            return;
+          }
+
+          // SMART uses `aud`; oidc-provider selects the resource server using
+          // RFC 8707's `resource` parameter.
+          if (aud && !resource) ctx.query.resource = aud;
+
+          const allowedScopes = new Set(smartConfig.allowedScopes ?? []);
+          const disallowedScopes = smartScopes.filter((scope) => !allowedScopes.has(scope));
+          if (disallowedScopes.length > 0) {
+            fail(`The client is not permitted to request these SMART scopes: ${disallowedScopes.join(' ')}.`);
+            return;
+          }
+
+          if (launchValue !== undefined) {
+            if (typeof launchValue !== 'string' || !launchValue.trim() || launchValue.length > 2048) {
+              fail('The EHR launch parameter must be a non-empty string no longer than 2048 characters.');
+              return;
+            }
+
+            if (!(smartConfig.launchTypes ?? []).includes('launch-ehr')) {
+              fail('EHR launch is not enabled for this client.');
+              return;
+            }
+
+            if (!requestedScopes.includes('launch')) {
+              fail('An EHR launch request must include the launch scope.');
+              return;
+            }
+
+            // Preserve any other claims requested by the SMART app while
+            // binding the EHR-provided value to this authorization code.
+            let claimsRequest: Record<string, any> = {};
+            const rawClaims = ctx.query.claims;
+            if (rawClaims !== undefined) {
+              if (typeof rawClaims !== 'string') {
+                fail('The claims parameter must be a single JSON object.');
                 return;
               }
-
-              if (
-                resource !== undefined &&
-                (typeof resource !== 'string' || resource !== aud)
-              ) {
-                ctx.status = 400;
-                ctx.body = {
-                  error: 'invalid_request',
-                  error_description: 'aud and resource must identify the same FHIR server',
-                };
+              try {
+                const parsed = JSON.parse(rawClaims);
+                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                  throw new Error('claims must be an object');
+                }
+                claimsRequest = parsed as Record<string, any>;
+              } catch {
+                fail('The claims parameter must contain valid JSON.');
                 return;
               }
+            }
 
-              // Koa's query object is the source used by oidc-provider's
-              // authorization request parser.
-              ctx.query.resource = aud;
+            // OIDC claims requests only permit `userinfo` and `id_token`
+            // members. Use the standards-valid UserInfo member as transient
+            // authorization-code transport; extraTokenClaims promotes this
+            // value to the SMART access token. TSCloak does not resolve or
+            // independently persist launch context.
+            const userInfoClaims = claimsRequest.userinfo ?? {};
+            if (!userInfoClaims || typeof userInfoClaims !== 'object' || Array.isArray(userInfoClaims)) {
+              fail('The userinfo claims request must be a JSON object.');
+              return;
+            }
+
+            userInfoClaims.launch = {
+              value: launchValue,
+              essential: true,
+            };
+            claimsRequest.userinfo = userInfoClaims;
+            ctx.query.claims = JSON.stringify(claimsRequest);
+          } else {
+            if (requestedScopes.includes('launch')) {
+              fail('The launch scope requires an EHR-provided launch parameter.');
+              return;
+            }
+
+            if (!requestedScopes.some((scope) =>
+              ['launch/patient', 'launch/encounter'].includes(scope),
+            )) {
+              fail('A standalone SMART launch must request launch/patient or launch/encounter.');
+              return;
+            }
+
+            if (!(smartConfig.launchTypes ?? []).includes('launch-standalone')) {
+              fail('Standalone launch is not enabled for this client.');
+              return;
+            }
+
+            // A client must not be able to manufacture a launch claim for a
+            // standalone authorization request.
+            if (typeof ctx.query.claims === 'string') {
+              try {
+                const requestedClaims = JSON.parse(ctx.query.claims);
+                if (requestedClaims?.userinfo?.launch !== undefined ||
+                    requestedClaims?.id_token?.launch !== undefined) {
+                  fail('The launch claim can only be supplied by the EHR launch parameter.');
+                  return;
+                }
+              } catch {
+                fail('The claims parameter must contain valid JSON.');
+                return;
+              }
             }
           }
 
@@ -429,6 +564,37 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
         },
 
         /**
+         * Recognize the SMART EHR launch parameter and carry it through the
+         * provider's authorization interaction. Its value is copied into the
+         * standard authorization-code claims payload by the SMART middleware.
+         */
+        extraParams: ['launch'],
+
+        /**
+         * Add the EHR launch context to SMART access tokens. On authorization
+         * code exchange, oidc-provider exposes the source code as an OIDC
+         * entity. Refresh-token exchanges expose the source refresh token,
+         * whose standard claims payload carries the same request context.
+         */
+        extraTokenClaims: async (ctx) => {
+          const source =
+            ctx.oidc.entities.AuthorizationCode ??
+            ctx.oidc.entities.RefreshToken;
+          const claims = source?.claims as
+            | { userinfo?: { launch?: string | { value?: unknown } } }
+            | undefined;
+          const requestedLaunch = claims?.userinfo?.launch;
+          const launch =
+            typeof requestedLaunch === 'string'
+              ? requestedLaunch
+              : requestedLaunch?.value;
+
+          return typeof launch === 'string' && launch.length > 0
+            ? { launch }
+            : undefined;
+        },
+
+        /**
          * Additional dynamic client metadata.
          *
          * Used to configure how login and consent
@@ -671,7 +837,7 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
           /**
            * OpenID Connect subject identifier.
            */
-          openid: ['sub'],
+          openid: ['sub', 'amr'],
 
           /**
            * Basic user profile information.
@@ -700,7 +866,8 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
            *   password only  -> ['pwd']
            *   password + TOTP -> ['pwd', 'otp']
            */
-          amr: null,
+          // SMART launch is added to access tokens by extraTokenClaims above.
+          // AMR is exposed through the standard OpenID scope claim mapping.
         },
       },
     };
