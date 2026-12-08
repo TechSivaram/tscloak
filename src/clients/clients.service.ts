@@ -7,8 +7,10 @@ import {
 import { randomBytes } from 'crypto';
 
 import { ConfigService } from '@nestjs/config';
+import { DataSource } from 'typeorm';
 import { Client } from './entities/client.entity';
 import { ClientSmartConfig } from './entities/client-smart-config.entity';
+import { ClientSmartRedirectUri, ClientSmartLaunchType, ClientSmartScope } from './entities/client-smart-config-value.entity';
 import { ClientSmartConfigDto } from './dto/client-smart-config.dto';
 import { InteractionMode } from './enums/interaction-mode.enum';
 import { ClientRepository } from './repositories/client.repository';
@@ -200,40 +202,77 @@ export class ClientsService {
     clientId: string,
     input: ClientSmartConfigDto,
   ): Promise<ClientSmartConfig> {
-    const client = await this.clients.findByClientIdWithSmartConfig(clientId);
-    if (!client) throw new NotFoundException('Client not found');
+    return this.dataSource.transaction(async (manager) => {
+      const clientRepository = manager.getRepository(Client);
+      const configRepository = manager.getRepository(ClientSmartConfig);
+      const redirectRepository = manager.getRepository(ClientSmartRedirectUri);
+      const launchRepository = manager.getRepository(ClientSmartLaunchType);
+      const scopeRepository = manager.getRepository(ClientSmartScope);
 
-    const config = client.smartConfig ?? new ClientSmartConfig();
-    config.enabled = input.enabled ?? config.enabled ?? true;
-    config.redirectUris ??= [];
-    config.launchTypeRecords ??= [];
-    config.scopeRecords ??= [];
+      const client = await clientRepository.findOne({
+        where: { clientId },
+        relations: { smartConfig: true },
+      });
+      if (!client) throw new NotFoundException('Client not found');
 
-    if (input.redirectUris !== undefined) {
-      config.redirectUris = [...new Set(input.redirectUris.map((v) => v.trim()).filter(Boolean))]
-        .map((value) => ({ value, smartConfig: config } as any));
-    }
-    if (input.launchTypes !== undefined) {
-      config.launchTypeRecords = [...new Set(input.launchTypes)]
-        .map((value) => ({ value, smartConfig: config } as any));
-      config.launchTypes = [];
-    }
-    if (input.allowedScopes !== undefined) {
-      config.scopeRecords = [...new Set(input.allowedScopes.map((v) => v.trim()).filter(Boolean))]
-        .map((value) => ({ value, smartConfig: config } as any));
-      config.allowedScopes = [];
-    }
-    if (input.fhirAudience !== undefined) {
-      config.fhirAudience = input.fhirAudience?.trim() || null;
-      config.allowedAudiences = [];
-    }
-    config.client = client;
-    client.smartConfig = config;
+      let config = client.smartConfig;
+      if (!config) {
+        config = configRepository.create({
+          client,
+          enabled: input.enabled ?? true,
+          fhirAudience: null,
+          launchTypes: [],
+          allowedScopes: [],
+          allowedAudiences: [],
+        });
+        config = await configRepository.save(config);
+      } else if (input.enabled !== undefined) {
+        config.enabled = input.enabled;
+      }
 
-    const saved = await this.save(client);
-    const result = saved.smartConfig ?? config;
-    this.hydrateLegacySmartValues(result);
-    return result;
+      if (input.fhirAudience !== undefined) {
+        config.fhirAudience = input.fhirAudience?.trim() || null;
+        config.allowedAudiences = [];
+      }
+
+      // Persist each SMART collection explicitly in the same transaction.
+      // This avoids ambiguous cascade/orphan handling when the user replaces
+      // a collection or saves both launch modes together.
+      if (input.redirectUris !== undefined) {
+        await redirectRepository.delete({ smartConfigId: config.id });
+        const values = [...new Set(input.redirectUris.map((v) => v.trim()).filter(Boolean))];
+        if (values.length) {
+          await redirectRepository.save(values.map((value) => redirectRepository.create({ value, smartConfig: config, smartConfigId: config.id })));
+        }
+      }
+
+      if (input.launchTypes !== undefined) {
+        await launchRepository.delete({ smartConfigId: config.id });
+        const values = [...new Set(input.launchTypes)];
+        if (values.length) {
+          await launchRepository.save(values.map((value) => launchRepository.create({ value, smartConfig: config, smartConfigId: config.id })));
+        }
+        config.launchTypes = [];
+      }
+
+      if (input.allowedScopes !== undefined) {
+        await scopeRepository.delete({ smartConfigId: config.id });
+        const values = [...new Set(input.allowedScopes.map((v) => v.trim()).filter(Boolean))];
+        if (values.length) {
+          await scopeRepository.save(values.map((value) => scopeRepository.create({ value, smartConfig: config, smartConfigId: config.id })));
+        }
+        config.allowedScopes = [];
+      }
+
+      await configRepository.save(config);
+      const saved = await configRepository.findOne({
+        where: { id: config.id },
+        relations: { redirectUris: true, launchTypeRecords: true, scopeRecords: true },
+      });
+      if (!saved) throw new Error('SMART configuration could not be reloaded after saving');
+      this.hydrateLegacySmartValues(saved);
+      return saved;
+    });
   }
 
   async deleteByClientId(clientId: string): Promise<void> {
@@ -301,6 +340,7 @@ export class ClientsService {
   constructor(
     private readonly clients: ClientRepository,
     private readonly config: ConfigService,
+    private readonly dataSource: DataSource,
   ) {}
 
   async createClient(input: CreateClientInput): Promise<CreatedClient> {

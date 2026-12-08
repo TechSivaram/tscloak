@@ -308,15 +308,20 @@
           return;
         }
 
+        // Close any other open picker and release its table-row stacking layer.
         rows
           .querySelectorAll('.role-picker-menu')
           .forEach((item) => {
             if (item !== menu) {
               item.hidden = true;
+              item.closest('tr')?.classList.remove('role-picker-row-open');
             }
           });
 
-        menu.hidden = !menu.hidden;
+        const row = menu.closest('tr');
+        const willOpen = menu.hidden;
+        menu.hidden = !willOpen;
+        row?.classList.toggle('role-picker-row-open', willOpen);
       });
     });
 
@@ -375,6 +380,7 @@
         if (response && response.ok) {
           Admin.showMessage('User roles updated.');
           menu.hidden = true;
+          menu.closest('tr')?.classList.remove('role-picker-row-open');
           loadUsers();
         } else {
           Admin.showMessage('Unable to update user roles.', true);
@@ -447,6 +453,7 @@
           .querySelectorAll('.role-picker-menu')
           .forEach((menu) => {
             menu.hidden = true;
+            menu.closest('tr')?.classList.remove('role-picker-row-open');
           });
       }
     });
