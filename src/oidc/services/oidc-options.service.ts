@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { SMART_SUPPORTED_SCOPES } from '../../clients/smart-scopes';
+import { expandSmartScopeGrants, isSmartScope, isSmartScopeAllowed, SMART_SUPPORTED_SCOPES } from '../../clients/smart-scopes';
 import { ConfigService } from '@nestjs/config';
 import { readFile } from 'fs/promises';
 import { interactionPolicy } from 'oidc-provider';
@@ -128,8 +128,7 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
             : '';
           const requestedScopes = scopeValue.split(/\s+/).filter(Boolean);
           const smartScopes = requestedScopes.filter((scope) =>
-            SMART_SUPPORTED_SCOPES.includes(scope as (typeof SMART_SUPPORTED_SCOPES)[number]) &&
-            !['openid', 'offline_access'].includes(scope),
+            isSmartScope(scope) && !['openid', 'offline_access'].includes(scope),
           );
 
           const launchValue = ctx.query.launch;
@@ -188,8 +187,10 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
           // RFC 8707's `resource` parameter.
           if (aud && !resource) ctx.query.resource = aud;
 
-          const allowedScopes = new Set(smartConfig.allowedScopes ?? []);
-          const disallowedScopes = smartScopes.filter((scope) => !allowedScopes.has(scope));
+          const configuredSmartGrants = smartConfig.allowedScopes ?? [];
+          const disallowedScopes = smartScopes.filter((scope) =>
+            !isSmartScopeAllowed(scope, configuredSmartGrants),
+          );
           if (disallowedScopes.length > 0) {
             fail(`The client is not permitted to request these SMART scopes: ${disallowedScopes.join(' ')}.`);
             return;
@@ -725,7 +726,7 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
 
               return {
                 audience: registeredClient.smartConfig.fhirAudience,
-                scope: (registeredClient.smartConfig.allowedScopes ?? []).join(' '),
+                scope: expandSmartScopeGrants(registeredClient.smartConfig.allowedScopes ?? []).join(' '),
                 accessTokenFormat: 'jwt',
               };
             },

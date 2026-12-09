@@ -199,3 +199,656 @@ body.settings-page .main-area main { max-width: 1180px; }
   .smart-page .settings-form > .settings-section:nth-of-type(4) { order: 5; }
   .smart-page .settings-form > .settings-actions { order: 6; }
 }
+
+
+/* SMART configuration: fixed left settings stack + independently growing scope catalogue. */
+.smart-page .settings-form {
+  display: grid;
+  grid-template-columns: minmax(330px, 0.88fr) minmax(420px, 1.12fr);
+  align-items: start;
+  gap: 18px;
+}
+.smart-page .smart-settings-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.smart-page .smart-settings-column > .settings-section {
+  width: 100%;
+  min-width: 0;
+}
+.smart-page .smart-scopes-section {
+  min-width: 0;
+  align-self: start;
+}
+.smart-page .smart-settings-column .settings-section {
+  padding: 22px 24px 24px;
+}
+.smart-page .smart-settings-column .section-heading,
+.smart-page .smart-scopes-section .section-heading {
+  gap: 12px;
+  padding-bottom: 15px;
+}
+.smart-page .smart-settings-column .field-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-top: 16px;
+}
+.smart-page .smart-settings-column .selection-fieldset {
+  margin: 0;
+}
+.smart-page .smart-settings-column .selection-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 0;
+}
+.smart-page .smart-settings-column .selection-options label {
+  width: auto;
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 0;
+  background: transparent;
+}
+.smart-page .smart-scopes-section .selection-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fcfdfc;
+}
+.smart-page .smart-scopes-section .selection-options,
+.smart-page #smartScopeOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 8px 10px;
+  margin: 0;
+}
+.smart-page #smartScopeOptions > label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  min-width: 0;
+  min-height: 38px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #e4ebe5;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.smart-page #smartScopeOptions > label:hover {
+  border-color: rgba(20, 123, 55, .4);
+  background: #f5faf6;
+}
+.smart-page #smartScopeOptions > label[hidden] {
+  display: none !important;
+}
+.smart-page #smartScopeOptions input[type="checkbox"] {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--green);
+}
+.smart-page .scope-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 10px;
+}
+.smart-page .scope-search input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+}
+.smart-page .scope-search input:focus {
+  outline: 2px solid rgba(20,123,55,.15);
+  border-color: var(--green);
+}
+.smart-page .scope-search small {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.smart-page .scope-no-results {
+  grid-column: 1 / -1;
+  margin: 10px 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.smart-page .settings-actions {
+  grid-column: 1 / -1;
+}
+@media (max-width: 900px) {
+  .smart-page .settings-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .smart-page .settings-actions {
+    grid-column: auto;
+  }
+}
+@media (max-width: 560px) {
+  .smart-page .smart-settings-column .settings-section,
+  .smart-page .smart-scopes-section {
+    padding: 19px 16px 20px;
+  }
+  .smart-page #smartScopeOptions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .smart-page .scope-search {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .smart-page .scope-search small {
+    white-space: normal;
+  }
+}
+
+/* Categorized SMART scope catalogue. Categories grow independently and keep long labels readable. */
+.smart-page #smartScopeOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.smart-page .scope-category {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e4ebe5;
+  border-radius: 9px;
+  background: #fff;
+}
+.smart-page .scope-category[hidden] {
+  display: none !important;
+}
+.smart-page .scope-category-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+  padding: 0 0 9px;
+  border-bottom: 1px solid #edf1ed;
+}
+.smart-page .scope-category-heading h4 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+}
+.smart-page .scope-category-heading p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.smart-page .scope-category-heading > span {
+  flex: 0 0 auto;
+  min-width: 24px;
+  padding: 3px 7px;
+  border-radius: 20px;
+  background: #edf6ef;
+  color: var(--green);
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+}
+.smart-page .scope-category-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px 10px;
+}
+.smart-page .scope-category-options > label {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 9px;
+  min-width: 0;
+  min-height: 38px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #e4ebe5;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.smart-page .scope-category-options > label[hidden] {
+  display: none !important;
+}
+.smart-page .scope-category-options > label:hover {
+  border-color: rgba(20, 123, 55, .4);
+  background: #f5faf6;
+}
+.smart-page .scope-category-options input[type="checkbox"] {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  margin: 1px 0 0;
+  padding: 0;
+  accent-color: var(--green);
+}
+.smart-page .scope-category-options > label span {
+  display: block;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+@media (max-width: 560px) {
+  .smart-page .scope-category-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Compact, accessible expand/collapse controls for the SMART scope categories. */
+.smart-page .scope-category {
+  padding: 0;
+  overflow: hidden;
+}
+.smart-page .scope-category-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.smart-page .scope-category-toggle:hover,
+.smart-page .scope-category.is-expanded .scope-category-toggle {
+  background: #f5faf6;
+}
+.smart-page .scope-category-heading-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.smart-page .scope-category-heading-copy strong {
+  font-size: 12px;
+  font-weight: 800;
+}
+.smart-page .scope-category-heading-copy small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.smart-page .scope-category-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+.smart-page .scope-category-meta > span:first-child {
+  min-width: 24px;
+  padding: 3px 7px;
+  border-radius: 20px;
+  background: #edf6ef;
+  color: var(--green);
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+}
+.smart-page .scope-category-chevron {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  transition: transform .16s ease;
+}
+.smart-page .scope-category.is-expanded .scope-category-chevron {
+  transform: rotate(180deg);
+}
+.smart-page .scope-category-options {
+  padding: 0 12px 12px;
+}
+.smart-page .scope-category-options[hidden] {
+  display: none !important;
+}
+.smart-page .scope-category-toggle:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -3px;
+}
+
+/* Final SMART configuration layout: sections 01-04 on the left, scopes (05) on the right. */
+@media (min-width: 901px) {
+  .smart-page .settings-form {
+    display: grid;
+    grid-template-columns: minmax(320px, 0.9fr) minmax(420px, 1.1fr);
+    grid-template-areas: "settings scopes" "actions actions";
+    align-items: start;
+    align-content: start;
+    column-gap: 18px;
+    row-gap: 18px;
+  }
+  .smart-page .settings-form > .smart-settings-column {
+    grid-area: settings;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .smart-page .settings-form > .smart-scopes-section {
+    grid-area: scopes;
+    align-self: start;
+    min-width: 0;
+    width: 100%;
+  }
+  .smart-page .settings-form > .settings-actions {
+    grid-area: actions;
+    width: 100%;
+  }
+}
+@media (max-width: 900px) {
+  .smart-page .settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .smart-page .settings-form > .smart-settings-column,
+  .smart-page .settings-form > .smart-scopes-section,
+  .smart-page .settings-form > .settings-actions {
+    width: 100%;
+    min-width: 0;
+  }
+  .smart-page .settings-form > .smart-settings-column { order: 1; }
+  .smart-page .settings-form > .smart-scopes-section { order: 2; }
+  .smart-page .settings-form > .settings-actions { order: 3; }
+}
+
+
+/* Definitive SMART configuration layout override.
+   Desktop: settings 01-04 in the left stack, scopes 05 on the right,
+   and actions below the complete two-column layout. */
+@media (min-width: 901px) {
+  .smart-page .settings-form {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "settings scopes"
+      "actions  actions";
+    align-items: start;
+    align-content: start;
+    column-gap: 18px;
+    row-gap: 18px;
+  }
+
+  .smart-page .settings-form > .smart-settings-column {
+    grid-area: settings;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    align-self: start;
+  }
+
+  .smart-page .settings-form > .smart-scopes-section {
+    grid-area: scopes;
+    min-width: 0;
+    width: 100%;
+    align-self: start;
+  }
+
+  .smart-page .settings-form > .settings-actions {
+    grid-area: actions;
+    width: 100%;
+    min-width: 0;
+    align-self: stretch;
+  }
+}
+
+@media (max-width: 900px) {
+  .smart-page .settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .smart-page .settings-form > .smart-settings-column,
+  .smart-page .settings-form > .smart-scopes-section,
+  .smart-page .settings-form > .settings-actions {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .smart-page .settings-form > .smart-settings-column { order: 1; }
+  .smart-page .settings-form > .smart-scopes-section { order: 2; }
+  .smart-page .settings-form > .settings-actions { order: 3; }
+}
+
+
+/* SMART layout hard override: explicit grid coordinates avoid stale grid-area rules. */
+@media (min-width: 901px) {
+  body.smart-page .main-area main form#smartForm.settings-form {
+    display: grid !important;
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) !important;
+    grid-template-rows: auto auto !important;
+    column-gap: 20px !important;
+    row-gap: 18px !important;
+    align-items: start !important;
+    align-content: start !important;
+  }
+  body.smart-page .main-area main form#smartForm.settings-form > .smart-settings-column {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  body.smart-page .main-area main form#smartForm.settings-form > .smart-scopes-section {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    align-self: start !important;
+  }
+  body.smart-page .main-area main form#smartForm.settings-form > .settings-actions {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+  }
+}
+@media (max-width: 900px) {
+  body.smart-page .main-area main form#smartForm.settings-form {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 16px !important;
+  }
+  body.smart-page .main-area main form#smartForm.settings-form > .smart-settings-column,
+  body.smart-page .main-area main form#smartForm.settings-form > .smart-scopes-section,
+  body.smart-page .main-area main form#smartForm.settings-form > .settings-actions {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+/* Scope catalogue bulk controls and selected-only filter. */
+.smart-page .scope-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.smart-page .scope-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.smart-page .scope-tool-button {
+  min-height: 32px;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.smart-page .scope-tool-button:hover {
+  border-color: var(--green);
+  color: var(--green);
+  background: #f5faf6;
+}
+.smart-page .scope-selected-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.smart-page .scope-selected-filter input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--green);
+}
+@media (max-width: 560px) {
+  .smart-page .scope-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* SMART configuration readability and contrast pass. Keep layout and behaviour unchanged. */
+body.smart-page {
+  color: #1d3027;
+  font-family: "Segoe UI", Arial, sans-serif;
+  text-rendering: auto;
+}
+body.smart-page .settings-section,
+body.smart-page .settings-section * {
+  text-shadow: none;
+  filter: none;
+}
+body.smart-page .settings-section {
+  color: #1d3027;
+}
+body.smart-page .section-heading h3,
+body.smart-page .scope-category-heading-copy strong,
+body.smart-page .scope-category-toggle,
+body.smart-page .scope-category-options > label,
+body.smart-page #smartScopeOptions > label,
+body.smart-page .selection-options label,
+body.smart-page .field-grid label,
+body.smart-page .field-grid legend {
+  color: #263d32;
+  opacity: 1;
+}
+body.smart-page .section-heading p,
+body.smart-page .scope-category-heading-copy small,
+body.smart-page .scope-category-heading p,
+body.smart-page .scope-search small,
+body.smart-page .field-grid small,
+body.smart-page .scope-no-results {
+  color: #596d62;
+  opacity: 1;
+}
+body.smart-page .section-heading p {
+  font-size: 12px;
+  font-weight: 450;
+}
+body.smart-page .scope-category-heading-copy strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+body.smart-page .scope-category-heading-copy small,
+body.smart-page .scope-category-heading p {
+  font-size: 11px;
+  line-height: 1.45;
+}
+body.smart-page .scope-category-options > label,
+body.smart-page #smartScopeOptions > label,
+body.smart-page .selection-options label {
+  color: #344b40;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  background-color: #fff;
+  border-color: #d5e0d8;
+}
+body.smart-page .scope-category-toggle {
+  color: #263d32;
+}
+body.smart-page .scope-category-chevron {
+  color: #435b4e;
+}
+body.smart-page .scope-search input,
+body.smart-page .field-grid input,
+body.smart-page .field-grid textarea,
+body.smart-page .field-grid select {
+  color: #1d3027;
+  font-size: 13px;
+  font-weight: 500;
+}
+body.smart-page .scope-search input::placeholder,
+body.smart-page .field-grid input::placeholder,
+body.smart-page .field-grid textarea::placeholder {
+  color: #68796f;
+  opacity: 1;
+}
+body.smart-page .scope-tool-button,
+body.smart-page .scope-selected-filter {
+  color: #344b40;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 1;
+}
+body.smart-page .scope-tool-button {
+  border-color: #cbd9cf;
+}
+body.smart-page .scope-category-meta > span:first-child {
+  color: #145c30;
+}
+body.smart-page .section-number {
+  color: #a96816;
+}

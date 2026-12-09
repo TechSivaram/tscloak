@@ -26,29 +26,47 @@
       <main>
         <section class="settings-intro"><div><span class="eyebrow">SMART on FHIR</span><h2>Configure SMART for your application</h2><p>Manage SMART callback URLs, launch modes, scopes and the primary FHIR resource audience for this client. These settings do not change your core OIDC client registration.</p></div><div class="protected-note"><span>Client-owned</span><strong>SMART protocol settings</strong><small>Only administrators of this client can manage these settings.</small></div></section>
         <form id="smartForm" class="settings-form">
-          <section class="settings-section">
-            <div class="section-heading"><span class="section-number">01</span><div><h3>SMART availability</h3><p>Disable SMART without deleting its configuration.</p></div></div>
-            <div class="field-grid"><label class="toggle-field"><input type="checkbox" name="enabled"> Enable SMART for this client</label></div>
-          </section>
-          <section class="settings-section">
-            <div class="section-heading"><span class="section-number">02</span><div><h3>Launch modes</h3><p>Select the SMART launch workflows this client supports.</p></div></div>
-            <div class="field-grid"><fieldset class="selection-fieldset"><legend>Supported launch types</legend><div class="selection-options">
-              <label><input type="checkbox" name="launchTypes" value="launch-standalone"> Standalone launch</label>
-              <label><input type="checkbox" name="launchTypes" value="launch-ehr"> EHR launch</label>
-            </div></fieldset></div>
-          </section>
-          <section class="settings-section">
-            <div class="section-heading"><span class="section-number">03</span><div><h3>SMART redirect URLs</h3><p>Register the callback URLs used by SMART applications. Each URL is stored independently.</p></div></div>
-            <div class="field-grid"><label>Allowed SMART redirect URLs<textarea name="redirectUris" placeholder="https://smart.example.com/callback"></textarea><small>One exact HTTPS callback URL per line (localhost may be used for development).</small></label></div>
-          </section>
-          <section class="settings-section">
-            <div class="section-heading"><span class="section-number">04</span><div><h3>SMART scopes</h3><p>Select the scopes this Client permits from TSCloak's global SMART scope catalogue.</p></div></div>
+          <div class="smart-settings-column">
+            <section class="settings-section">
+              <div class="section-heading"><span class="section-number">01</span><div><h3>SMART availability</h3><p>Disable SMART without deleting its configuration.</p></div></div>
+              <div class="field-grid"><label class="toggle-field"><input type="checkbox" name="enabled"> Enable SMART for this client</label></div>
+            </section>
+
+            <section class="settings-section">
+              <div class="section-heading"><span class="section-number">02</span><div><h3>Launch modes</h3><p>Select the SMART launch workflows this client supports.</p></div></div>
+              <div class="field-grid"><fieldset class="selection-fieldset"><legend>Supported launch types</legend><div class="selection-options">
+                <label><input type="checkbox" name="launchTypes" value="launch-standalone"> Standalone launch</label>
+                <label><input type="checkbox" name="launchTypes" value="launch-ehr"> EHR launch</label>
+              </div></fieldset></div>
+            </section>
+
+            <section class="settings-section">
+              <div class="section-heading"><span class="section-number">03</span><div><h3>FHIR resource audience</h3><p>The primary FHIR resource-server audience for this EMR deployment.</p></div></div>
+              <div class="field-grid"><label>FHIR audience<input type="url" name="fhirAudience" placeholder="https://hospa-fhir.example.com"><small>One primary FHIR audience for this EMR deployment.</small></label></div>
+            </section>
+
+            <section class="settings-section">
+              <div class="section-heading"><span class="section-number">04</span><div><h3>SMART redirect URLs</h3><p>Register the callback URLs used by SMART applications. Each URL is stored independently.</p></div></div>
+              <div class="field-grid"><label>Allowed SMART redirect URLs<textarea name="redirectUris" placeholder="https://smart.example.com/callback"></textarea><small>One exact HTTPS callback URL per line (localhost may be used for development).</small></label></div>
+            </section>
+          </div>
+
+          <section class="settings-section smart-scopes-section">
+            <div class="section-heading"><span class="section-number">05</span><div><h3>SMART scopes</h3><p>Select the scopes this Client permits from TSCloak's global SMART scope catalogue.</p></div></div>
+            <div class="scope-search">
+              <input type="search" id="smartScopeSearch" placeholder="Search scopes (e.g. Patient, Observation, user/Patient.rs)" aria-label="Search SMART scopes" autocomplete="off">
+              <small id="smartScopeCount" aria-live="polite"></small>
+            </div>
+            <div class="scope-toolbar" role="group" aria-label="Scope list controls">
+              <div class="scope-toolbar-actions">
+                <button type="button" class="scope-tool-button" id="expandAllScopes">Expand all</button>
+                <button type="button" class="scope-tool-button" id="collapseAllScopes">Collapse all</button>
+              </div>
+              <label class="scope-selected-filter"><input type="checkbox" id="showSelectedScopes"> <span>Show selected only</span></label>
+            </div>
             <fieldset class="selection-fieldset"><legend>Allowed SMART scopes</legend><div class="selection-options" id="smartScopeOptions"></div></fieldset>
           </section>
-          <section class="settings-section">
-            <div class="section-heading"><span class="section-number">05</span><div><h3>FHIR resource audience</h3><p>The primary FHIR resource-server audience for this EMR deployment.</p></div></div>
-            <div class="field-grid"><label>FHIR audience<input type="url" name="fhirAudience" placeholder="https://hospa-fhir.example.com"><small>One primary FHIR audience for this EMR deployment.</small></label></div>
-          </section>
+
           <div class="settings-actions"><p id="smartMessage" role="status"></p><button class="secondary" type="button" id="reloadSmart">Discard changes</button><button class="primary" type="submit">Save SMART configuration</button></div>
         </form>
       </main>

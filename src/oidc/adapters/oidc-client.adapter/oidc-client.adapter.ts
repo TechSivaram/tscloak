@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { ClientsService } from '../../../clients/clients.service';
-import { SMART_SUPPORTED_SCOPES } from '../../../clients/smart-scopes';
+import { expandSmartScopeGrants, SMART_SUPPORTED_SCOPES } from '../../../clients/smart-scopes';
 import { Client } from '../../../clients/entities/client.entity';
 import { InteractionMode } from '../../../clients/enums/interaction-mode.enum';
 import { oidcRequestContext } from '../../oidc-request-context';
@@ -153,9 +153,16 @@ export class OidcClientAdapter {
       // scopes do not require a client-metadata refresh or server restart.
       // Actual SMART scope grants are restricted per request by
       // getResourceServerInfo using this Client's live database config.
+      // oidc-provider validates every client metadata scope against the
+      // provider-wide catalogue. Advertise only this client's configured
+      // standard scopes plus its SMART grants. Expand wildcard grants so
+      // concrete requests (for example user/Patient.rs) pass exact matching.
       scope: [...new Set([
-        ...(client.allowedScopes ?? []),
-        ...SMART_SUPPORTED_SCOPES,
+        ...(client.allowedScopes ?? []).filter((scope) =>
+          (SMART_SUPPORTED_SCOPES as readonly string[]).includes(scope) ||
+          ['profile', 'email', 'roles', 'scim'].includes(scope),
+        ),
+        ...expandSmartScopeGrants(client.smartConfig?.allowedScopes ?? []),
       ])].join(' '),
 
       grant_types: client.grantTypes,
