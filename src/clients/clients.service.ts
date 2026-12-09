@@ -136,11 +136,9 @@ export class ClientsService {
         await this.ensureLegacySmartApplications(client.smartConfig);
       }
       const apps = client.smartConfig?.enabled
-        ? await this.dataSource
-            .getRepository(ClientSmartApplication)
-            .find({
-              where: { smartConfigId: client.smartConfig.id, enabled: true },
-            })
+        ? await this.dataSource.getRepository(ClientSmartApplication).find({
+            where: { smartConfigId: client.smartConfig.id, enabled: true },
+          })
         : [];
       const smartRedirectUris = apps.flatMap((app) => app.redirectUris ?? []);
       client.redirectUris = this.resolveRedirectUris(client, smartRedirectUris);
@@ -349,12 +347,10 @@ export class ClientsService {
     const config = await this.getSmartConfigForClient(clientId);
     if (!config) return [];
     await this.ensureLegacySmartApplications(config);
-    return this.dataSource
-      .getRepository(ClientSmartApplication)
-      .find({
-        where: { smartConfigId: config.id },
-        order: { createdAt: 'ASC' },
-      });
+    return this.dataSource.getRepository(ClientSmartApplication).find({
+      where: { smartConfigId: config.id },
+      order: { createdAt: 'ASC' },
+    });
   }
 
   async saveSmartApplication(
@@ -415,11 +411,9 @@ export class ClientsService {
   ): Promise<ClientSmartApplication | null> {
     const config = await this.getSmartConfigForClient(clientId);
     if (!config) return null;
-    return this.dataSource
-      .getRepository(ClientSmartApplication)
-      .findOne({
-        where: { id: appId, smartConfigId: config.id, enabled: true },
-      });
+    return this.dataSource.getRepository(ClientSmartApplication).findOne({
+      where: { id: appId, smartConfigId: config.id, enabled: true },
+    });
   }
 
   async deleteSmartApplication(clientId: string, appId: string): Promise<void> {

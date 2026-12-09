@@ -4,10 +4,10 @@
 
 <h1><img src="public/assets/tscloak-icon.png" alt="TSCloak" width="42" valign="middle"> TSCloak</h1>
 
-
 <img src="public/assets/tscloak-brand.png" alt="TSCloak — Secure Identities. Trusted Access." width="850">
 
 <a id="a-modular-openid-connect-oauth-20-authorization-server-built-with-nestjs"></a>
+
 ### A modular OpenID Connect & OAuth 2.0 Authorization Server built with NestJS
 
 [![NestJS](https://img.shields.io/badge/NestJS-10+-E0234E?logo=nestjs)](https://nestjs.com/)
@@ -24,6 +24,7 @@
 ---
 
 <a id="overview"></a>
+
 ## 📖 Overview
 
 **TSCloak** is a modular OpenID Connect (OIDC) and OAuth 2.0 Authorization Server built with **NestJS** and **TypeScript**.
@@ -33,6 +34,7 @@ It uses [`oidc-provider`](https://github.com/panva/node-oidc-provider) for stand
 The goal is to provide a maintainable architecture for building an authorization server without tightly coupling business logic to protocol or database implementations.
 
 <a id="highlights"></a>
+
 ### ✨ Highlights
 
 - 🔐 OAuth 2.0 Authorization Code Flow
@@ -204,6 +206,7 @@ This index includes every main section and subsection in the same order as the d
 - [📄 License](#license)
 
 <a id="architecture"></a>
+
 ## 🏗️ Architecture
 
 TSCloak is a NestJS-based Identity Provider built around a clear separation between the application/domain layer and the underlying OAuth 2.0 / OpenID Connect protocol engine. It uses `nest-oidc-provider` as the NestJS integration layer for `oidc-provider`.
@@ -248,20 +251,22 @@ The diagram represents two complementary paths:
 2. **Application and persistence path** — TSCloak modules provide domain-specific configuration and persistence capabilities backed by repository abstractions and TypeORM.
 
 <a id="responsibility-layers"></a>
+
 ### Responsibility Layers
 
-| Layer | Responsibility |
-|---|---|
-| **TSCloak** | Application architecture, NestJS modules, account management, client management, hosted/custom interaction UI, persistence integration |
-| **nest-oidc-provider** | NestJS integration layer for configuring and hosting the OIDC provider |
-| **oidc-provider** | Core OAuth 2.0 and OpenID Connect protocol implementation |
-| **OIDC Adapters** | Connect `oidc-provider` models and persistence requirements to TSCloak repositories |
-| **Security** | Central security policy and token lifetime configuration |
-| **Signing Keys** | RSA key lifecycle and key material used to sign tokens |
-| **Repository Abstractions** | Decouple application and OIDC persistence from the underlying database |
-| **TypeORM** | Database persistence implementation |
+| Layer                       | Responsibility                                                                                                                         |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **TSCloak**                 | Application architecture, NestJS modules, account management, client management, hosted/custom interaction UI, persistence integration |
+| **nest-oidc-provider**      | NestJS integration layer for configuring and hosting the OIDC provider                                                                 |
+| **oidc-provider**           | Core OAuth 2.0 and OpenID Connect protocol implementation                                                                              |
+| **OIDC Adapters**           | Connect `oidc-provider` models and persistence requirements to TSCloak repositories                                                    |
+| **Security**                | Central security policy and token lifetime configuration                                                                               |
+| **Signing Keys**            | RSA key lifecycle and key material used to sign tokens                                                                                 |
+| **Repository Abstractions** | Decouple application and OIDC persistence from the underlying database                                                                 |
+| **TypeORM**                 | Database persistence implementation                                                                                                    |
 
 <a id="core-components"></a>
+
 ### Core Components
 
 #### NestJS Application
@@ -325,6 +330,7 @@ Examples include:
 This separation prevents OIDC protocol concerns from becoming tightly coupled with application/domain concerns.
 
 <a id="request-processing-flow"></a>
+
 ### Request Processing Flow
 
 At runtime, a client request enters the TSCloak application and is processed by the OIDC provider integration.
@@ -363,6 +369,7 @@ Not every request requires every service. The actual dependencies depend on the 
 - User interactions may resolve account and session information.
 
 <a id="configuration-architecture"></a>
+
 ### Configuration Architecture
 
 TSCloak distinguishes between **provider configuration** and **runtime domain data**.
@@ -391,6 +398,7 @@ The architecture keeps configuration responsibilities separate from protocol imp
 Detailed configuration mechanisms are documented in their respective sections, including Security Policy Management and Signing Keys and JWKS.
 
 <a id="runtime-domain-resolution"></a>
+
 ### Runtime Domain Resolution
 
 During protocol processing, the OIDC engine may need information owned by TSCloak.
@@ -420,6 +428,7 @@ flowchart LR
 This allows protocol processing to use application-managed data without embedding database access logic directly throughout the protocol layer.
 
 <a id="persistence-boundary"></a>
+
 ### Persistence Boundary
 
 TSCloak separates **application data** from **OIDC runtime artifacts**.
@@ -479,25 +488,27 @@ Database
 The detailed storage implementation is covered later in **Persistent OIDC Storage**, **Storage Architecture**, and **OIDC Storage Model**.
 
 <a id="separation-of-concerns"></a>
+
 ### Separation of Concerns
 
 A key architectural boundary in TSCloak is the separation between protocol infrastructure and business/domain logic.
 
-| Concern | Primary Owner |
-|---|---|
-| OAuth 2.0 / OIDC protocol rules | `oidc-provider` |
-| NestJS hosting and integration | `nest-oidc-provider` |
-| Application composition and dependency injection | NestJS / TSCloak |
-| Client management | TSCloak Clients Module |
-| Identity and account concerns | TSCloak Identity Module |
-| Security policy management | TSCloak Security Module |
-| Signing key lifecycle | TSCloak Signing Keys Module |
-| OIDC artifact persistence | OIDC Adapter |
-| Database access abstraction | Repository layer / TypeORM |
+| Concern                                          | Primary Owner               |
+| ------------------------------------------------ | --------------------------- |
+| OAuth 2.0 / OIDC protocol rules                  | `oidc-provider`             |
+| NestJS hosting and integration                   | `nest-oidc-provider`        |
+| Application composition and dependency injection | NestJS / TSCloak            |
+| Client management                                | TSCloak Clients Module      |
+| Identity and account concerns                    | TSCloak Identity Module     |
+| Security policy management                       | TSCloak Security Module     |
+| Signing key lifecycle                            | TSCloak Signing Keys Module |
+| OIDC artifact persistence                        | OIDC Adapter                |
+| Database access abstraction                      | Repository layer / TypeORM  |
 
 This boundary is important because it allows TSCloak to evolve its application and persistence model without attempting to replace the underlying standards-compliant protocol engine.
 
 <a id="architectural-principles"></a>
+
 ### Architectural Principles
 
 The architecture follows these core principles:
@@ -512,6 +523,7 @@ The architecture follows these core principles:
 - **Focused modules** — Client, identity, security, signing-key, session, and OIDC concerns are organized into dedicated modules.
 
 <a id="architecture-summary"></a>
+
 ### Architecture Summary
 
 TSCloak can be viewed as four cooperating layers:
@@ -547,35 +559,38 @@ TSCloak can be viewed as four cooperating layers:
 The rest of this README expands each of these architectural areas in detail, including authentication flows, client management, security policies, signing keys, and persistent OIDC storage.
 
 <a id="technology-stack"></a>
+
 ## 🧩 Technology Stack
 
-| Technology | Purpose |
-|---|---|
-| **NestJS** | Application framework |
-| **TypeScript** | Programming language |
-| **oidc-provider** | OAuth 2.0 & OpenID Connect protocol engine |
-| **nest-oidc-provider** | NestJS integration |
-| **TypeORM** | Persistence abstraction |
-| **SQLite** | Current database implementation |
-| **better-sqlite3** | SQLite driver |
+| Technology             | Purpose                                    |
+| ---------------------- | ------------------------------------------ |
+| **NestJS**             | Application framework                      |
+| **TypeScript**         | Programming language                       |
+| **oidc-provider**      | OAuth 2.0 & OpenID Connect protocol engine |
+| **nest-oidc-provider** | NestJS integration                         |
+| **TypeORM**            | Persistence abstraction                    |
+| **SQLite**             | Current database implementation            |
+| **better-sqlite3**     | SQLite driver                              |
 
 ---
 
 <a id="key-libraries-and-tools"></a>
+
 ## 🛠️ Key Libraries and Tools
 
 TSCloak uses a focused set of frameworks, libraries, and platform capabilities. This section highlights the components that play an important role in the architecture and implementation rather than listing every transitive dependency.
 
-| Library / Tool | Role in TSCloak |
-|---|---|
-| **NestJS** | Application framework, modular architecture, dependency injection, and HTTP hosting |
-| **oidc-provider** | Core OAuth 2.0 and OpenID Connect protocol engine |
-| **nest-oidc-provider** | Integration layer for hosting `oidc-provider` inside NestJS |
-| **TypeORM** | ORM and database persistence integration |
-| **Node.js `crypto`** | Native cryptographic operations, key generation, and key material handling |
-| **Database Provider** | Persistent storage for application configuration and OIDC artifacts |
+| Library / Tool         | Role in TSCloak                                                                     |
+| ---------------------- | ----------------------------------------------------------------------------------- |
+| **NestJS**             | Application framework, modular architecture, dependency injection, and HTTP hosting |
+| **oidc-provider**      | Core OAuth 2.0 and OpenID Connect protocol engine                                   |
+| **nest-oidc-provider** | Integration layer for hosting `oidc-provider` inside NestJS                         |
+| **TypeORM**            | ORM and database persistence integration                                            |
+| **Node.js `crypto`**   | Native cryptographic operations, key generation, and key material handling          |
+| **Database Provider**  | Persistent storage for application configuration and OIDC artifacts                 |
 
 <a id="nestjs"></a>
+
 ### NestJS
 
 NestJS provides the application foundation for TSCloak.
@@ -592,6 +607,7 @@ It is responsible for:
 TSCloak uses NestJS to organize domain concerns such as clients, identities, security policies, signing keys, sessions, and OIDC integration into dedicated modules.
 
 <a id="oidc-provider-library"></a>
+
 ### `oidc-provider`
 
 `oidc-provider` is the core standards-oriented OAuth 2.0 and OpenID Connect protocol engine used by TSCloak.
@@ -611,6 +627,7 @@ It provides protocol capabilities including:
 TSCloak builds around this provider rather than implementing OAuth 2.0 and OpenID Connect protocol behavior from scratch.
 
 <a id="nest-oidc-provider-library"></a>
+
 ### `nest-oidc-provider`
 
 `nest-oidc-provider` integrates the underlying `oidc-provider` instance into the NestJS application.
@@ -626,6 +643,7 @@ It enables TSCloak to:
 This keeps the identity provider part of the overall NestJS architecture.
 
 <a id="typeorm"></a>
+
 ### TypeORM
 
 TypeORM provides the database persistence layer used by TSCloak.
@@ -641,6 +659,7 @@ Its responsibilities include:
 TSCloak keeps domain services separated from direct persistence implementation through repository abstractions where appropriate.
 
 <a id="nodejs-crypto"></a>
+
 ### Node.js `crypto`
 
 TSCloak uses the built-in Node.js `crypto` module for cryptographic operations required by identity infrastructure.
@@ -658,6 +677,7 @@ Using the native Node.js cryptographic APIs avoids introducing an additional dep
 > The detailed signing-key lifecycle and JWKS behavior are documented in the [Signing Keys and JWKS](#signing-keys-and-jwks) section.
 
 <a id="database-provider"></a>
+
 ### Database Provider
 
 TSCloak uses persistent database storage for both application-managed configuration and OIDC runtime artifacts.
@@ -678,6 +698,7 @@ The persistence design is described in more detail in:
 - [OIDC Storage Model](#oidc-storage-model)
 
 <a id="project-structure"></a>
+
 ## 📁 Project Structure
 
 ```mermaid
@@ -699,24 +720,27 @@ flowchart TD
 ```
 
 <a id="module-responsibilities"></a>
+
 ### Module Responsibilities
 
-| Module | Responsibility |
-|---|---|
-| **Clients** | Client registration and lookup |
-| **Identity** | User identity and account claims |
-| **Sessions** | Application session management |
-| **OIDC** | Protocol configuration, adapters, and OIDC integration |
-| **Security** | Security policy administration and runtime policy access |
-| **MFA** | User MFA enrollment, TOTP verification, recovery codes, and MFA challenges |
-| **Signing Keys** | Signing key persistence and key management |
+| Module           | Responsibility                                                             |
+| ---------------- | -------------------------------------------------------------------------- |
+| **Clients**      | Client registration and lookup                                             |
+| **Identity**     | User identity and account claims                                           |
+| **Sessions**     | Application session management                                             |
+| **OIDC**         | Protocol configuration, adapters, and OIDC integration                     |
+| **Security**     | Security policy administration and runtime policy access                   |
+| **MFA**          | User MFA enrollment, TOTP verification, recovery codes, and MFA challenges |
+| **Signing Keys** | Signing key persistence and key management                                 |
 
 ---
 
 <a id="getting-started"></a>
+
 ## 🚀 Getting Started
 
 <a id="prerequisites"></a>
+
 ### Prerequisites
 
 - Node.js
@@ -724,6 +748,7 @@ flowchart TD
 - Git
 
 <a id="installation"></a>
+
 ### Installation
 
 ```bash
@@ -733,6 +758,7 @@ npm install
 ```
 
 <a id="run-in-development"></a>
+
 ### Run in Development
 
 ```bash
@@ -740,6 +766,7 @@ npm run start:dev
 ```
 
 <a id="build"></a>
+
 ### Build
 
 ```bash
@@ -747,6 +774,7 @@ npm run build
 ```
 
 <a id="run-in-production"></a>
+
 ### Run in Production
 
 ```bash
@@ -756,6 +784,7 @@ npm run start:prod
 ---
 
 <a id="authentication-flow"></a>
+
 ## 🔐 Authentication Flow
 
 TSCloak currently supports the **Authorization Code Flow with PKCE**.
@@ -775,6 +804,7 @@ sequenceDiagram
 ```
 
 <a id="token-response"></a>
+
 ### Token Response
 
 ```json
@@ -791,6 +821,7 @@ sequenceDiagram
 ---
 
 <a id="login-experience"></a>
+
 ## 🖥️ Login Experience
 
 TSCloak provides an authentication interaction page for users to securely sign in before authorization is completed.
@@ -799,13 +830,14 @@ TSCloak provides an authentication interaction page for users to securely sign i
 
 ![TSCloak Login Screen](docs/images/login.png)
 
-*TSCloak authentication interaction page*
+_TSCloak authentication interaction page_
 
 </div>
 
 ---
 
 <a id="consent-experience"></a>
+
 ## 🤝 Consent Experience
 
 TSCloak supports a hosted consent page and can also be integrated with a client-provided custom interaction UI.
@@ -829,11 +861,12 @@ flowchart TD
 
 ![TSCloak Login Screen](docs/images/Consent.png)
 
-*TSCloak consent interaction page*
+_TSCloak consent interaction page_
 
 </div>
 
 <a id="hosted-consent-endpoint"></a>
+
 ### Hosted Consent Endpoint
 
 The hosted consent UI submits the user's decision to:
@@ -844,10 +877,10 @@ POST /interaction/:uid/consent
 
 The consent decision values must be:
 
-| User Action | Value |
-|---|---|
-| Allow | `accept` |
-| Deny | `reject` |
+| User Action | Value    |
+| ----------- | -------- |
+| Allow       | `accept` |
+| Deny        | `reject` |
 
 Example hosted form:
 
@@ -861,18 +894,20 @@ Example hosted form:
 > `accept` and `reject` are the values expected by the interaction controller.
 
 <a id="standard-scope-descriptions"></a>
+
 ### Standard Scope Descriptions
 
 The hosted consent UI displays human-readable descriptions for standard scopes.
 
-| Scope | Description |
-|---|---|
-| `openid` | Authenticate you and verify your identity |
-| `profile` | Access your basic profile information, such as your name and profile details |
-| `email` | Access your email address and email verification status |
+| Scope            | Description                                                                                   |
+| ---------------- | --------------------------------------------------------------------------------------------- |
+| `openid`         | Authenticate you and verify your identity                                                     |
+| `profile`        | Access your basic profile information, such as your name and profile details                  |
+| `email`          | Access your email address and email verification status                                       |
 | `offline_access` | Maintain access when you are not actively using the application and allow refresh token usage |
 
 <a id="consent-persistence"></a>
+
 ### Consent Persistence
 
 When a user approves a client, TSCloak persists an OIDC `Grant` containing the approved scopes. The session is associated with that Grant so subsequent authorization requests can reuse the existing consent.
@@ -890,6 +925,7 @@ Example Grant:
 ```
 
 <a id="promptconsent"></a>
+
 ### `prompt=consent`
 
 Clients can explicitly force the consent screen by including:
@@ -901,6 +937,7 @@ prompt=consent
 Even when a valid session and existing Grant are present, this requests a new consent interaction.
 
 <a id="incremental-consent"></a>
+
 ### Incremental Consent
 
 For normal scopes, when a client requests permissions that have not yet been approved, TSCloak can present the consent interaction again so the user can approve the additional permissions.
@@ -915,6 +952,7 @@ flowchart LR
 ```
 
 <a id="offlineaccess-and-refresh-tokens"></a>
+
 ### `offline_access` and Refresh Tokens
 
 `offline_access` is a special OpenID Connect scope used to request refresh-token capability.
@@ -933,6 +971,7 @@ After consent is granted, the authorization request can proceed with `offline_ac
 ---
 
 <a id="interaction-ui-customization"></a>
+
 ## 🖥️ Interaction UI Customization
 
 TSCloak supports two approaches for handling OIDC interactions:
@@ -943,19 +982,21 @@ TSCloak supports two approaches for handling OIDC interactions:
 This allows TSCloak to work both as a standalone Identity Provider with built-in screens and as a backend authorization server integrated with an organization's existing UI.
 
 <a id="interaction-endpoints"></a>
+
 ### Interaction Endpoints
 
 TSCloak separates displaying an interaction from completing it.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/interaction/:uid` | Resolves and displays the current OIDC interaction |
-| `POST` | `/interaction/:uid/login` | Completes a login interaction |
-| `POST` | `/interaction/:uid/consent` | Completes a consent interaction |
+| Method | Endpoint                    | Description                                        |
+| ------ | --------------------------- | -------------------------------------------------- |
+| `GET`  | `/interaction/:uid`         | Resolves and displays the current OIDC interaction |
+| `POST` | `/interaction/:uid/login`   | Completes a login interaction                      |
+| `POST` | `/interaction/:uid/consent` | Completes a consent interaction                    |
 
 The current interaction type is determined by the OIDC provider and can include `login` or `consent`.
 
 <a id="hosted-ui-flow"></a>
+
 ### Hosted UI Flow
 
 Hosted UI is the default behavior.
@@ -978,6 +1019,7 @@ flowchart TD
 ```
 
 <a id="hosted-login-ui"></a>
+
 #### Hosted Login UI
 
 When a login interaction is required and no external login UI is configured, TSCloak renders its built-in login page.
@@ -989,6 +1031,7 @@ POST /interaction/:uid/login
 ```
 
 <a id="hosted-consent-ui"></a>
+
 #### Hosted Consent UI
 
 When consent is required and no external consent UI is configured, TSCloak renders its built-in consent page.
@@ -1002,6 +1045,7 @@ POST /interaction/:uid/consent
 ```
 
 <a id="custom-interaction-ui-flow"></a>
+
 ### Custom Interaction UI Flow
 
 Organizations may already have their own Login UI, branding, or consent experience. TSCloak allows Login and Consent interactions to be delegated independently to an external application.
@@ -1026,6 +1070,7 @@ flowchart TD
 ```
 
 <a id="interaction-url-configuration"></a>
+
 ### Interaction URL Configuration
 
 Each client can configure interaction mode and separate URLs for Login and Consent.
@@ -1036,16 +1081,17 @@ interactionLoginUrl?: string;
 interactionConsentUrl?: string;
 ```
 
-| Configuration | Login Behavior | Consent Behavior |
-|---|---|---|
-| `HOSTED` | TSCloak Hosted Login UI | TSCloak Hosted Consent UI |
-| `EXTERNAL` with Login URL | External Login UI | Depends on Consent URL |
-| `EXTERNAL` with Consent URL | Depends on Login URL | External Consent UI |
-| URL missing | Hosted fallback | Hosted fallback |
+| Configuration               | Login Behavior          | Consent Behavior          |
+| --------------------------- | ----------------------- | ------------------------- |
+| `HOSTED`                    | TSCloak Hosted Login UI | TSCloak Hosted Consent UI |
+| `EXTERNAL` with Login URL   | External Login UI       | Depends on Consent URL    |
+| `EXTERNAL` with Consent URL | Depends on Login URL    | External Consent UI       |
+| URL missing                 | Hosted fallback         | Hosted fallback           |
 
 This allows Login and Consent to be customized independently while preserving a hosted fallback.
 
 <a id="external-interaction-redirect"></a>
+
 ### External Interaction Redirect
 
 When TSCloak delegates an interaction to an external UI, it redirects the browser with interaction information.
@@ -1063,6 +1109,7 @@ http://localhost:4200/consent?interaction_uid=<uid>&prompt=consent&client_id=<cl
 ```
 
 <a id="interactionuid"></a>
+
 ### `interaction_uid`
 
 The `interaction_uid` identifies the current OIDC interaction.
@@ -1084,6 +1131,7 @@ sequenceDiagram
 The Custom UI must preserve this value throughout the Login or Consent flow so that the interaction can be completed against the correct authorization request.
 
 <a id="prompt-aware-custom-ui"></a>
+
 ### Prompt-Aware Custom UI
 
 The `prompt` parameter allows a Custom UI application to determine which interaction experience should be rendered.
@@ -1105,13 +1153,14 @@ This architecture allows organizations to fully customize branding and user expe
 ---
 
 <a id="supported-scopes"></a>
+
 ## 🎯 Supported Scopes
 
-| Scope | Description |
-|---|---|
-| `openid` | Enables OpenID Connect |
-| `profile` | Requests user profile information |
-| `email` | Requests email claims |
+| Scope            | Description                                                          |
+| ---------------- | -------------------------------------------------------------------- |
+| `openid`         | Enables OpenID Connect                                               |
+| `profile`        | Requests user profile information                                    |
+| `email`          | Requests email claims                                                |
 | `offline_access` | Requests refresh token capability; requires appropriate user consent |
 
 Example:
@@ -1123,14 +1172,17 @@ scope=openid profile email offline_access
 ---
 
 <a id="token-types"></a>
+
 ## 🎫 Token Types
 
 <a id="access-token"></a>
+
 ### Access Token
 
 Used to access protected resources.
 
 <a id="id-token"></a>
+
 ### ID Token
 
 Represents the authenticated user and contains OpenID Connect claims.
@@ -1146,6 +1198,7 @@ Example:
 ```
 
 <a id="refresh-token"></a>
+
 ### Refresh Token
 
 Allows clients to obtain new access tokens without requiring the user to authenticate again.
@@ -1157,6 +1210,7 @@ TSCloak supports refresh token rotation through the underlying OIDC provider.
 ---
 
 <a id="oidc-token-lifetimes"></a>
+
 ## ⏱️ OIDC Token Lifetimes
 
 TSCloak keeps token lifetime policy outside of hard-coded OIDC configuration. The `OidcOptionsService` obtains the active security policy during provider configuration and supplies the configured lifetime values to `oidc-provider` through its `ttl` configuration.
@@ -1186,6 +1240,7 @@ sequenceDiagram
 ```
 
 <a id="using-access-tokens"></a>
+
 ## 🔑 Using Access Tokens
 
 After completing the authorization flow, TSCloak returns an access token:
@@ -1204,6 +1259,7 @@ After completing the authorization flow, TSCloak returns an access token:
 Use the access token as a **Bearer token** when calling the UserInfo (`/me`) endpoint.
 
 <a id="get-current-user-details"></a>
+
 ### Get Current User Details
 
 ```http
@@ -1235,6 +1291,7 @@ The `/me` endpoint validates the access token and returns identity claims based 
 ---
 
 <a id="refreshing-an-access-token"></a>
+
 ## ♻️ Refreshing an Access Token
 
 When the access token expires, use the refresh token to obtain a new token set without requiring the user to sign in again.
@@ -1251,6 +1308,7 @@ scope=openid profile email offline_access
 `offline_access` is a special OIDC scope. Without explicit consent, the underlying OIDC provider may exclude it from the effective authorization scope, resulting in no refresh token being issued.
 
 <a id="refresh-token-request"></a>
+
 ### Refresh Token Request
 
 ```http
@@ -1290,6 +1348,7 @@ Example response:
 ```
 
 <a id="refresh-token-rotation"></a>
+
 ### Refresh Token Rotation
 
 TSCloak supports refresh token rotation through `oidc-provider`.
@@ -1306,6 +1365,7 @@ flowchart TD
 > ⚠️ **Important:** After refresh token rotation, store the newly returned refresh token. Reusing the old refresh token should fail.
 
 <a id="typical-token-lifecycle"></a>
+
 ### Typical Token Lifecycle
 
 ```mermaid
@@ -1321,6 +1381,7 @@ flowchart TD
 ---
 
 <a id="userinfo-endpoint"></a>
+
 ## 👤 UserInfo Endpoint
 
 The **UserInfo Endpoint** is a standard OpenID Connect endpoint that allows a client application to retrieve claims about the authenticated end user.
@@ -1328,6 +1389,7 @@ The **UserInfo Endpoint** is a standard OpenID Connect endpoint that allows a cl
 After a client completes authentication and receives an Access Token, it can call the UserInfo Endpoint to obtain identity and profile information for the user represented by that token. This keeps authentication separate from profile retrieval and allows claims to be returned according to the scopes granted during authorization.
 
 <a id="endpoint"></a>
+
 ### Endpoint
 
 TSCloak currently exposes the UserInfo Endpoint at:
@@ -1347,6 +1409,7 @@ The endpoint is advertised through the OpenID Connect Discovery document:
 Clients should preferably obtain this URL from the provider's Discovery metadata instead of hardcoding `/me`.
 
 <a id="how-it-fits-into-the-oidc-flow"></a>
+
 ### How It Fits Into the OIDC Flow
 
 The UserInfo Endpoint is typically called after the client exchanges an Authorization Code for tokens.
@@ -1378,6 +1441,7 @@ The UserInfo Endpoint is typically called after the client exchanges an Authoriz
 ```
 
 <a id="calling-the-endpoint"></a>
+
 ### Calling the Endpoint
 
 The endpoint requires a valid OAuth 2.0 Bearer Access Token.
@@ -1402,6 +1466,7 @@ Authorization: Bearer <access_token>
 ```
 
 <a id="how-tscloak-resolves-userinfo-claims"></a>
+
 ### How TSCloak Resolves UserInfo Claims
 
 At a high level, a UserInfo request follows this processing flow:
@@ -1433,19 +1498,20 @@ Return UserInfo Response
 The subject returned by the endpoint is associated with the user represented by the Access Token.
 
 <a id="scopes-and-claims"></a>
+
 ### Scopes and Claims
 
 OpenID Connect scopes determine which categories of claims a client is permitted to request.
 
 Typical scope-to-claim relationships are:
 
-| Scope | Typical Claims |
-|---|---|
-| `openid` | `sub` |
+| Scope     | Typical Claims                  |
+| --------- | ------------------------------- |
+| `openid`  | `sub`                           |
 | `profile` | Name and profile-related claims |
-| `email` | `email`, `email_verified` |
-| `phone` | Phone-related claims |
-| `address` | Address-related claims |
+| `email`   | `email`, `email_verified`       |
+| `phone`   | Phone-related claims            |
+| `address` | Address-related claims          |
 
 The exact claims returned depend on:
 
@@ -1455,6 +1521,7 @@ The exact claims returned depend on:
 4. TSCloak's claim resolution configuration.
 
 <a id="example-response"></a>
+
 ### Example Response
 
 A successful UserInfo response may look like:
@@ -1471,21 +1538,23 @@ A successful UserInfo response may look like:
 The `sub` claim identifies the authenticated end user and is the primary subject identifier used by OpenID Connect.
 
 <a id="id-token-vs-userinfo-endpoint"></a>
+
 ### ID Token vs UserInfo Endpoint
 
 Both the ID Token and the UserInfo Endpoint provide identity information, but they serve different purposes.
 
-| ID Token | UserInfo Endpoint |
-|---|---|
-| Issued as part of the authentication/token flow | Called separately after authentication |
-| Contains identity assertions | Returns user claims |
-| Delivered as a token | Returned as an HTTPS response |
-| Claims may be limited | Claims can be resolved based on granted scopes |
-| Can be validated locally by the client | Requires a request with an Access Token |
+| ID Token                                        | UserInfo Endpoint                              |
+| ----------------------------------------------- | ---------------------------------------------- |
+| Issued as part of the authentication/token flow | Called separately after authentication         |
+| Contains identity assertions                    | Returns user claims                            |
+| Delivered as a token                            | Returned as an HTTPS response                  |
+| Claims may be limited                           | Claims can be resolved based on granted scopes |
+| Can be validated locally by the client          | Requires a request with an Access Token        |
 
 A client should not assume that all available user profile information will always be included in the ID Token. When additional user claims are needed, the client can use the UserInfo Endpoint.
 
 <a id="endpoint-discovery"></a>
+
 ### Endpoint Discovery
 
 OIDC clients should use the Discovery document as the authoritative source for provider endpoint URLs.
@@ -1513,28 +1582,31 @@ This allows client applications to discover TSCloak endpoints dynamically rather
 > **Important:** Although TSCloak currently exposes UserInfo at `/me`, client applications should use the `userinfo_endpoint` value advertised by the Discovery document.
 
 <a id="error-handling"></a>
+
 ### Error Handling
 
 A UserInfo request is rejected when the supplied Access Token cannot be accepted.
 
 Common failure scenarios include:
 
-| Scenario | Expected Behavior |
-|---|---|
-| Missing `Authorization` header | Request is rejected |
-| Malformed Bearer token | Request is rejected |
-| Invalid token | Request is rejected |
-| Expired token | Request is rejected |
+| Scenario                              | Expected Behavior   |
+| ------------------------------------- | ------------------- |
+| Missing `Authorization` header        | Request is rejected |
+| Malformed Bearer token                | Request is rejected |
+| Invalid token                         | Request is rejected |
+| Expired token                         | Request is rejected |
 | Token cannot identify a valid subject | Request is rejected |
 
 The client should treat the Access Token as the authorization credential for this endpoint and must not send ID Tokens in place of Access Tokens.
 
 <a id="token-management-endpoints"></a>
+
 ## 🔒 Token Management Endpoints
 
 TSCloak provides standard OAuth 2.0 token management capabilities through the underlying OIDC provider.
 
 <a id="token-revocation-endpoint"></a>
+
 ### 🚫 Token Revocation Endpoint
 
 The Token Revocation endpoint allows a client to explicitly invalidate an issued token.
@@ -1581,6 +1653,7 @@ flowchart TD
 ---
 
 <a id="token-introspection-endpoint"></a>
+
 ### 🔍 Token Introspection Endpoint
 
 The Token Introspection endpoint allows a resource server to query TSCloak and determine whether a token is currently active.
@@ -1623,18 +1696,20 @@ An inactive, expired, or invalid token returns:
 ```
 
 <a id="token-management-summary"></a>
+
 ### Token Management Summary
 
-| Endpoint | Purpose | Primary Consumer |
-|---|---|---|
-| `/token` | Issue and refresh tokens | OAuth client |
-| `/token/revocation` | Explicitly invalidate a token | OAuth client |
-| `/token/introspection` | Check token status and metadata | Resource server/API |
-| `/me` | Retrieve authenticated user claims | Client application |
+| Endpoint               | Purpose                            | Primary Consumer    |
+| ---------------------- | ---------------------------------- | ------------------- |
+| `/token`               | Issue and refresh tokens           | OAuth client        |
+| `/token/revocation`    | Explicitly invalidate a token      | OAuth client        |
+| `/token/introspection` | Check token status and metadata    | Resource server/API |
+| `/me`                  | Retrieve authenticated user claims | Client application  |
 
 ---
 
 <a id="dynamic-client-resolution"></a>
+
 ## ⚡ Dynamic Client Resolution
 
 Clients are resolved dynamically when an authorization request is processed.
@@ -1657,6 +1732,7 @@ This approach allows client configuration to be managed independently of the OID
 ---
 
 <a id="dynamic-client-registration"></a>
+
 ## 📝 Dynamic Client Registration
 
 TSCloak supports **OpenID Connect Dynamic Client Registration**, allowing OAuth/OIDC clients to register at runtime instead of requiring every client to be created manually.
@@ -1676,16 +1752,18 @@ Example discovery metadata:
 ```
 
 <a id="current-support"></a>
+
 ### Current Support
 
-| Method | Endpoint | Status |
-|---|---|---|
-| `POST` | `/reg` | ✅ Implemented |
-| `GET` | `/reg/:client_id` | ⏳ Planned |
-| `PUT` | `/reg/:client_id` | ⏳ Planned |
-| `DELETE` | `/reg/:client_id` | ⏳ Planned |
+| Method   | Endpoint          | Status         |
+| -------- | ----------------- | -------------- |
+| `POST`   | `/reg`            | ✅ Implemented |
+| `GET`    | `/reg/:client_id` | ⏳ Planned     |
+| `PUT`    | `/reg/:client_id` | ⏳ Planned     |
+| `DELETE` | `/reg/:client_id` | ⏳ Planned     |
 
 <a id="register-a-client"></a>
+
 ### Register a Client
 
 ```http
@@ -1728,6 +1806,7 @@ curl -X POST http://localhost:3000/reg \
 ```
 
 <a id="example-response-1"></a>
+
 ### Example Response
 
 A successful registration returns dynamically generated client metadata:
@@ -1754,33 +1833,35 @@ A successful registration returns dynamically generated client metadata:
 ```
 
 <a id="registration-metadata-mapping"></a>
+
 ### Registration Metadata Mapping
 
 TSCloak maps standard Dynamic Client Registration metadata to its internal client model:
 
-| Registration Metadata | Internal Client Property |
-|---|---|
-| `client_id` | `clientId` |
-| `client_secret` | `clientSecret` |
-| `client_name` | `name` |
-| `redirect_uris` | `redirectUris` |
-| `scope` | `allowedScopes` |
-| `grant_types` | `grantTypes` |
-| `response_types` | `responseTypes` |
+| Registration Metadata        | Internal Client Property                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------------------- |
+| `client_id`                  | `clientId`                                                                               |
+| `client_secret`              | `clientSecret`                                                                           |
+| `client_name`                | `name`                                                                                   |
+| `redirect_uris`              | `redirectUris`                                                                           |
+| `scope`                      | `allowedScopes`                                                                          |
+| `grant_types`                | `grantTypes`                                                                             |
+| `response_types`             | `responseTypes`                                                                          |
 | `token_endpoint_auth_method` | `tokenEndpointAuthMethods` (array in the client API; OIDC registration remains singular) |
-| `interaction_mode` | `interactionMode` |
-| `interaction_login_url` | `interactionLoginUrl` |
-| `interaction_consent_url` | `interactionConsentUrl` |
+| `interaction_mode`           | `interactionMode`                                                                        |
+| `interaction_login_url`      | `interactionLoginUrl`                                                                    |
+| `interaction_consent_url`    | `interactionConsentUrl`                                                                  |
 
 <a id="interaction-ui-registration-metadata"></a>
+
 ### Interaction UI Registration Metadata
 
 Dynamic clients can choose the built-in hosted UI or configure external interaction URLs.
 
-| Registration Metadata | Description |
-|---|---|
-| `interaction_mode` | `HOSTED` or `EXTERNAL` |
-| `interaction_login_url` | External Login UI URL |
+| Registration Metadata     | Description             |
+| ------------------------- | ----------------------- |
+| `interaction_mode`        | `HOSTED` or `EXTERNAL`  |
+| `interaction_login_url`   | External Login UI URL   |
 | `interaction_consent_url` | External Consent UI URL |
 
 When an external URL is not configured for a specific interaction type, TSCloak falls back to the corresponding Hosted UI.
@@ -1803,6 +1884,7 @@ allowedScopes = [
 ```
 
 <a id="using-a-dynamically-registered-client"></a>
+
 ### Using a Dynamically Registered Client
 
 After registration, the returned `client_id` can be used like any other configured OAuth/OIDC client.
@@ -1828,6 +1910,7 @@ For public clients using:
 PKCE should be used with the Authorization Code Flow.
 
 <a id="persistence-architecture"></a>
+
 ### Persistence Architecture
 
 Dynamically registered clients are persisted through TSCloak's client repository infrastructure. The registration protocol is handled by `oidc-provider`, hosted through `nest-oidc-provider`, while the custom OIDC Client Adapter connects provider persistence to the application database.
@@ -1844,6 +1927,7 @@ flowchart LR
 ```
 
 <a id="security-policy-management"></a>
+
 ## 🛡️ Security Policy Management
 
 TSCloak manages authorization-server security settings through a **database-backed server-level Security Policy**.
@@ -1853,39 +1937,44 @@ Instead of scattering token lifetimes and related security settings across envir
 This makes security configuration a first-class part of the TSCloak domain model.
 
 <a id="what-the-security-policy-controls"></a>
+
 ### What the Security Policy Controls
 
 The current `SecurityPolicy` model contains three groups of settings.
 
 <a id="token-policy"></a>
+
 #### Token Policy
 
-| Setting | Default | Purpose |
-|---|---:|---|
-| `accessTokenTtl` | 900 seconds | Access Token lifetime |
-| `idTokenTtl` | 900 seconds | ID Token lifetime |
+| Setting                |     Default | Purpose                     |
+| ---------------------- | ----------: | --------------------------- |
+| `accessTokenTtl`       | 900 seconds | Access Token lifetime       |
+| `idTokenTtl`           | 900 seconds | ID Token lifetime           |
 | `authorizationCodeTtl` | 300 seconds | Authorization Code lifetime |
-| `refreshTokenTtl` | 30 days | Refresh Token lifetime |
+| `refreshTokenTtl`      |     30 days | Refresh Token lifetime      |
 
 <a id="refresh-token-policy"></a>
+
 #### Refresh Token Policy
 
-| Setting | Default | Purpose |
-|---|---:|---|
-| `refreshTokenRotationEnabled` | `true` | Controls refresh token rotation policy |
-| `refreshTokenReuseDetectionEnabled` | `true` | Controls refresh token reuse detection policy |
+| Setting                             | Default | Purpose                                       |
+| ----------------------------------- | ------: | --------------------------------------------- |
+| `refreshTokenRotationEnabled`       |  `true` | Controls refresh token rotation policy        |
+| `refreshTokenReuseDetectionEnabled` |  `true` | Controls refresh token reuse detection policy |
 
 <a id="session-policy"></a>
+
 #### Session Policy
 
-| Setting | Default | Purpose |
-|---|---:|---|
-| `sessionTtl` | 7 days | OIDC session lifetime |
+| Setting          |     Default | Purpose                            |
+| ---------------- | ----------: | ---------------------------------- |
+| `sessionTtl`     |      7 days | OIDC session lifetime              |
 | `interactionTtl` | 600 seconds | Login/consent interaction lifetime |
 
 All lifetime values are stored in **seconds**.
 
 <a id="security-policy-data-model"></a>
+
 ### Security Policy Data Model
 
 The policy is represented by a TypeORM entity and persisted as application data.
@@ -1917,6 +2006,7 @@ security_policies
 The policy is intentionally modeled as a **server-level policy** rather than a client-level policy. TSCloak currently manages one effective security policy for the authorization server.
 
 <a id="default-policy-creation"></a>
+
 ### Default Policy Creation
 
 TSCloak does not require a security policy row to be manually seeded before the application can use the policy service.
@@ -1956,11 +2046,13 @@ Interaction TTL          = 10 minutes
 Once created, the database becomes the persisted source of the policy rather than requiring the defaults to be recreated for every request.
 
 <a id="administrative-api"></a>
+
 ### Administrative API
 
 The current Security Policy Management API exposes a single server-level policy.
 
 <a id="get-active-policy"></a>
+
 #### Get Active Policy
 
 ```http
@@ -1992,6 +2084,7 @@ A policy response contains the currently persisted configuration:
 ```
 
 <a id="update-active-policy"></a>
+
 #### Update Active Policy
 
 ```http
@@ -2034,6 +2127,7 @@ curl -X PUT http://localhost:3000/api/admin/security-policy \
 The update operation first obtains the server-level policy, applies the supplied DTO values, and persists the resulting entity.
 
 <a id="management-architecture"></a>
+
 ### Management Architecture
 
 Security Policy Management follows the standard NestJS application layering used by TSCloak.
@@ -2048,15 +2142,16 @@ flowchart LR
 
 Responsibilities are separated as follows:
 
-| Component | Responsibility |
-|---|---|
-| `SecurityPolicyController` | Exposes administrative HTTP endpoints |
-| `SecurityPolicyService` | Owns default creation, retrieval, and update behavior |
-| `SecurityPolicy` entity | Defines the persisted policy model |
-| TypeORM repository | Reads and writes policy data |
-| Database | Stores the active server-level configuration |
+| Component                  | Responsibility                                        |
+| -------------------------- | ----------------------------------------------------- |
+| `SecurityPolicyController` | Exposes administrative HTTP endpoints                 |
+| `SecurityPolicyService`    | Owns default creation, retrieval, and update behavior |
+| `SecurityPolicy` entity    | Defines the persisted policy model                    |
+| TypeORM repository         | Reads and writes policy data                          |
+| Database                   | Stores the active server-level configuration          |
 
 <a id="reading-the-policy"></a>
+
 ### Reading the Policy
 
 The retrieval path is intentionally simple.
@@ -2085,6 +2180,7 @@ sequenceDiagram
 ```
 
 <a id="updating-the-policy"></a>
+
 ### Updating the Policy
 
 Updating a policy uses the same server-level record.
@@ -2113,6 +2209,7 @@ sequenceDiagram
 This design means callers do not create arbitrary policy records. They manage the effective server-level policy.
 
 <a id="relationship-with-oidc-configuration"></a>
+
 ### Relationship with OIDC Configuration
 
 Security Policy Management is not merely an administrative CRUD feature. Its purpose is to provide configuration that can be consumed by the OIDC layer.
@@ -2150,20 +2247,21 @@ Issued OIDC artifacts
 This is the key architectural reason for storing the values in the database: **the security policy is the TSCloak-owned source of configuration, while `oidc-provider` remains the protocol engine that applies the resulting settings.**
 
 <a id="oidc-token-lifetime-mapping"></a>
+
 ### OIDC Token Lifetime Mapping
 
 The underlying `oidc-provider` configuration supports separate TTL configuration for OIDC artifacts.
 
 TSCloak's policy fields map conceptually to those artifacts:
 
-| TSCloak Policy | OIDC Artifact |
-|---|---|
-| `accessTokenTtl` | `AccessToken` |
-| `idTokenTtl` | `IdToken` |
+| TSCloak Policy         | OIDC Artifact       |
+| ---------------------- | ------------------- |
+| `accessTokenTtl`       | `AccessToken`       |
+| `idTokenTtl`           | `IdToken`           |
 | `authorizationCodeTtl` | `AuthorizationCode` |
-| `refreshTokenTtl` | `RefreshToken` |
-| `sessionTtl` | `Session` |
-| `interactionTtl` | `Interaction` |
+| `refreshTokenTtl`      | `RefreshToken`      |
+| `sessionTtl`           | `Session`           |
+| `interactionTtl`       | `Interaction`       |
 
 The OIDC provider evaluates artifact expiration when tokens and other runtime objects are created.
 
@@ -2181,6 +2279,7 @@ flowchart LR
 ```
 
 <a id="why-the-values-are-not-hardcoded"></a>
+
 ### Why the Values Are Not Hardcoded
 
 TSCloak deliberately separates policy values from the protocol configuration code.
@@ -2211,6 +2310,7 @@ Protocol Behavior
 This makes the values part of the authorization-server configuration model rather than implementation constants.
 
 <a id="runtime-configuration-considerations"></a>
+
 ### Runtime Configuration Considerations
 
 The current architecture distinguishes between **persisting a policy** and **when a provider consumes a policy value**.
@@ -2235,6 +2335,7 @@ OIDC artifact expiration
 TSCloak's policy remains database-backed as the source of truth. How policy values are made available to synchronous runtime callbacks is a separate runtime integration concern and should not be confused with the persistence model.
 
 <a id="policy-changes-and-existing-tokens"></a>
+
 ### Policy Changes and Existing Tokens
 
 Changing a policy does not retroactively alter the expiration already assigned to an existing token or authorization artifact.
@@ -2253,6 +2354,7 @@ New Access Token TTL = 30 minutes
 The already-issued token retains its existing expiry. The changed policy affects provider behavior when the new configuration value is applied to future artifact creation.
 
 <a id="refresh-token-controls"></a>
+
 ### Refresh Token Controls
 
 The policy model already includes two refresh-token security settings:
@@ -2280,6 +2382,7 @@ Refresh Token Policy
 This separation provides room for the refresh-token implementation to evolve without changing the persisted policy model.
 
 <a id="persistence-and-scaling"></a>
+
 ### Persistence and Scaling
 
 The policy is stored in the database, not in process-local memory.
@@ -2304,6 +2407,7 @@ This is important for deployments with multiple application instances:
 The database provides a shared source of truth across instances. This avoids treating a single application's in-memory state as the authoritative security configuration.
 
 <a id="security-considerations"></a>
+
 ### Security Considerations
 
 Security Policy Management endpoints modify authorization-server behavior and should therefore be treated as administrative operations.
@@ -2311,6 +2415,7 @@ Security Policy Management endpoints modify authorization-server behavior and sh
 In a production deployment, these endpoints should be protected with appropriate administrative authorization controls. Changes to token lifetimes or refresh-token security behavior can directly affect the security posture of the identity provider.
 
 <a id="current-scope"></a>
+
 ### Current Scope
 
 The currently implemented Security Policy Management feature provides:
@@ -2326,8 +2431,8 @@ The currently implemented Security Policy Management feature provides:
 
 The policy model also provides a foundation for future additions such as validation rules, policy-change auditing, multi-tenant policies, and more advanced runtime configuration strategies.
 
-
 <a id="multi-factor-authentication-mfa"></a>
+
 ## 🔐 Multi-Factor Authentication (MFA)
 
 TSCloak supports optional per-user Multi-Factor Authentication (MFA) using **Time-based One-Time Passwords (TOTP)**.
@@ -2351,13 +2456,13 @@ The current implementation supports:
 
 The currently supported MFA method is:
 
-| Method | Status |
-|---|---|
-| TOTP | ✅ Implemented |
-| Recovery codes | ✅ Implemented as a recovery mechanism |
-| SMS | ❌ Not implemented |
-| Email OTP | ❌ Not implemented |
-| WebAuthn / Passkeys | ❌ Not implemented |
+| Method              | Status                                 |
+| ------------------- | -------------------------------------- |
+| TOTP                | ✅ Implemented                         |
+| Recovery codes      | ✅ Implemented as a recovery mechanism |
+| SMS                 | ❌ Not implemented                     |
+| Email OTP           | ❌ Not implemented                     |
+| WebAuthn / Passkeys | ❌ Not implemented                     |
 
 TOTP is based on the user's enrolled secret and a time-based six-digit verification code.
 
@@ -2493,12 +2598,12 @@ After successful MFA authentication, the challenge is removed.
 
 The MFA API is exposed under `/api/mfa`.
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `POST` | `/api/mfa/enroll` | Start MFA enrollment |
-| `POST` | `/api/mfa/enroll/verify` | Verify enrollment TOTP and enable MFA |
-| `GET` | `/api/mfa/status` | Get current MFA status |
-| `POST` | `/api/mfa/disable` | Disable MFA after TOTP verification |
+| Method | Endpoint                             | Purpose                               |
+| ------ | ------------------------------------ | ------------------------------------- |
+| `POST` | `/api/mfa/enroll`                    | Start MFA enrollment                  |
+| `POST` | `/api/mfa/enroll/verify`             | Verify enrollment TOTP and enable MFA |
+| `GET`  | `/api/mfa/status`                    | Get current MFA status                |
+| `POST` | `/api/mfa/disable`                   | Disable MFA after TOTP verification   |
 | `POST` | `/api/mfa/recovery-codes/regenerate` | Replace the current recovery-code set |
 
 #### Start Enrollment
@@ -2637,6 +2742,7 @@ Current coverage includes:
 The concurrent recovery-code test verifies the one-time-use property using two independent OIDC interactions. One concurrent request succeeds and the competing request is rejected; a subsequent attempt with the same recovery code is also rejected.
 
 <a id="signing-keys-and-jwks"></a>
+
 ## 🔑 Signing Keys and JWKS
 
 OpenID Connect relies on cryptographic signatures to allow clients and resource servers to verify tokens issued by the authorization server.
@@ -2644,6 +2750,7 @@ OpenID Connect relies on cryptographic signatures to allow clients and resource 
 TSCloak manages signing keys as part of the identity-provider infrastructure and exposes public key material through a JSON Web Key Set (JWKS).
 
 <a id="why-signing-keys-are-required"></a>
+
 ### Why Signing Keys Are Required
 
 When TSCloak issues a signed token, the token must be protected against modification.
@@ -2678,6 +2785,7 @@ The cryptographic trust model is:
 The private signing key must remain under TSCloak's control. Only public key information is exposed through JWKS.
 
 <a id="signing-key-management"></a>
+
 ### Signing Key Management
 
 Signing keys are managed as a dedicated concern rather than being embedded directly into OIDC configuration.
@@ -2708,6 +2816,7 @@ This separation allows TSCloak to distinguish between:
 - OIDC provider signing configuration.
 
 <a id="how-keys-are-used-during-token-issuance"></a>
+
 ### How Keys Are Used During Token Issuance
 
 When the OIDC provider needs to issue a signed token, the signing configuration selects an appropriate active signing key.
@@ -2739,6 +2848,7 @@ Return Signed JWT
 The resulting JWT contains a header identifying the cryptographic algorithm and, when applicable, the key identifier (`kid`) used for verification.
 
 <a id="jwks-endpoint"></a>
+
 ### JWKS Endpoint
 
 TSCloak publishes public signing key information through a JWKS endpoint.
@@ -2762,6 +2872,7 @@ GET http://localhost:3000/jwks
 As with other OIDC endpoints, clients should prefer the Discovery metadata rather than hardcoding the JWKS URL.
 
 <a id="jwks-response"></a>
+
 ### JWKS Response
 
 A JWKS response contains a collection of JSON Web Keys:
@@ -2785,17 +2896,18 @@ The exact fields depend on the key type and algorithm.
 
 Important fields include:
 
-| Field | Meaning |
-|---|---|
-| `kty` | Key type |
-| `use` | Intended key usage, such as signature verification |
-| `kid` | Key identifier |
-| `alg` | Intended signing algorithm |
-| Public key parameters | Cryptographic material required for verification |
+| Field                 | Meaning                                            |
+| --------------------- | -------------------------------------------------- |
+| `kty`                 | Key type                                           |
+| `use`                 | Intended key usage, such as signature verification |
+| `kid`                 | Key identifier                                     |
+| `alg`                 | Intended signing algorithm                         |
+| Public key parameters | Cryptographic material required for verification   |
 
 Private key parameters must never be included in the JWKS response.
 
 <a id="token-verification-flow"></a>
+
 ### Token Verification Flow
 
 A client validating a JWT issued by TSCloak follows this conceptual flow:
@@ -2835,6 +2947,7 @@ Validate Token Claims
 Signature validation proves that the token was signed by a trusted key. Clients must also validate relevant JWT claims such as issuer, audience, and expiration.
 
 <a id="discovery-integration"></a>
+
 ### Discovery Integration
 
 OIDC clients should begin with the provider's Discovery document:
@@ -2855,6 +2968,7 @@ The metadata connects the provider identity to its verification keys:
 This enables automatic client configuration and supports future changes to key infrastructure without requiring clients to embed public keys directly in their applications.
 
 <a id="key-identifiers-kid"></a>
+
 ### Key Identifiers (`kid`)
 
 A key identifier allows a token verifier to select the correct public key when multiple keys are published.
@@ -2877,6 +2991,7 @@ This is especially important during key rotation.
 A verifier reads the JWT header, identifies its `kid`, and selects the corresponding public key from the JWKS.
 
 <a id="key-rotation"></a>
+
 ### Key Rotation
 
 Signing keys should eventually support rotation because long-lived key material should not remain active indefinitely.
@@ -2903,6 +3018,7 @@ A safe conceptual rotation process is:
 The overlap period is important. Removing an old public key immediately can cause clients to fail validation of tokens that were legitimately issued with the previous key.
 
 <a id="private-key-protection"></a>
+
 ### Private Key Protection
 
 Private signing keys are highly sensitive security assets.
@@ -2917,6 +3033,7 @@ TSCloak's key-management architecture should ensure that:
 - Signing key rotation is auditable.
 
 <a id="relationship-to-token-management"></a>
+
 ### Relationship to Token Management
 
 Signing keys establish **cryptographic trust**, while token management controls the lifecycle and operational handling of tokens.
@@ -2947,6 +3064,7 @@ Together, these components provide two essential parts of an identity provider:
 - **Is the token currently valid and permitted?** → Token lifecycle and authorization rules.
 
 <a id="persistent-oidc-storage"></a>
+
 ## 💾 Persistent OIDC Storage
 
 OIDC runtime objects are persisted in the database rather than memory.
@@ -2964,6 +3082,7 @@ flowchart TD
 This enables OIDC state to survive application restarts.
 
 <a id="persisted-runtime-objects"></a>
+
 ### Persisted Runtime Objects
 
 The persistence layer supports OIDC models such as:
@@ -2979,6 +3098,7 @@ The persistence layer supports OIDC models such as:
 ---
 
 <a id="storage-architecture"></a>
+
 ## 🗄️ Storage Architecture
 
 The OIDC adapter is isolated from database-specific implementations.
@@ -2998,30 +3118,33 @@ This allows persistence implementations to evolve without changing OIDC protocol
 ---
 
 <a id="oidc-storage-model"></a>
+
 ## 🗃️ OIDC Storage Model
 
 OIDC runtime records are stored in a common persistence model.
 
-| Column | Description |
-|---|---|
-| `id` | OIDC record identifier |
-| `model` | OIDC model type |
-| `payload` | Serialized OIDC payload |
+| Column      | Description                 |
+| ----------- | --------------------------- |
+| `id`        | OIDC record identifier      |
+| `model`     | OIDC model type             |
+| `payload`   | Serialized OIDC payload     |
 | `expiresAt` | Record expiration timestamp |
-| `grantId` | Associated grant identifier |
-| `uid` | OIDC UID lookup identifier |
-| `userCode` | Device flow user code |
-| `createdAt` | Record creation timestamp |
-| `updatedAt` | Record update timestamp |
+| `grantId`   | Associated grant identifier |
+| `uid`       | OIDC UID lookup identifier  |
+| `userCode`  | Device flow user code       |
+| `createdAt` | Record creation timestamp   |
+| `updatedAt` | Record update timestamp     |
 
 ---
 
 <a id="expiration-handling"></a>
+
 ## ⏳ Expiration Handling
 
 OIDC runtime objects have different lifetimes. Lifetime values are governed by the active security policy, while persistence cleanup handles records whose configured expiration has passed. TSCloak uses two complementary cleanup strategies.
 
 <a id="1-lazy-cleanup"></a>
+
 ### 1. Lazy Cleanup
 
 When a record is read:
@@ -3036,6 +3159,7 @@ flowchart TD
 Expired records are removed when encountered.
 
 <a id="2-background-cleanup"></a>
+
 ### 2. Background Cleanup
 
 A scheduled background job periodically removes expired records.
@@ -3052,6 +3176,7 @@ An index on `expiresAt` improves cleanup query performance.
 ---
 
 <a id="example-authorization-request"></a>
+
 ## 🧪 Example Authorization Request
 
 ```text
@@ -3069,6 +3194,7 @@ client_id=YOUR_CLIENT_ID
 ---
 
 <a id="example-token-request"></a>
+
 ## 🔄 Example Token Request
 
 ```http
@@ -3089,6 +3215,7 @@ grant_type=authorization_code
 ---
 
 <a id="design-principles"></a>
+
 ## 🎯 Design Principles
 
 TSCloak is designed around the following principles:
@@ -3104,9 +3231,11 @@ TSCloak is designed around the following principles:
 ---
 
 <a id="roadmap"></a>
+
 ## 🗺️ Roadmap
 
 <a id="implemented"></a>
+
 ### Implemented
 
 - [x] NestJS application structure
@@ -3144,6 +3273,7 @@ TSCloak is designed around the following principles:
 - [x] MFA challenge protection and rate limiting
 
 <a id="planned"></a>
+
 ### Planned
 
 - [ ] Client Credentials Flow
@@ -3157,6 +3287,7 @@ TSCloak is designed around the following principles:
 ---
 
 <a id="contributing"></a>
+
 ## 🤝 Contributing
 
 Contributions, ideas, and architectural discussions are welcome.
@@ -3166,6 +3297,7 @@ Please open an issue or submit a pull request.
 ---
 
 <a id="license"></a>
+
 ## 📄 License
 
 This project is licensed under the **MIT License**.

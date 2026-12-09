@@ -1,8 +1,8 @@
 (function () {
-  "use strict";
+  'use strict';
 
-  const tokenKey = "tscloak_admin_access_token";
-  const userKey = "tscloak_admin_user";
+  const tokenKey = 'tscloak_admin_access_token';
+  const userKey = 'tscloak_admin_user';
 
   function token() {
     return sessionStorage.getItem(tokenKey);
@@ -10,25 +10,23 @@
 
   function logout() {
     const issuer =
-      sessionStorage.getItem("tscloak_admin_issuer") ||
-      window.location.origin;
-    const clientId =
-      sessionStorage.getItem("tscloak_admin_client_id");
-    const idToken =
-      sessionStorage.getItem("tscloak_admin_id_token");
-    const postLogoutRedirectUri =
-      sessionStorage.getItem("tscloak_admin_post_logout_redirect_uri");
+      sessionStorage.getItem('tscloak_admin_issuer') || window.location.origin;
+    const clientId = sessionStorage.getItem('tscloak_admin_client_id');
+    const idToken = sessionStorage.getItem('tscloak_admin_id_token');
+    const postLogoutRedirectUri = sessionStorage.getItem(
+      'tscloak_admin_post_logout_redirect_uri',
+    );
 
     // Without an OIDC session hint, fall back to the portal login page.
     if (!clientId || !idToken) {
       sessionStorage.removeItem(tokenKey);
-      sessionStorage.removeItem("tscloak_admin_refresh_token");
-      sessionStorage.removeItem("tscloak_admin_id_token");
-      sessionStorage.removeItem("tscloak_admin_client_id");
-      sessionStorage.removeItem("tscloak_admin_post_logout_redirect_uri");
-      sessionStorage.removeItem("tscloak_admin_issuer");
+      sessionStorage.removeItem('tscloak_admin_refresh_token');
+      sessionStorage.removeItem('tscloak_admin_id_token');
+      sessionStorage.removeItem('tscloak_admin_client_id');
+      sessionStorage.removeItem('tscloak_admin_post_logout_redirect_uri');
+      sessionStorage.removeItem('tscloak_admin_issuer');
       sessionStorage.removeItem(userKey);
-      window.location.href = "/idp-admin/";
+      window.location.href = '/idp-admin/';
       return;
     }
 
@@ -38,11 +36,11 @@
     });
 
     if (postLogoutRedirectUri) {
-      params.set("post_logout_redirect_uri", postLogoutRedirectUri);
+      params.set('post_logout_redirect_uri', postLogoutRedirectUri);
     }
 
     window.location.assign(
-      `${issuer.replace(/\/+$/, "")}/session/end?${params.toString()}`
+      `${issuer.replace(/\/+$/, '')}/session/end?${params.toString()}`,
     );
   }
 
@@ -53,11 +51,11 @@
     }
 
     const headers = new Headers(options.headers || {});
-    headers.set("Authorization", `Bearer ${token()}`);
-    headers.set("Accept", "application/json");
+    headers.set('Authorization', `Bearer ${token()}`);
+    headers.set('Accept', 'application/json');
 
     if (options.body) {
-      headers.set("Content-Type", "application/json");
+      headers.set('Content-Type', 'application/json');
     }
 
     const response = await fetch(url, { ...options, headers });
@@ -71,20 +69,20 @@
   }
 
   function showMessage(message, error = false) {
-    const element = document.querySelector("[data-message]");
+    const element = document.querySelector('[data-message]');
     if (!element) return;
 
     element.textContent = message;
-    element.classList.toggle("error-message", error);
+    element.classList.toggle('error-message', error);
   }
 
   function setup() {
     if (!token()) {
-      window.location.href = "/idp-admin/";
+      window.location.href = '/idp-admin/';
       return;
     }
 
-    verifyIdpAdminRole().then(authorized => {
+    verifyIdpAdminRole().then((authorized) => {
       if (!authorized) return;
       renderShell();
     });
@@ -96,11 +94,11 @@
    * token belongs to a user who no longer holds that role.
    */
   async function verifyIdpAdminRole() {
-    const cached = JSON.parse(sessionStorage.getItem(userKey) || "null");
+    const cached = JSON.parse(sessionStorage.getItem(userKey) || 'null');
     const roles = Array.isArray(cached?.roles) ? cached.roles : null;
 
     if (roles) {
-      if (!roles.includes("IDP_ADMIN")) {
+      if (!roles.includes('IDP_ADMIN')) {
         logout();
         return false;
       }
@@ -108,10 +106,10 @@
       return true;
     }
 
-    const response = await apiFetch("/me");
+    const response = await apiFetch('/me');
     const user = response && response.ok ? await response.json() : null;
 
-    if (!user?.roles?.includes("IDP_ADMIN")) {
+    if (!user?.roles?.includes('IDP_ADMIN')) {
       logout();
       return false;
     }
@@ -121,10 +119,10 @@
   }
 
   function renderShell() {
-    const user = JSON.parse(sessionStorage.getItem(userKey) || "null");
-    const name = "Administrator";
+    const user = JSON.parse(sessionStorage.getItem(userKey) || 'null');
+    const name = 'Administrator';
 
-    const nameElement = document.querySelector("[data-user-name]");
+    const nameElement = document.querySelector('[data-user-name]');
     if (nameElement) {
       nameElement.textContent = name;
     }
@@ -135,36 +133,32 @@
     loadHeaderProfile();
     setupMobileNavigation();
 
-    document.querySelectorAll("[data-logout]").forEach(button => {
-      button.addEventListener("click", logout);
+    document.querySelectorAll('[data-logout]').forEach((button) => {
+      button.addEventListener('click', logout);
     });
 
-    const refreshButton = document.createElement("button");
-    refreshButton.type = "button";
-    refreshButton.className = "text-button admin-refresh-button";
-    refreshButton.textContent = "Refresh";
+    const refreshButton = document.createElement('button');
+    refreshButton.type = 'button';
+    refreshButton.className = 'text-button admin-refresh-button';
+    refreshButton.textContent = 'Refresh';
 
-    refreshButton.addEventListener("click", () => {
+    refreshButton.addEventListener('click', () => {
       refreshButton.disabled = true;
 
-      document.dispatchEvent(
-        new CustomEvent("admin:refresh"),
-      );
+      document.dispatchEvent(new CustomEvent('admin:refresh'));
 
       window.setTimeout(() => {
         refreshButton.disabled = false;
       }, 800);
     });
 
-    document
-      .querySelector(".topbar-actions")
-      ?.prepend(refreshButton);
+    document.querySelector('.topbar-actions')?.prepend(refreshButton);
 
     setupCreateFormCancellation();
   }
 
   function ensureSidebarNavigation() {
-    const navigation = document.querySelector(".sidebar .navigation");
+    const navigation = document.querySelector('.sidebar .navigation');
 
     if (!navigation) return;
 
@@ -175,27 +169,20 @@
     let federationLink = federationLinks[0];
 
     if (!federationLink) {
-      federationLink = document.createElement("a");
-      federationLink.className = "nav-item";
-      federationLink.href = "./federation.html";
+      federationLink = document.createElement('a');
+      federationLink.className = 'nav-item';
+      federationLink.href = './federation.html';
 
-      const icon = document.createElement("span");
-      icon.setAttribute("aria-hidden", "true");
-      icon.textContent = "⇄";
+      const icon = document.createElement('span');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = '⇄';
 
-      federationLink.append(
-        icon,
-        document.createTextNode("Federation"),
-      );
+      federationLink.append(icon, document.createTextNode('Federation'));
 
-      const registrationSection = navigation.querySelector(
-        ".nav-section-title",
-      );
+      const registrationSection =
+        navigation.querySelector('.nav-section-title');
 
-      navigation.insertBefore(
-        federationLink,
-        registrationSection || null,
-      );
+      navigation.insertBefore(federationLink, registrationSection || null);
     }
 
     federationLinks.forEach((link, index) => {
@@ -206,20 +193,17 @@
 
     const currentPath = window.location.pathname;
 
-    navigation
-      .querySelectorAll("a.nav-item")
-      .forEach(link => {
-        link.classList.toggle(
-          "active",
-          new URL(link.href).pathname === currentPath,
-        );
-      });
+    navigation.querySelectorAll('a.nav-item').forEach((link) => {
+      link.classList.toggle(
+        'active',
+        new URL(link.href).pathname === currentPath,
+      );
+    });
   }
 
   function ensureSidebarFooter() {
-    document.querySelectorAll(".sidebar").forEach(sidebar => {
-      const existingFooters =
-        sidebar.querySelectorAll(".sidebar-footer");
+    document.querySelectorAll('.sidebar').forEach((sidebar) => {
+      const existingFooters = sidebar.querySelectorAll('.sidebar-footer');
 
       let footer = existingFooters[0];
 
@@ -230,60 +214,60 @@
       });
 
       if (!footer) {
-        footer = document.createElement("div");
-        footer.className = "sidebar-footer";
+        footer = document.createElement('div');
+        footer.className = 'sidebar-footer';
 
-        const status = document.createElement("div");
-        status.className = "provider-status";
+        const status = document.createElement('div');
+        status.className = 'provider-status';
 
-        const dot = document.createElement("span");
-        dot.className = "status-dot";
+        const dot = document.createElement('span');
+        dot.className = 'status-dot';
 
-        const details = document.createElement("div");
+        const details = document.createElement('div');
 
-        const title = document.createElement("strong");
-        title.textContent = "Admin Console";
+        const title = document.createElement('strong');
+        title.textContent = 'Admin Console';
 
-        const subtitle = document.createElement("small");
-        subtitle.textContent = "Authenticated session";
+        const subtitle = document.createElement('small');
+        subtitle.textContent = 'Authenticated session';
 
         details.append(title, subtitle);
         status.append(dot, details);
         footer.appendChild(status);
       }
 
-      const status = footer.querySelector(".provider-status");
+      const status = footer.querySelector('.provider-status');
 
-      let title = status?.querySelector("strong");
-      let subtitle = status?.querySelector("small");
+      let title = status?.querySelector('strong');
+      let subtitle = status?.querySelector('small');
 
       if (!status) {
-        const card = document.createElement("div");
-        card.className = "provider-status";
+        const card = document.createElement('div');
+        card.className = 'provider-status';
 
         footer.replaceChildren(card);
 
-        const dot = document.createElement("span");
-        dot.className = "status-dot";
+        const dot = document.createElement('span');
+        dot.className = 'status-dot';
 
-        const details = document.createElement("div");
+        const details = document.createElement('div');
 
-        title = document.createElement("strong");
-        subtitle = document.createElement("small");
+        title = document.createElement('strong');
+        subtitle = document.createElement('small');
 
         details.append(title, subtitle);
         card.append(dot, details);
       }
 
       if (title) {
-        title.textContent = "Admin Console";
+        title.textContent = 'Admin Console';
       }
 
       if (subtitle) {
-        subtitle.textContent = "Authenticated session";
+        subtitle.textContent = 'Authenticated session';
       }
 
-      const navigation = sidebar.querySelector(".navigation");
+      const navigation = sidebar.querySelector('.navigation');
 
       if (navigation) {
         navigation.after(footer);
@@ -294,52 +278,43 @@
   }
 
   function normalizeTopbar(name, user) {
-    const topbar = document.querySelector(".topbar");
-    const actions = document.querySelector(".topbar-actions");
+    const topbar = document.querySelector('.topbar');
+    const actions = document.querySelector('.topbar-actions');
 
     if (!topbar || !actions) return;
 
-    if (!document.getElementById("menuButton")) {
-      const menuButton = document.createElement("button");
+    if (!document.getElementById('menuButton')) {
+      const menuButton = document.createElement('button');
 
-      menuButton.className = "menu-button";
-      menuButton.id = "menuButton";
-      menuButton.type = "button";
-      menuButton.setAttribute(
-        "aria-label",
-        "Open navigation",
-      );
-      menuButton.textContent = "☰";
+      menuButton.className = 'menu-button';
+      menuButton.id = 'menuButton';
+      menuButton.type = 'button';
+      menuButton.setAttribute('aria-label', 'Open navigation');
+      menuButton.textContent = '☰';
 
-      topbar.insertBefore(
-        menuButton,
-        topbar.querySelector(".page-heading"),
-      );
+      topbar.insertBefore(menuButton, topbar.querySelector('.page-heading'));
     }
 
-    if (!actions.querySelector(".profile")) {
-      const roleNames = Array.isArray(user?.roles)
-        ? user.roles
-        : [];
+    if (!actions.querySelector('.profile')) {
+      const roleNames = Array.isArray(user?.roles) ? user.roles : [];
 
       const roleSummary =
         roleNames.length > 1
           ? `${roleNames[0]} +${roleNames.length - 1} roles`
-          : (roleNames[0] || "Administrator");
+          : roleNames[0] || 'Administrator';
 
       const initials =
         name
           .trim()
           .split(/\s+/)
-          .map(part => part[0])
-          .join("")
+          .map((part) => part[0])
+          .join('')
           .slice(0, 2)
-          .toUpperCase() || "AD";
+          .toUpperCase() || 'AD';
 
-      const fullRoles =
-        roleNames.length
-          ? roleNames.join(", ")
-          : "Administrator";
+      const fullRoles = roleNames.length
+        ? roleNames.join(', ')
+        : 'Administrator';
 
       actions.innerHTML = `
         <button
@@ -397,23 +372,19 @@
         </div>
       `;
 
-      actions
-        .querySelector("#logoutButton")
-        .addEventListener("click", logout);
+      actions.querySelector('#logoutButton').addEventListener('click', logout);
 
-      const profileButton =
-        actions.querySelector("#profileMenuButton");
+      const profileButton = actions.querySelector('#profileMenuButton');
 
-      const profileMenu =
-        actions.querySelector("#profileMenu");
+      const profileMenu = actions.querySelector('#profileMenu');
 
-      profileButton.addEventListener("click", event => {
+      profileButton.addEventListener('click', (event) => {
         event.stopPropagation();
-        profileMenu.classList.toggle("open");
+        profileMenu.classList.toggle('open');
       });
 
-      document.addEventListener("click", () => {
-        profileMenu.classList.remove("open");
+      document.addEventListener('click', () => {
+        profileMenu.classList.remove('open');
       });
     }
 
@@ -424,14 +395,11 @@
      */
     ensureSecurityMfaMenuItem();
 
-    ensureAvatarMarkup(
-      actions.querySelector(".avatar"),
-    );
+    ensureAvatarMarkup(actions.querySelector('.avatar'));
   }
 
   function ensureSecurityMfaMenuItem() {
-    const profileMenu =
-      document.getElementById("profileMenu");
+    const profileMenu = document.getElementById('profileMenu');
 
     if (!profileMenu) return;
 
@@ -443,88 +411,66 @@
       return;
     }
 
-    const securityLink =
-      document.createElement("a");
+    const securityLink = document.createElement('a');
 
-    securityLink.href = "./security.html";
-    securityLink.textContent = "Security & MFA";
+    securityLink.href = './security.html';
+    securityLink.textContent = 'Security & MFA';
 
-    const logoutButton =
-      profileMenu.querySelector("#logoutButton");
+    const logoutButton = profileMenu.querySelector('#logoutButton');
 
     if (logoutButton) {
-      profileMenu.insertBefore(
-        securityLink,
-        logoutButton,
-      );
+      profileMenu.insertBefore(securityLink, logoutButton);
     } else {
       profileMenu.appendChild(securityLink);
     }
   }
 
   function initialsFor(name) {
-    const parts = String(name || "Administrator")
+    const parts = String(name || 'Administrator')
       .trim()
       .split(/\s+/)
       .filter(Boolean);
 
     return parts.length > 1
       ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
-      : (parts[0] || "AD")
-          .slice(0, 2)
-          .toUpperCase();
+      : (parts[0] || 'AD').slice(0, 2).toUpperCase();
   }
 
   function ensureAvatarMarkup(avatar) {
-    if (!avatar || avatar.querySelector("img")) {
+    if (!avatar || avatar.querySelector('img')) {
       return;
     }
 
-    const fallback =
-      document.createElement("span");
+    const fallback = document.createElement('span');
 
-    fallback.className = "avatar-fallback";
-    fallback.id = "userAvatarFallback";
-    fallback.textContent =
-      avatar.textContent.trim() || "AD";
+    fallback.className = 'avatar-fallback';
+    fallback.id = 'userAvatarFallback';
+    fallback.textContent = avatar.textContent.trim() || 'AD';
 
-    const image =
-      document.createElement("img");
+    const image = document.createElement('img');
 
-    image.id = "userAvatarImage";
-    image.alt = "";
+    image.id = 'userAvatarImage';
+    image.alt = '';
     image.hidden = true;
 
-    avatar.replaceChildren(
-      image,
-      fallback,
-    );
+    avatar.replaceChildren(image, fallback);
   }
 
   function renderHeaderProfile(profile) {
     const displayName =
-      profile.displayName ||
-      profile.username ||
-      "Administrator";
+      profile.displayName || profile.username || 'Administrator';
 
-    const roles =
-      Array.isArray(profile.roles)
-        ? profile.roles
-        : [];
+    const roles = Array.isArray(profile.roles) ? profile.roles : [];
 
     const roleSummary = roles.length
       ? `${roles[0]} · ${roles.length} roles`
-      : "Administrator";
+      : 'Administrator';
 
-    const fullRoles = roles.length
-      ? roles.join(", ")
-      : "Administrator";
+    const fullRoles = roles.length ? roles.join(', ') : 'Administrator';
 
-    const name =
-      document.getElementById("userName");
+    const name = document.getElementById('userName');
 
-    const role =
-      document.getElementById("userRole");
+    const role = document.getElementById('userRole');
 
     if (name) {
       name.textContent = displayName;
@@ -536,11 +482,9 @@
       role.dataset.roleTooltip = fullRoles;
     }
 
-    const image =
-      document.getElementById("userAvatarImage");
+    const image = document.getElementById('userAvatarImage');
 
-    const fallback =
-      document.getElementById("userAvatarFallback");
+    const fallback = document.getElementById('userAvatarFallback');
 
     if (!image || !fallback) {
       return;
@@ -548,36 +492,29 @@
 
     const showFallback = () => {
       image.hidden = true;
-      image.removeAttribute("src");
+      image.removeAttribute('src');
       image.onerror = null;
 
-      fallback.textContent =
-        initialsFor(displayName);
+      fallback.textContent = initialsFor(displayName);
 
-      fallback.setAttribute(
-        "aria-label",
-        `${displayName} initials`,
-      );
+      fallback.setAttribute('aria-label', `${displayName} initials`);
 
       fallback.hidden = false;
     };
 
     fallback.hidden = true;
     image.hidden = true;
-    image.removeAttribute("src");
+    image.removeAttribute('src');
 
     try {
-      const url = profile.avatarUrl
-        ? new URL(profile.avatarUrl)
-        : null;
+      const url = profile.avatarUrl ? new URL(profile.avatarUrl) : null;
 
-      if (!url || url.protocol !== "https:") {
+      if (!url || url.protocol !== 'https:') {
         showFallback();
         return;
       }
 
-      image.alt =
-        `${displayName} profile picture`;
+      image.alt = `${displayName} profile picture`;
 
       image.onerror = showFallback;
       image.src = url.toString();
@@ -589,145 +526,100 @@
 
   async function loadHeaderProfile() {
     try {
-      const response =
-        await apiFetch("/api/account/profile");
+      const response = await apiFetch('/api/account/profile');
 
       if (response?.ok) {
-        renderHeaderProfile(
-          await response.json(),
-        );
+        renderHeaderProfile(await response.json());
       }
     } catch (error) {
-      console.warn(
-        "Unable to load account profile for header",
-        error,
-      );
+      console.warn('Unable to load account profile for header', error);
     }
   }
 
   function setupMobileNavigation() {
-    const button =
-      document.getElementById("menuButton");
+    const button = document.getElementById('menuButton');
 
-    const sidebar =
-      document.querySelector(".sidebar");
+    const sidebar = document.querySelector('.sidebar');
 
     if (!button || !sidebar) {
       return;
     }
 
-    if (
-      document.getElementById("mobileOverlay")
-    ) {
+    if (document.getElementById('mobileOverlay')) {
       return;
     }
 
-    let overlay =
-      document.getElementById("mobileOverlay");
+    let overlay = document.getElementById('mobileOverlay');
 
     if (!overlay) {
-      overlay =
-        document.createElement("div");
+      overlay = document.createElement('div');
 
-      overlay.className = "mobile-overlay";
-      overlay.id = "mobileOverlay";
+      overlay.className = 'mobile-overlay';
+      overlay.id = 'mobileOverlay';
 
       document.body.appendChild(overlay);
     }
 
     const close = () => {
-      sidebar.classList.remove("open");
-      overlay.classList.remove("visible");
+      sidebar.classList.remove('open');
+      overlay.classList.remove('visible');
     };
 
-    button.addEventListener("click", () => {
-      const open =
-        sidebar.classList.toggle("open");
+    button.addEventListener('click', () => {
+      const open = sidebar.classList.toggle('open');
 
-      overlay.classList.toggle(
-        "visible",
-        open,
-      );
+      overlay.classList.toggle('visible', open);
     });
 
-    overlay.addEventListener(
-      "click",
-      close,
-    );
+    overlay.addEventListener('click', close);
 
-    sidebar
-      .querySelectorAll("a")
-      .forEach(link => {
-        link.addEventListener("click", close);
-      });
+    sidebar.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', close);
+    });
   }
 
   function setupCreateFormCancellation() {
-    [
-      "clientForm",
-      "userForm",
-      "roleForm",
-    ].forEach(formId => {
-      const form =
-        document.getElementById(formId);
+    ['clientForm', 'userForm', 'roleForm'].forEach((formId) => {
+      const form = document.getElementById(formId);
 
-      if (
-        !form ||
-        form.querySelector("[data-cancel-form]")
-      ) {
+      if (!form || form.querySelector('[data-cancel-form]')) {
         return;
       }
 
-      const submitButton =
-        form.querySelector(
-          "button[type='submit'], button:not([type])",
-        );
+      const submitButton = form.querySelector(
+        "button[type='submit'], button:not([type])",
+      );
 
       if (!submitButton) {
         return;
       }
 
-      const actions =
-        document.createElement("div");
+      const actions = document.createElement('div');
 
-      actions.className = "form-actions";
+      actions.className = 'form-actions';
 
-      submitButton.parentNode.insertBefore(
-        actions,
-        submitButton,
-      );
+      submitButton.parentNode.insertBefore(actions, submitButton);
 
-      actions.appendChild(
-        submitButton,
-      );
+      actions.appendChild(submitButton);
 
-      const cancelButton =
-        document.createElement("button");
+      const cancelButton = document.createElement('button');
 
-      cancelButton.type = "button";
-      cancelButton.className =
-        "button secondary";
-      cancelButton.dataset.cancelForm = "true";
-      cancelButton.textContent = "Cancel";
+      cancelButton.type = 'button';
+      cancelButton.className = 'button secondary';
+      cancelButton.dataset.cancelForm = 'true';
+      cancelButton.textContent = 'Cancel';
 
-      actions.insertBefore(
-        cancelButton,
-        submitButton,
-      );
+      actions.insertBefore(cancelButton, submitButton);
 
-      cancelButton.addEventListener(
-        "click",
-        () => {
-          form.reset();
+      cancelButton.addEventListener('click', () => {
+        form.reset();
 
-          const panel =
-            form.closest(".panel");
+        const panel = form.closest('.panel');
 
-          if (panel) {
-            panel.hidden = true;
-          }
-        },
-      );
+        if (panel) {
+          panel.hidden = true;
+        }
+      });
     });
   }
 
@@ -737,18 +629,11 @@
     logout,
   };
 
-  document.addEventListener(
-    "DOMContentLoaded",
-    setup,
-  );
+  document.addEventListener('DOMContentLoaded', setup);
 
-  const pageLoader =
-    document.createElement("script");
+  const pageLoader = document.createElement('script');
 
-  pageLoader.src =
-    "./js/admin-page-loader.js";
+  pageLoader.src = './js/admin-page-loader.js';
 
-  document.body.appendChild(
-    pageLoader,
-  );
+  document.body.appendChild(pageLoader);
 })();

@@ -1,9 +1,151 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TSCloak | SMART Apps</title><link rel="icon" href="../assets/tscloak-icon.png"><link rel="stylesheet" href="./css/client-admin.css"><link rel="stylesheet" href="./css/settings.css"></head>
-<body class="settings-page"><div class="app-shell"><aside class="sidebar"><div class="brand"><img src="../assets/tscloak-icon.png" alt="TSCloak"><strong>TSCloak</strong><small>Client Administration</small></div><nav><a href="./dashboard.html">Dashboard</a><a href="./users.html">Users</a><a href="./settings.html">Client settings</a><a href="./smart.html">SMART configuration</a><a class="active" href="./smart-apps.html">SMART Apps</a><a href="./profile.html">Profile</a></nav><button class="signout" data-logout>Sign out</button></aside>
-<div class="main-area"><header><div><span class="eyebrow">Client administration / SMART on FHIR</span><h1>SMART Apps</h1></div><div class="user-chip"><strong data-user-name>Administrator</strong><span data-user-role>IDP_CLIENT_ADMIN</span></div></header><main>
-<section class="settings-intro"><div><span class="eyebrow">Application registry</span><h2>Manage SMART applications</h2><p>Each application has its own redirect URLs, launch modes and scope grants. Applications can only select capabilities enabled in the parent client's SMART configuration.</p></div><div class="protected-note"><span>Parent client</span><strong>Shared OAuth identity</strong><small>All apps authenticate using this TSCloak client ID.</small></div></section>
-<div class="settings-actions" style="justify-content:flex-start"><button class="primary" id="newApp" type="button">Add SMART app</button><span id="appsMessage" role="status"></span></div>
-<section class="settings-section" id="appEditor" hidden><form id="appForm"><input type="hidden" name="id"><div class="section-heading"><span class="section-number">APP</span><div><h3 id="editorTitle">New SMART application</h3><p>Configure application-specific authorization settings.</p></div></div><div class="field-grid"><label>Application name<input name="name" required maxlength="160" placeholder="Patient Dashboard"></label><label>Redirect URLs<textarea name="redirectUris" required placeholder="https://app.example.com/smart/callback"></textarea><small>One exact HTTPS callback URL per line. Localhost is allowed for development.</small></label><fieldset class="selection-fieldset"><legend>Launch modes available to this app</legend><div class="selection-options"><label><input type="checkbox" name="launchTypes" value="launch-standalone"> Standalone launch</label><label><input type="checkbox" name="launchTypes" value="launch-ehr"> EHR launch</label></div></fieldset><fieldset class="selection-fieldset"><legend>Scopes available to this app</legend><input type="search" id="appScopeSearch" placeholder="Filter supported scopes"><div class="selection-options" id="appScopeOptions"></div></fieldset><label class="toggle-field"><input type="checkbox" name="enabled" checked> Enable this SMART app</label></div><div class="settings-actions"><button type="button" class="secondary" id="cancelApp">Cancel</button><button type="submit" class="primary">Save application</button></div></form></section>
-<section class="settings-section"><div class="section-heading"><span class="section-number">01</span><div><h3>Registered applications</h3><p>Each application is isolated by its own app ID and callback allowlist.</p></div></div><div id="appsList" class="field-grid"></div></section>
-</main></div></div><script src="./js/common.js"></script><script src="./js/smart-apps.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TSCloak | SMART Apps</title>
+    <link rel="icon" href="../assets/tscloak-icon.png" />
+    <link rel="stylesheet" href="./css/client-admin.css" />
+    <link rel="stylesheet" href="./css/settings.css" />
+  </head>
+  <body class="settings-page">
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="../assets/tscloak-icon.png" alt="TSCloak" /><strong
+            >TSCloak</strong
+          ><small>Client Administration</small>
+        </div>
+        <nav>
+          <a href="./dashboard.html">Dashboard</a
+          ><a href="./users.html">Users</a
+          ><a href="./settings.html">Client settings</a
+          ><a href="./smart.html">SMART configuration</a
+          ><a class="active" href="./smart-apps.html">SMART Apps</a
+          ><a href="./profile.html">Profile</a>
+        </nav>
+        <button class="signout" data-logout>Sign out</button>
+      </aside>
+      <div class="main-area">
+        <header>
+          <div>
+            <span class="eyebrow">Client administration / SMART on FHIR</span>
+            <h1>SMART Apps</h1>
+          </div>
+          <div class="user-chip">
+            <strong data-user-name>Administrator</strong
+            ><span data-user-role>IDP_CLIENT_ADMIN</span>
+          </div>
+        </header>
+        <main>
+          <section class="settings-intro">
+            <div>
+              <span class="eyebrow">Application registry</span>
+              <h2>Manage SMART applications</h2>
+              <p>
+                Each application has its own redirect URLs, launch modes and
+                scope grants. Applications can only select capabilities enabled
+                in the parent client's SMART configuration.
+              </p>
+            </div>
+            <div class="protected-note">
+              <span>Parent client</span><strong>Shared OAuth identity</strong
+              ><small
+                >All apps authenticate using this TSCloak client ID.</small
+              >
+            </div>
+          </section>
+          <div class="settings-actions" style="justify-content: flex-start">
+            <button class="primary" id="newApp" type="button">
+              Add SMART app</button
+            ><span id="appsMessage" role="status"></span>
+          </div>
+          <section class="settings-section" id="appEditor" hidden>
+            <form id="appForm">
+              <input type="hidden" name="id" />
+              <div class="section-heading">
+                <span class="section-number">APP</span>
+                <div>
+                  <h3 id="editorTitle">New SMART application</h3>
+                  <p>Configure application-specific authorization settings.</p>
+                </div>
+              </div>
+              <div class="field-grid">
+                <label
+                  >Application name<input
+                    name="name"
+                    required
+                    maxlength="160"
+                    placeholder="Patient Dashboard" /></label
+                ><label
+                  >Redirect URLs<textarea
+                    name="redirectUris"
+                    required
+                    placeholder="https://app.example.com/smart/callback"
+                  ></textarea
+                  ><small
+                    >One exact HTTPS callback URL per line. Localhost is allowed
+                    for development.</small
+                  ></label
+                >
+                <fieldset class="selection-fieldset">
+                  <legend>Launch modes available to this app</legend>
+                  <div class="selection-options">
+                    <label
+                      ><input
+                        type="checkbox"
+                        name="launchTypes"
+                        value="launch-standalone"
+                      />
+                      Standalone launch</label
+                    ><label
+                      ><input
+                        type="checkbox"
+                        name="launchTypes"
+                        value="launch-ehr"
+                      />
+                      EHR launch</label
+                    >
+                  </div>
+                </fieldset>
+                <fieldset class="selection-fieldset">
+                  <legend>Scopes available to this app</legend>
+                  <input
+                    type="search"
+                    id="appScopeSearch"
+                    placeholder="Filter supported scopes"
+                  />
+                  <div class="selection-options" id="appScopeOptions"></div>
+                </fieldset>
+                <label class="toggle-field"
+                  ><input type="checkbox" name="enabled" checked /> Enable this
+                  SMART app</label
+                >
+              </div>
+              <div class="settings-actions">
+                <button type="button" class="secondary" id="cancelApp">
+                  Cancel</button
+                ><button type="submit" class="primary">Save application</button>
+              </div>
+            </form>
+          </section>
+          <section class="settings-section">
+            <div class="section-heading">
+              <span class="section-number">01</span>
+              <div>
+                <h3>Registered applications</h3>
+                <p>
+                  Each application is isolated by its own app ID and callback
+                  allowlist.
+                </p>
+              </div>
+            </div>
+            <div id="appsList" class="field-grid"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script src="./js/common.js"></script>
+    <script src="./js/smart-apps.js"></script>
+  </body>
+</html>

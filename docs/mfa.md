@@ -92,6 +92,7 @@ Application
 ---
 
 <a id="architecture"></a>
+
 ## 🏗️ Architecture
 
 MFA is implemented as an application-level security capability around the existing TSCloak authentication and `oidc-provider` interaction flow.
@@ -99,6 +100,7 @@ MFA is implemented as an application-level security capability around the existi
 The MFA layer does not replace the OIDC provider. It gates completion of the login interaction.
 
 <a id="mfa-components"></a>
+
 ### MFA Components
 
 ```mermaid
@@ -138,21 +140,23 @@ flowchart LR
 ```
 
 <a id="authentication-boundaries"></a>
+
 ### Authentication Boundaries
 
-| Component | Responsibility |
-|---|---|
-| **OIDC Provider** | Owns the application-facing OIDC protocol and authorization response |
-| **OIDC Interaction** | Represents the pending authentication operation |
-| **Password Authentication** | Verifies the user's primary credential |
-| **MFA Service** | Coordinates enrollment, verification, disablement and recovery-code operations |
-| **TOTP Service** | Generates and verifies RFC 6238-compatible TOTP values |
-| **Recovery Code Service** | Generates, hashes, verifies and consumes recovery codes |
-| **MFA Challenge** | Binds an MFA step to a specific OIDC interaction and user |
-| **Rate Limiter** | Limits repeated MFA failures |
-| **Database** | Stores MFA configuration, recovery-code hashes and short-lived challenges |
+| Component                   | Responsibility                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| **OIDC Provider**           | Owns the application-facing OIDC protocol and authorization response           |
+| **OIDC Interaction**        | Represents the pending authentication operation                                |
+| **Password Authentication** | Verifies the user's primary credential                                         |
+| **MFA Service**             | Coordinates enrollment, verification, disablement and recovery-code operations |
+| **TOTP Service**            | Generates and verifies RFC 6238-compatible TOTP values                         |
+| **Recovery Code Service**   | Generates, hashes, verifies and consumes recovery codes                        |
+| **MFA Challenge**           | Binds an MFA step to a specific OIDC interaction and user                      |
+| **Rate Limiter**            | Limits repeated MFA failures                                                   |
+| **Database**                | Stores MFA configuration, recovery-code hashes and short-lived challenges      |
 
 <a id="module-structure"></a>
+
 ### Module Structure
 
 ```text
@@ -188,6 +192,7 @@ src/oidc/
 ---
 
 <a id="enrollment"></a>
+
 ## 🔐 Enrollment
 
 MFA enrollment is a two-step process:
@@ -215,6 +220,7 @@ Generate recovery codes
 ```
 
 <a id="enrollment-flow"></a>
+
 ### Enrollment Flow
 
 ```mermaid
@@ -242,6 +248,7 @@ sequenceDiagram
 MFA remains disabled until the enrollment verification succeeds.
 
 <a id="totp-secret"></a>
+
 ### TOTP Secret
 
 TSCloak generates a cryptographically suitable TOTP secret and stores the protected value rather than keeping the secret as ordinary plaintext application data.
@@ -257,6 +264,7 @@ otpauth://totp/TSCloak:<account>
 The exact authenticator application is not prescribed; any compatible TOTP authenticator can be used.
 
 <a id="qr-code-and-manual-setup"></a>
+
 ### QR Code and Manual Setup
 
 Enrollment exposes both:
@@ -272,6 +280,7 @@ This allows the user to either scan the QR code or enter the secret manually.
 The enrollment response is intended for the authenticated user performing enrollment.
 
 <a id="verification"></a>
+
 ### Verification
 
 The enrollment verification endpoint accepts a six-digit TOTP value.
@@ -295,6 +304,7 @@ No MFA enrollment is considered complete merely because a secret was generated.
 ---
 
 <a id="recovery-codes"></a>
+
 ## 🔑 Recovery Codes
 
 Recovery codes provide a fallback when the user cannot access the configured authenticator.
@@ -310,6 +320,7 @@ A1B2-C3D4-E5F6-7890
 The generated values are returned to the user at the appropriate enrollment/regeneration operation.
 
 <a id="generation"></a>
+
 ### Generation
 
 Recovery codes are generated using cryptographically random bytes and converted into a human-readable format.
@@ -330,6 +341,7 @@ Cryptographic randomness
 Recovery codes are intended to be saved by the user in a secure location.
 
 <a id="storage"></a>
+
 ### Storage
 
 TSCloak does **not** store recovery codes as plaintext.
@@ -361,6 +373,7 @@ user_mfa_recovery_codes
 ```
 
 <a id="one-time-consumption"></a>
+
 ### One-Time Consumption
 
 A recovery code is intended to be usable only once.
@@ -387,6 +400,7 @@ Conditional usedAt update
 The database update includes an `unused` condition so that concurrent attempts cannot both successfully consume the same recovery-code record.
 
 <a id="regeneration"></a>
+
 ### Regeneration
 
 Regenerating recovery codes invalidates the previous set.
@@ -409,11 +423,13 @@ This provides a way to replace a lost or compromised recovery-code set.
 ---
 
 <a id="oidc-login-flow"></a>
+
 ## 🔄 OIDC Login Flow
 
 MFA is integrated directly into the existing OIDC interaction rather than creating a separate application authentication protocol.
 
 <a id="without-mfa"></a>
+
 ### Without MFA
 
 When MFA is not enabled:
@@ -435,6 +451,7 @@ sequenceDiagram
 ```
 
 <a id="with-mfa"></a>
+
 ### With MFA
 
 When MFA is enabled:
@@ -476,6 +493,7 @@ sequenceDiagram
 > **Security boundary:** A successful password authentication does not by itself finish the OIDC login when MFA is enabled.
 
 <a id="mfa-challenge"></a>
+
 ### MFA Challenge
 
 The MFA challenge binds the second factor to:
@@ -511,6 +529,7 @@ The current challenge lifetime is **5 minutes**.
 An expired challenge is rejected and removed.
 
 <a id="amr"></a>
+
 ### AMR
 
 For a successful password-only login, TSCloak records:
@@ -530,6 +549,7 @@ This allows relying applications to distinguish the authentication methods used 
 ---
 
 <a id="security-model"></a>
+
 ## 🛡️ Security Model
 
 MFA introduces additional secrets and authentication state, so the implementation separates:
@@ -552,6 +572,7 @@ OIDC Interaction Completion
 ```
 
 <a id="totp-verification"></a>
+
 ### TOTP Verification
 
 TSCloak uses TOTP compatible with RFC 6238 through the configured TOTP library.
@@ -575,6 +596,7 @@ TOTP verification
 OTP values are not persisted as authentication credentials.
 
 <a id="challenge-lifetime"></a>
+
 ### Challenge Lifetime
 
 MFA challenges are short-lived.
@@ -594,6 +616,7 @@ Interaction finished                    Reject request
 A missing or expired challenge cannot be used to complete an OIDC login.
 
 <a id="rate-limiting"></a>
+
 ### Rate Limiting
 
 Repeated MFA failures are rate-limited.
@@ -617,6 +640,7 @@ The OIDC path uses the interaction/challenge context when applying the MFA attem
 > The limiter is intentionally separate from the OIDC provider itself so that MFA-specific failure handling remains localized to the MFA flow.
 
 <a id="secret-protection"></a>
+
 ### Secret Protection
 
 The TOTP secret is encrypted before persistence using authenticated encryption.
@@ -652,6 +676,7 @@ This means the two MFA credential types are protected according to their differe
 ---
 
 <a id="data-model"></a>
+
 ## 🗃️ Data Model
 
 ### User MFA
@@ -710,6 +735,7 @@ The challenge is deliberately short-lived and tied to an OIDC interaction.
 ---
 
 <a id="api"></a>
+
 ## ⚙️ API
 
 MFA management is exposed below:
@@ -781,6 +807,7 @@ The challenge must already exist for the interaction.
 ---
 
 <a id="e2e-coverage"></a>
+
 ## 🧪 E2E Coverage
 
 The MFA E2E suite exercises TSCloak as an external client of the running identity provider.
@@ -827,6 +854,7 @@ Only one request should be able to consume a particular recovery code.
 ---
 
 <a id="implementation-status"></a>
+
 ## 📊 Implementation Status
 
 ### Implemented
@@ -877,6 +905,7 @@ WebAuthn / Passkeys
 ---
 
 <a id="roadmap"></a>
+
 ## 🗺️ Roadmap
 
 ```mermaid
@@ -904,19 +933,19 @@ Potential future work can include:
 
 ## 🎯 Design Principles
 
-| Principle | MFA application |
-|---|---|
-| **Existing OIDC flow** | MFA gates the existing TSCloak OIDC interaction |
-| **User-scoped security** | MFA configuration belongs to an individual TSCloak user |
-| **Strong second factor** | TOTP provides the primary second factor |
-| **Recoverability** | One-time recovery codes provide account recovery |
-| **No plaintext recovery codes** | Recovery codes are stored as Argon2 hashes |
-| **Protected TOTP secret** | TOTP secret is encrypted before persistence |
-| **Short-lived challenges** | OIDC MFA challenges expire |
-| **Replay resistance** | Recovery codes are consumed once |
-| **Brute-force protection** | MFA attempts are rate-limited |
-| **OIDC transparency** | Applications continue integrating with TSCloak as the issuer |
-| **Authentication context** | `amr` records password and OTP authentication methods |
+| Principle                       | MFA application                                              |
+| ------------------------------- | ------------------------------------------------------------ |
+| **Existing OIDC flow**          | MFA gates the existing TSCloak OIDC interaction              |
+| **User-scoped security**        | MFA configuration belongs to an individual TSCloak user      |
+| **Strong second factor**        | TOTP provides the primary second factor                      |
+| **Recoverability**              | One-time recovery codes provide account recovery             |
+| **No plaintext recovery codes** | Recovery codes are stored as Argon2 hashes                   |
+| **Protected TOTP secret**       | TOTP secret is encrypted before persistence                  |
+| **Short-lived challenges**      | OIDC MFA challenges expire                                   |
+| **Replay resistance**           | Recovery codes are consumed once                             |
+| **Brute-force protection**      | MFA attempts are rate-limited                                |
+| **OIDC transparency**           | Applications continue integrating with TSCloak as the issuer |
+| **Authentication context**      | `amr` records password and OTP authentication methods        |
 
 ---
 

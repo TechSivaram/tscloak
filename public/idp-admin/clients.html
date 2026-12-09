@@ -1,146 +1,320 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TSCloak | Clients</title>
-  <link rel="icon" type="image/png" href="/assets/tscloak-icon.png">
-  <link rel="stylesheet" href="./css/dashboard.css">
-    <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#101827">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="apple-touch-icon" href="/assets/pwa-192x192.png">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TSCloak | Clients</title>
+    <link rel="icon" type="image/png" href="/assets/tscloak-icon.png" />
+    <link rel="stylesheet" href="./css/dashboard.css" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#101827" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="apple-touch-icon" href="/assets/pwa-192x192.png" />
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/service-worker.js', { scope: '/' })
-            .catch((error) => console.error('TSCloak service worker registration failed:', error));
+          navigator.serviceWorker
+            .register('/service-worker.js', { scope: '/' })
+            .catch((error) =>
+              console.error(
+                'TSCloak service worker registration failed:',
+                error,
+              ),
+            );
         });
       }
     </script>
-</head>
+  </head>
 
-<body class="page-clients">
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-mark"><img src="../assets/tscloak-icon.png" alt="TSCloak"></div>
-        <div>
-          <div class="brand-name">TSCloak</div>
-          <div class="brand-subtitle">Administration</div>
+  <body class="page-clients">
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">
+            <img src="../assets/tscloak-icon.png" alt="TSCloak" />
+          </div>
+          <div>
+            <div class="brand-name">TSCloak</div>
+            <div class="brand-subtitle">Administration</div>
+          </div>
         </div>
-      </div>
-      <nav class="navigation"><a class="nav-item" href="./dashboard.html"><span>⌂</span>Dashboard</a><a
-          class="nav-item active" href="./clients.html"><span>▣</span>Clients</a><a class="nav-item"
-          href="./users.html"><span>♙</span>Users</a><a class="nav-item" href="./roles.html"><span>◆</span>Roles</a>
-        <div class="nav-section-title">Registration</div><a class="nav-item"
-          href="./initial-access-tokens.html"><span>⌁</span>Initial Access Tokens</a>
-        <div class="nav-section-title">Configuration</div><a class="nav-item"
-          href="./security-policy.html"><span>⚙</span>Security Policy</a>
-      </nav>
-    </aside>
-    <div class="main-area">
-      <header class="topbar">
-        <div class="page-heading"><span class="breadcrumb">TSCloak / Administration</span>
-          <h1>Clients</h1>
-        </div>
-        <div class="topbar-actions"><span data-user-name>Administrator</span><button class="text-button"
-            data-logout>Sign out</button></div>
-      </header>
-      <main class="content">
-        <section class="panel">
-          <div class="panel-header">
-            <div>
-              <p class="eyebrow">OAuth / OIDC</p>
-              <h3>Registered clients</h3>
-            </div><button class="button primary" id="showClientForm">Register client</button>
+        <nav class="navigation">
+          <a class="nav-item" href="./dashboard.html"><span>⌂</span>Dashboard</a
+          ><a class="nav-item active" href="./clients.html"
+            ><span>▣</span>Clients</a
+          ><a class="nav-item" href="./users.html"><span>♙</span>Users</a
+          ><a class="nav-item" href="./roles.html"><span>◆</span>Roles</a>
+          <div class="nav-section-title">Registration</div>
+          <a class="nav-item" href="./initial-access-tokens.html"
+            ><span>⌁</span>Initial Access Tokens</a
+          >
+          <div class="nav-section-title">Configuration</div>
+          <a class="nav-item" href="./security-policy.html"
+            ><span>⚙</span>Security Policy</a
+          >
+        </nav>
+      </aside>
+      <div class="main-area">
+        <header class="topbar">
+          <div class="page-heading">
+            <span class="breadcrumb">TSCloak / Administration</span>
+            <h1>Clients</h1>
           </div>
-          <p data-message></p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Client ID</th>
-                  <th>Redirect URIs</th>
-                  <th>Mode</th>
-                  <th>Status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody id="clientRows">
-                <tr>
-                  <td colspan="6">Loading clients...</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="topbar-actions">
+            <span data-user-name>Administrator</span
+            ><button class="text-button" data-logout>Sign out</button>
           </div>
-        </section>
-        <section class="panel" id="clientSecretPanel" hidden>
-          <div class="panel-header">
-            <div>
-              <p class="eyebrow">Client credentials</p>
-              <h3>Save this client secret</h3>
+        </header>
+        <main class="content">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">OAuth / OIDC</p>
+                <h3>Registered clients</h3>
+              </div>
+              <button class="button primary" id="showClientForm">
+                Register client
+              </button>
             </div>
-          </div>
-          <p>The client secret is shown only when it is newly generated. Store it securely.</p>
-          <code id="generatedClientSecret"></code>
-        </section>
-        <section class="panel" id="clientFormPanel" hidden>
-          <div class="panel-header">
-            <div>
-              <p class="eyebrow">New application</p>
-              <h3>Register client</h3>
+            <p data-message></p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Client ID</th>
+                    <th>Redirect URIs</th>
+                    <th>Mode</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="clientRows">
+                  <tr>
+                    <td colspan="6">Loading clients...</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-          </div>
-          <form id="clientForm" class="admin-form"><label>Application name<input name="name" required minlength="2"
-                placeholder="My Web Application"></label><fieldset class="auth-methods"><legend>Token endpoint authentication</legend>
-                <label><input type="checkbox" name="tokenEndpointAuthMethods" value="none" checked> None (public client)</label>
-                <label><input type="checkbox" name="tokenEndpointAuthMethods" value="client_secret_basic"> Client secret basic</label>
-                <label><input type="checkbox" name="tokenEndpointAuthMethods" value="client_secret_post"> Client secret post</label>
-                <label><input type="checkbox" name="tokenEndpointAuthMethods" value="client_secret_jwt"> Client secret JWT</label>
-                <label><input type="checkbox" name="tokenEndpointAuthMethods" value="private_key_jwt"> Private key JWT</label>
-              </fieldset><label>Public JWKS URL (needed to use private key JWT)<input name="jwksUri" type="url" placeholder="https://app.example.com/.well-known/jwks.json"></label><label>Redirect URIs<textarea name="redirectUris" required
-                placeholder="https://app.example.com/callback"></textarea><small>Enter one URI per
-                line.</small></label><label>Post-logout redirect URIs<textarea name="postLogoutRedirectUris"
-                placeholder="https://app.example.com/logout/callback"></textarea><small>Enter one URI per
-                line.</small></label><fieldset class="selection-fieldset"><legend>Allowed scopes</legend>
+          </section>
+          <section class="panel" id="clientSecretPanel" hidden>
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Client credentials</p>
+                <h3>Save this client secret</h3>
+              </div>
+            </div>
+            <p>
+              The client secret is shown only when it is newly generated. Store
+              it securely.
+            </p>
+            <code id="generatedClientSecret"></code>
+          </section>
+          <section class="panel" id="clientFormPanel" hidden>
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">New application</p>
+                <h3>Register client</h3>
+              </div>
+            </div>
+            <form id="clientForm" class="admin-form">
+              <label
+                >Application name<input
+                  name="name"
+                  required
+                  minlength="2"
+                  placeholder="My Web Application"
+              /></label>
+              <fieldset class="auth-methods">
+                <legend>Token endpoint authentication</legend>
+                <label
+                  ><input
+                    type="checkbox"
+                    name="tokenEndpointAuthMethods"
+                    value="none"
+                    checked
+                  />
+                  None (public client)</label
+                >
+                <label
+                  ><input
+                    type="checkbox"
+                    name="tokenEndpointAuthMethods"
+                    value="client_secret_basic"
+                  />
+                  Client secret basic</label
+                >
+                <label
+                  ><input
+                    type="checkbox"
+                    name="tokenEndpointAuthMethods"
+                    value="client_secret_post"
+                  />
+                  Client secret post</label
+                >
+                <label
+                  ><input
+                    type="checkbox"
+                    name="tokenEndpointAuthMethods"
+                    value="client_secret_jwt"
+                  />
+                  Client secret JWT</label
+                >
+                <label
+                  ><input
+                    type="checkbox"
+                    name="tokenEndpointAuthMethods"
+                    value="private_key_jwt"
+                  />
+                  Private key JWT</label
+                >
+              </fieldset>
+              <label
+                >Public JWKS URL (needed to use private key JWT)<input
+                  name="jwksUri"
+                  type="url"
+                  placeholder="https://app.example.com/.well-known/jwks.json" /></label
+              ><label
+                >Redirect URIs<textarea
+                  name="redirectUris"
+                  required
+                  placeholder="https://app.example.com/callback"
+                ></textarea
+                ><small>Enter one URI per line.</small></label
+              ><label
+                >Post-logout redirect URIs<textarea
+                  name="postLogoutRedirectUris"
+                  placeholder="https://app.example.com/logout/callback"
+                ></textarea
+                ><small>Enter one URI per line.</small></label
+              >
+              <fieldset class="selection-fieldset">
+                <legend>Allowed scopes</legend>
                 <div class="selection-options">
-                  <label><input type="checkbox" name="allowedScopeOptions" value="openid"> OpenID</label>
-                  <label><input type="checkbox" name="allowedScopeOptions" value="profile"> Profile</label>
-                  <label><input type="checkbox" name="allowedScopeOptions" value="email"> Email</label>
-                  <label><input type="checkbox" name="allowedScopeOptions" value="offline_access"> Offline access</label>
-                  <label><input type="checkbox" name="allowedScopeOptions" value="roles"> Roles</label>
-                  <label><input type="checkbox" name="allowedScopeOptions" value="scim"> SCIM provisioning</label>
+                  <label
+                    ><input
+                      type="checkbox"
+                      name="allowedScopeOptions"
+                      value="openid"
+                    />
+                    OpenID</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      name="allowedScopeOptions"
+                      value="profile"
+                    />
+                    Profile</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      name="allowedScopeOptions"
+                      value="email"
+                    />
+                    Email</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      name="allowedScopeOptions"
+                      value="offline_access"
+                    />
+                    Offline access</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      name="allowedScopeOptions"
+                      value="roles"
+                    />
+                    Roles</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      name="allowedScopeOptions"
+                      value="scim"
+                    />
+                    SCIM provisioning</label
+                  >
                 </div>
-                <input name="additionalScopes" placeholder="Additional scopes (space separated)">
+                <input
+                  name="additionalScopes"
+                  placeholder="Additional scopes (space separated)"
+                />
                 <small>Select standard scopes or enter custom scopes.</small>
               </fieldset>
-              <fieldset class="selection-fieldset"><legend>Grant types</legend>
+              <fieldset class="selection-fieldset">
+                <legend>Grant types</legend>
                 <div class="selection-options">
-                  <label><input type="checkbox" name="grantTypeOptions" value="authorization_code"> Authorization Code</label>
-                  <label><input type="checkbox" name="grantTypeOptions" value="refresh_token"> Refresh Token</label>
-                  <label><input type="checkbox" name="grantTypeOptions" value="client_credentials"> Client Credentials</label>
+                  <label
+                    ><input
+                      type="checkbox"
+                      name="grantTypeOptions"
+                      value="authorization_code"
+                    />
+                    Authorization Code</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      name="grantTypeOptions"
+                      value="refresh_token"
+                    />
+                    Refresh Token</label
+                  >
+                  <label
+                    ><input
+                      type="checkbox"
+                      name="grantTypeOptions"
+                      value="client_credentials"
+                    />
+                    Client Credentials</label
+                  >
                 </div>
-                <input name="additionalGrantTypes" placeholder="Additional grant types (space separated)">
-                <small>Select supported grant types or enter custom grant types.</small>
-              </fieldset><label>Response types<input name="responseTypes"
-                value="code"></label><label>Interaction mode<select name="interactionMode" id="interactionMode">
-                <option value="hosted">Hosted TSCloak pages</option>
-                <option value="external">External client pages</option>
-              </select></label><label class="interaction-field" id="interactionLoginField">External login page URL<input
-                name="interactionLoginUrl" type="url" placeholder="https://app.example.com/login"></label><label
-              class="interaction-field" id="interactionConsentField">External consent page URL<input
-                name="interactionConsentUrl" type="url" placeholder="https://app.example.com/consent"></label><button
-              class="button primary" type="submit">Create client</button></form>
-        </section>
-      </main>
+                <input
+                  name="additionalGrantTypes"
+                  placeholder="Additional grant types (space separated)"
+                />
+                <small
+                  >Select supported grant types or enter custom grant
+                  types.</small
+                >
+              </fieldset>
+              <label
+                >Response types<input
+                  name="responseTypes"
+                  value="code" /></label
+              ><label
+                >Interaction mode<select
+                  name="interactionMode"
+                  id="interactionMode"
+                >
+                  <option value="hosted">Hosted TSCloak pages</option>
+                  <option value="external">External client pages</option>
+                </select></label
+              ><label class="interaction-field" id="interactionLoginField"
+                >External login page URL<input
+                  name="interactionLoginUrl"
+                  type="url"
+                  placeholder="https://app.example.com/login" /></label
+              ><label class="interaction-field" id="interactionConsentField"
+                >External consent page URL<input
+                  name="interactionConsentUrl"
+                  type="url"
+                  placeholder="https://app.example.com/consent" /></label
+              ><button class="button primary" type="submit">
+                Create client
+              </button>
+            </form>
+          </section>
+        </main>
+      </div>
     </div>
-  </div>
-  <script src="./js/admin-common.js"></script>
-</body>
-
+    <script src="./js/admin-common.js"></script>
+  </body>
 </html>

@@ -1,673 +1,608 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
+  <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>TSCloak | Secure Identities. Trusted Access.</title>
 
     <meta
-        name="description"
-        content="TSCloak is an open-source Identity and Access Management platform supporting OAuth 2.0 and OpenID Connect."
+      name="description"
+      content="TSCloak is an open-source Identity and Access Management platform supporting OAuth 2.0 and OpenID Connect."
     />
 
     <link rel="stylesheet" href="/css/styles.css" />
 
     <link rel="icon" type="image/png" href="/assets/tscloak-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#101827">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="apple-touch-icon" href="/assets/pwa-192x192.png">
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#101827" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="apple-touch-icon" href="/assets/pwa-192x192.png" />
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/service-worker.js', { scope: '/' })
-            .catch((error) => console.error('TSCloak service worker registration failed:', error));
+          navigator.serviceWorker
+            .register('/service-worker.js', { scope: '/' })
+            .catch((error) =>
+              console.error(
+                'TSCloak service worker registration failed:',
+                error,
+              ),
+            );
         });
       }
     </script>
 
-<style id="tscloak-pwa-install-banner-style">
-#tscloak-pwa-install-banner{position:fixed;right:18px;bottom:72px;z-index:99999;display:none;align-items:center;gap:18px;max-width:calc(100vw - 36px);padding:14px 18px;background:#fff;color:#243449;border:1px solid #e5eaf0;border-radius:14px;box-shadow:0 8px 28px rgba(15,35,60,.20);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-#tscloak-pwa-install-banner .pwa-copy{min-width:0}#tscloak-pwa-install-banner strong{display:block;font-size:14px;margin-bottom:3px}#tscloak-pwa-install-banner small{display:block;color:#718096;font-size:12px}#tscloak-pwa-install-banner button{border:0;cursor:pointer;font:inherit}#tscloak-pwa-install-button{background:#102f50;color:#fff;font-weight:600;padding:11px 18px;border-radius:9px;white-space:nowrap}#tscloak-pwa-dismiss{background:transparent;color:#718096;padding:5px;font-size:18px}
-@media(max-width:520px){#tscloak-pwa-install-banner{left:12px;right:12px;bottom:16px;gap:10px;padding:12px}#tscloak-pwa-install-button{padding:10px 12px}}
-</style>
+    <style id="tscloak-pwa-install-banner-style">
+      #tscloak-pwa-install-banner {
+        position: fixed;
+        right: 18px;
+        bottom: 72px;
+        z-index: 99999;
+        display: none;
+        align-items: center;
+        gap: 18px;
+        max-width: calc(100vw - 36px);
+        padding: 14px 18px;
+        background: #fff;
+        color: #243449;
+        border: 1px solid #e5eaf0;
+        border-radius: 14px;
+        box-shadow: 0 8px 28px rgba(15, 35, 60, 0.2);
+        font:
+          14px/1.4 system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+      }
+      #tscloak-pwa-install-banner .pwa-copy {
+        min-width: 0;
+      }
+      #tscloak-pwa-install-banner strong {
+        display: block;
+        font-size: 14px;
+        margin-bottom: 3px;
+      }
+      #tscloak-pwa-install-banner small {
+        display: block;
+        color: #718096;
+        font-size: 12px;
+      }
+      #tscloak-pwa-install-banner button {
+        border: 0;
+        cursor: pointer;
+        font: inherit;
+      }
+      #tscloak-pwa-install-button {
+        background: #102f50;
+        color: #fff;
+        font-weight: 600;
+        padding: 11px 18px;
+        border-radius: 9px;
+        white-space: nowrap;
+      }
+      #tscloak-pwa-dismiss {
+        background: transparent;
+        color: #718096;
+        padding: 5px;
+        font-size: 18px;
+      }
+      @media (max-width: 520px) {
+        #tscloak-pwa-install-banner {
+          left: 12px;
+          right: 12px;
+          bottom: 16px;
+          gap: 10px;
+          padding: 12px;
+        }
+        #tscloak-pwa-install-button {
+          padding: 10px 12px;
+        }
+      }
+    </style>
+  </head>
 
-</head>
-
-<body>
-
+  <body>
     <!-- =========================
          NAVBAR
     ========================== -->
 
     <header class="navbar">
-        <div class="container nav-container">
+      <div class="container nav-container">
+        <a href="#home" class="brand">
+          <img
+            src="/assets/tscloak-icon.png"
+            alt="TSCloak"
+            class="brand-icon"
+          />
 
-            <a href="#home" class="brand">
-                <img
-                    src="/assets/tscloak-icon.png"
-                    alt="TSCloak"
-                    class="brand-icon"
-                />
+          <span class="brand-name">TSCloak</span>
+        </a>
 
-                <span class="brand-name">TSCloak</span>
-            </a>
+        <nav class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#security">Security</a>
+          <a href="#developers">Developers</a>
+        </nav>
 
-            <nav class="nav-links">
-                <a href="#features">Features</a>
-                <a href="#architecture">Architecture</a>
-                <a href="#security">Security</a>
-                <a href="#developers">Developers</a>
-            </nav>
+        <div class="nav-actions">
+          <a href="/docs" class="btn btn-secondary"> Documentation </a>
 
-            <div class="nav-actions">
-                <a href="/docs" class="btn btn-secondary">
-                    Documentation
-                </a>
-
-                <a href="/.well-known/openid-configuration" class="btn btn-primary">
-                    OpenID Connect
-                </a>
-            </div>
-
+          <a href="/.well-known/openid-configuration" class="btn btn-primary">
+            OpenID Connect
+          </a>
         </div>
+      </div>
     </header>
-
 
     <!-- =========================
          HERO
     ========================== -->
 
     <main>
-
-        <section id="home" class="hero">
-
-            <div class="container hero-container">
-
-                <div class="hero-content">
-
-                    <div class="hero-badge">
-                        Open Source Identity & Access Management
-                    </div>
-
-                    <h1>
-                        Secure Identities.
-                        <span>Trusted Access.</span>
-                    </h1>
-
-                    <p class="hero-description">
-                        TSCloak is a modern Identity and Access Management
-                        platform built for secure authentication and authorization
-                        using OAuth 2.0 and OpenID Connect.
-                    </p>
-
-                    <div class="hero-actions">
-
-                        <a href="/docs" class="btn btn-primary btn-large">
-                            Explore API
-                        </a>
-
-                        <a href="/.well-known/openid-configuration"
-                           class="btn btn-secondary btn-large">
-                            OpenID Discovery
-                        </a>
-
-                    </div>
-
-                </div>
-
-
-                <!-- HERO LOGO -->
-
-                <div class="hero-visual">
-
-                    <div class="hero-logo-card">
-
-                        <img
-                            src="/assets/tscloak-brand.png"
-                            alt="TSCloak Identity and Access Management"
-                            class="hero-logo"
-                        />
-
-                    </div>
-
-                </div>
-
+      <section id="home" class="hero">
+        <div class="container hero-container">
+          <div class="hero-content">
+            <div class="hero-badge">
+              Open Source Identity & Access Management
             </div>
 
-        </section>
+            <h1>
+              Secure Identities.
+              <span>Trusted Access.</span>
+            </h1>
 
-        <section id="live-demos" class="live-demos">
+            <p class="hero-description">
+              TSCloak is a modern Identity and Access Management platform built
+              for secure authentication and authorization using OAuth 2.0 and
+              OpenID Connect.
+            </p>
 
-            <div class="container">
+            <div class="hero-actions">
+              <a href="/docs" class="btn btn-primary btn-large">
+                Explore API
+              </a>
 
-                <div class="live-demos-header">
-                    <span class="section-label">LIVE DEMOS</span>
-                    <h2>Try the TSCloak administration portals.</h2>
-                    <p>
-                        Explore the hosted TSCloak Admin Console and Client Admin Portal
-                        running against the public TSCloak identity provider.
-                    </p>
-                </div>
-
-                <div class="demo-grid">
-
-                    <article class="demo-card">
-                        <div class="demo-card-heading">
-                            <div class="demo-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none">
-                                    <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" />
-                                    <path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .8v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.8l-.1.1a1.8 1.8 0 0 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.8-3H4a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .8-3l-.1-.1a1.8 1.8 0 0 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.8V2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .8l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .8 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.8 2.9Z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <span class="demo-card-label">PLATFORM ADMINISTRATION</span>
-                                <h3>TSCloak Admin Console</h3>
-                            </div>
-                        </div>
-
-                        <p class="demo-description">
-                            Manage users, roles, clients, identity configuration, and platform-level settings.
-                        </p>
-
-                        <dl class="demo-credentials">
-                            <div>
-                                <dt>Username</dt>
-                                <dd>admin</dd>
-                            </div>
-                            <div>
-                                <dt>Password</dt>
-                                <dd>Password123!</dd>
-                            </div>
-                        </dl>
-
-                        <a class="btn btn-primary demo-button" href="/idp-admin/">
-                            Open Admin Console
-                        </a>
-                    </article>
-
-                    <article class="demo-card">
-                        <div class="demo-card-heading">
-                            <div class="demo-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none">
-                                    <rect x="4" y="4" width="16" height="16" rx="1.5" />
-                                    <rect x="8" y="8" width="8" height="8" rx=".5" />
-                                </svg>
-                            </div>
-                            <div>
-                                <span class="demo-card-label">CLIENT ADMINISTRATION</span>
-                                <h3>Client Admin Portal</h3>
-                            </div>
-                        </div>
-
-                        <p class="demo-description">
-                            Explore application-specific administration, federation, profile, security, and MFA capabilities.
-                        </p>
-
-                        <dl class="demo-credentials">
-                            <div>
-                                <dt>Username</dt>
-                                <dd>client-admin</dd>
-                            </div>
-                            <div>
-                                <dt>Password</dt>
-                                <dd>Password1234!</dd>
-                            </div>
-                        </dl>
-
-                        <a
-                            class="btn btn-primary demo-button"
-                            href="/idp-client-admin/eQUEK_qkkHmQywlcIqF5Ib78NCfCwi2OqZ6sa3myzvS/"
-                        >
-                            Open Client Admin
-                        </a>
-                    </article>
-
-                </div>
-
-                <p class="demo-disclaimer">
-                    Demo accounts are intended for evaluation only. Do not use them for production data or sensitive information.
-                </p>
-
+              <a
+                href="/.well-known/openid-configuration"
+                class="btn btn-secondary btn-large"
+              >
+                OpenID Discovery
+              </a>
             </div>
+          </div>
 
-        </section>
+          <!-- HERO LOGO -->
 
+          <div class="hero-visual">
+            <div class="hero-logo-card">
+              <img
+                src="/assets/tscloak-brand.png"
+                alt="TSCloak Identity and Access Management"
+                class="hero-logo"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
 
-        <!-- =========================
+      <section id="live-demos" class="live-demos">
+        <div class="container">
+          <div class="live-demos-header">
+            <span class="section-label">LIVE DEMOS</span>
+            <h2>Try the TSCloak administration portals.</h2>
+            <p>
+              Explore the hosted TSCloak Admin Console and Client Admin Portal
+              running against the public TSCloak identity provider.
+            </p>
+          </div>
+
+          <div class="demo-grid">
+            <article class="demo-card">
+              <div class="demo-card-heading">
+                <div class="demo-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" />
+                    <path
+                      d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .8v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.8l-.1.1a1.8 1.8 0 0 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.8-3H4a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .8-3l-.1-.1a1.8 1.8 0 0 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.8V2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .8l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .8 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.8 2.9Z"
+                    />
+                  </svg>
+                </div>
+                <div>
+                  <span class="demo-card-label">PLATFORM ADMINISTRATION</span>
+                  <h3>TSCloak Admin Console</h3>
+                </div>
+              </div>
+
+              <p class="demo-description">
+                Manage users, roles, clients, identity configuration, and
+                platform-level settings.
+              </p>
+
+              <dl class="demo-credentials">
+                <div>
+                  <dt>Username</dt>
+                  <dd>admin</dd>
+                </div>
+                <div>
+                  <dt>Password</dt>
+                  <dd>Password123!</dd>
+                </div>
+              </dl>
+
+              <a class="btn btn-primary demo-button" href="/idp-admin/">
+                Open Admin Console
+              </a>
+            </article>
+
+            <article class="demo-card">
+              <div class="demo-card-heading">
+                <div class="demo-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <rect x="4" y="4" width="16" height="16" rx="1.5" />
+                    <rect x="8" y="8" width="8" height="8" rx=".5" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="demo-card-label">CLIENT ADMINISTRATION</span>
+                  <h3>Client Admin Portal</h3>
+                </div>
+              </div>
+
+              <p class="demo-description">
+                Explore application-specific administration, federation,
+                profile, security, and MFA capabilities.
+              </p>
+
+              <dl class="demo-credentials">
+                <div>
+                  <dt>Username</dt>
+                  <dd>client-admin</dd>
+                </div>
+                <div>
+                  <dt>Password</dt>
+                  <dd>Password1234!</dd>
+                </div>
+              </dl>
+
+              <a
+                class="btn btn-primary demo-button"
+                href="/idp-client-admin/eQUEK_qkkHmQywlcIqF5Ib78NCfCwi2OqZ6sa3myzvS/"
+              >
+                Open Client Admin
+              </a>
+            </article>
+          </div>
+
+          <p class="demo-disclaimer">
+            Demo accounts are intended for evaluation only. Do not use them for
+            production data or sensitive information.
+          </p>
+        </div>
+      </section>
+
+      <!-- =========================
              STANDARDS
         ========================== -->
 
-        <section class="standards">
+      <section class="standards">
+        <div class="container standards-container">
+          <div class="standards-title">BUILT ON OPEN STANDARDS</div>
 
-            <div class="container standards-container">
+          <div class="standards-list">
+            <span>OAuth 2.0</span>
+            <i>•</i>
+            <span>OpenID Connect</span>
+            <i>•</i>
+            <span>JWT</span>
+            <i>•</i>
+            <span>JWKS</span>
+            <i>•</i>
+            <span>PKCE</span>
+          </div>
+        </div>
+      </section>
 
-                <div class="standards-title">
-                    BUILT ON OPEN STANDARDS
-                </div>
-
-                <div class="standards-list">
-                    <span>OAuth 2.0</span>
-                    <i>•</i>
-                    <span>OpenID Connect</span>
-                    <i>•</i>
-                    <span>JWT</span>
-                    <i>•</i>
-                    <span>JWKS</span>
-                    <i>•</i>
-                    <span>PKCE</span>
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- =========================
+      <!-- =========================
              FEATURES
         ========================== -->
 
-        <section id="features" class="section">
+      <section id="features" class="section">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-label"> FEATURES </span>
 
-            <div class="container">
+            <h2>Identity infrastructure you can trust.</h2>
 
-                <div class="section-header">
+            <p>
+              Everything you need to manage authentication, authorization, and
+              secure access.
+            </p>
+          </div>
 
-                    <span class="section-label">
-                        FEATURES
-                    </span>
+          <div class="feature-grid">
+            <div class="feature-card">
+              <div class="feature-number">01</div>
 
-                    <h2>
-                        Identity infrastructure you can trust.
-                    </h2>
+              <h3>Standards First</h3>
 
-                    <p>
-                        Everything you need to manage authentication,
-                        authorization, and secure access.
-                    </p>
-
-                </div>
-
-
-                <div class="feature-grid">
-
-                    <div class="feature-card">
-
-                        <div class="feature-number">
-                            01
-                        </div>
-
-                        <h3>
-                            Standards First
-                        </h3>
-
-                        <p>
-                            OAuth 2.0 and OpenID Connect provide
-                            interoperable authentication flows.
-                        </p>
-
-                    </div>
-
-
-                    <div class="feature-card">
-
-                        <div class="feature-number">
-                            02
-                        </div>
-
-                        <h3>
-                            Token Security
-                        </h3>
-
-                        <p>
-                            Secure token issuance and validation
-                            using modern standards.
-                        </p>
-
-                    </div>
-
-
-                    <div class="feature-card">
-
-                        <div class="feature-number">
-                            03
-                        </div>
-
-                        <h3>
-                            Trusted Access
-                        </h3>
-
-                        <p>
-                            Centralized identity and access controls
-                            across your ecosystem.
-                        </p>
-
-                    </div>
-
-                </div>
-
+              <p>
+                OAuth 2.0 and OpenID Connect provide interoperable
+                authentication flows.
+              </p>
             </div>
 
-        </section>
+            <div class="feature-card">
+              <div class="feature-number">02</div>
 
+              <h3>Token Security</h3>
 
-        <!-- =========================
+              <p>
+                Secure token issuance and validation using modern standards.
+              </p>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-number">03</div>
+
+              <h3>Trusted Access</h3>
+
+              <p>
+                Centralized identity and access controls across your ecosystem.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================
              ARCHITECTURE
         ========================== -->
 
-        <section id="architecture" class="section section-alt">
+      <section id="architecture" class="section section-alt">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-label"> ARCHITECTURE </span>
 
-            <div class="container">
+            <h2>Built for modern applications.</h2>
 
-                <div class="section-header">
+            <p>
+              A clean architecture designed for scalable authentication and
+              authorization services.
+            </p>
+          </div>
 
-                    <span class="section-label">
-                        ARCHITECTURE
-                    </span>
+          <div class="architecture-grid">
+            <div class="architecture-card">
+              <h3>Identity Provider</h3>
 
-                    <h2>
-                        Built for modern applications.
-                    </h2>
-
-                    <p>
-                        A clean architecture designed for scalable
-                        authentication and authorization services.
-                    </p>
-
-                </div>
-
-
-                <div class="architecture-grid">
-
-                    <div class="architecture-card">
-
-                        <h3>
-                            Identity Provider
-                        </h3>
-
-                        <p>
-                            Centralized authentication and identity
-                            management for applications and users.
-                        </p>
-
-                    </div>
-
-
-                    <div class="architecture-card">
-
-                        <h3>
-                            Authorization Server
-                        </h3>
-
-                        <p>
-                            Standards-compliant authorization flows
-                            for OAuth 2.0 clients.
-                        </p>
-
-                    </div>
-
-
-                    <div class="architecture-card">
-
-                        <h3>
-                            OpenID Connect
-                        </h3>
-
-                        <p>
-                            Secure authentication built on top of
-                            OAuth 2.0 standards.
-                        </p>
-
-                    </div>
-
-                </div>
-
+              <p>
+                Centralized authentication and identity management for
+                applications and users.
+              </p>
             </div>
 
-        </section>
+            <div class="architecture-card">
+              <h3>Authorization Server</h3>
 
+              <p>
+                Standards-compliant authorization flows for OAuth 2.0 clients.
+              </p>
+            </div>
 
-        <!-- =========================
+            <div class="architecture-card">
+              <h3>OpenID Connect</h3>
+
+              <p>Secure authentication built on top of OAuth 2.0 standards.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================
              SECURITY
         ========================== -->
 
-        <section id="security" class="section security-section">
+      <section id="security" class="section security-section">
+        <div class="container security-container">
+          <div>
+            <span class="section-label"> SECURITY </span>
 
-            <div class="container security-container">
+            <h2>Security by design.</h2>
 
-                <div>
+            <p>
+              Identity systems are the foundation of application security.
+              TSCloak is designed around modern authentication and authorization
+              standards.
+            </p>
+          </div>
 
-                    <span class="section-label">
-                        SECURITY
-                    </span>
-
-                    <h2>
-                        Security by design.
-                    </h2>
-
-                    <p>
-                        Identity systems are the foundation of application
-                        security. TSCloak is designed around modern
-                        authentication and authorization standards.
-                    </p>
-
-                </div>
-
-
-                <div class="security-list">
-
-                    <div class="security-item">
-                        <span>✓</span>
-                        OAuth 2.0 Authorization
-                    </div>
-
-                    <div class="security-item">
-                        <span>✓</span>
-                        OpenID Connect Authentication
-                    </div>
-
-                    <div class="security-item">
-                        <span>✓</span>
-                        JWT Token Support
-                    </div>
-
-                    <div class="security-item">
-                        <span>✓</span>
-                        JWKS Key Distribution
-                    </div>
-
-                    <div class="security-item">
-                        <span>✓</span>
-                        PKCE Support
-                    </div>
-
-                </div>
-
+          <div class="security-list">
+            <div class="security-item">
+              <span>✓</span>
+              OAuth 2.0 Authorization
             </div>
 
-        </section>
+            <div class="security-item">
+              <span>✓</span>
+              OpenID Connect Authentication
+            </div>
 
+            <div class="security-item">
+              <span>✓</span>
+              JWT Token Support
+            </div>
 
-        <!-- =========================
+            <div class="security-item">
+              <span>✓</span>
+              JWKS Key Distribution
+            </div>
+
+            <div class="security-item">
+              <span>✓</span>
+              PKCE Support
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================
              DEVELOPERS
         ========================== -->
 
-        <section id="developers" class="section developers-section">
+      <section id="developers" class="section developers-section">
+        <div class="container">
+          <div class="developers-content">
+            <span class="section-label"> DEVELOPERS </span>
 
-            <div class="container">
+            <h2>Built for developers.</h2>
 
-                <div class="developers-content">
+            <p>
+              Integrate secure identity into your applications using open
+              standards and simple APIs.
+            </p>
 
-                    <span class="section-label">
-                        DEVELOPERS
-                    </span>
+            <div class="developer-actions">
+              <!-- Replace URLs -->
 
-                    <h2>
-                        Built for developers.
-                    </h2>
+              <a
+                href="https://github.com/TechSivaram/tscloak"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary"
+              >
+                View on GitHub
+              </a>
 
-                    <p>
-                        Integrate secure identity into your applications
-                        using open standards and simple APIs.
-                    </p>
-
-
-                    <div class="developer-actions">
-
-                        <!-- Replace URLs -->
-
-                        <a
-                            href="https://github.com/TechSivaram/tscloak"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="btn btn-primary"
-                        >
-                            View on GitHub
-                        </a>
-
-
-                        <a
-                            href="https://www.linkedin.com/posts/techsivaram_tscloak-is-an-open-source-identity-and-access-activity-7501192965688549376-jY5O?utm_source=share&utm_medium=member_desktop&rcm=ACoAAAdl2ugBP5jBxkwQsXoo5zdDAIO252HZQs8"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="btn btn-secondary"
-                        >
-                            Follow on LinkedIn
-                        </a>
-
-                    </div>
-
-                </div>
-
+              <a
+                href="https://www.linkedin.com/posts/techsivaram_tscloak-is-an-open-source-identity-and-access-activity-7501192965688549376-jY5O?utm_source=share&utm_medium=member_desktop&rcm=ACoAAAdl2ugBP5jBxkwQsXoo5zdDAIO252HZQs8"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary"
+              >
+                Follow on LinkedIn
+              </a>
             </div>
-
-        </section>
-
+          </div>
+        </div>
+      </section>
     </main>
-
 
     <!-- =========================
          FOOTER
     ========================== -->
 
     <footer class="footer">
+      <div class="container footer-container">
+        <!-- BRAND -->
 
-        <div class="container footer-container">
+        <div class="footer-brand">
+          <div class="footer-logo-box">
+            <img
+              src="/assets/tscloak-icon.png"
+              alt="TSCloak"
+              class="footer-logo"
+            />
+          </div>
 
+          <div class="footer-brand-text">
+            <h3>TSCloak</h3>
 
-            <!-- BRAND -->
-
-            <div class="footer-brand">
-
-                <div class="footer-logo-box">
-
-                    <img
-                        src="/assets/tscloak-icon.png"
-                        alt="TSCloak"
-                        class="footer-logo"
-                    />
-
-                </div>
-
-
-                <div class="footer-brand-text">
-
-                    <h3>
-                        TSCloak
-                    </h3>
-
-                    <p>
-                        Secure Identities. Trusted Access.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <!-- LINKS -->
-
-            <div class="footer-links">
-
-                <!-- Replace these URLs with actual links -->
-
-                <a
-                    href="https://github.com/TechSivaram/tscloak"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    GitHub
-                </a>
-
-                <a
-                    href="https://www.linkedin.com/posts/techsivaram_tscloak-is-an-open-source-identity-and-access-activity-7501192965688549376-jY5O?utm_source=share&utm_medium=member_desktop&rcm=ACoAAAdl2ugBP5jBxkwQsXoo5zdDAIO252HZQs8"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    LinkedIn
-                </a>
-
-                <a href="/docs">
-                    Documentation
-                </a>
-
-                <a href="/.well-known/openid-configuration">
-                    OpenID Discovery
-                </a>
-
-            </div>
-
+            <p>Secure Identities. Trusted Access.</p>
+          </div>
         </div>
 
+        <!-- LINKS -->
 
-        <!-- COPYRIGHT -->
+        <div class="footer-links">
+          <!-- Replace these URLs with actual links -->
 
-        <div class="footer-bottom">
+          <a
+            href="https://github.com/TechSivaram/tscloak"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
 
-            <p>
-                © 2026 TSCloak. Open Source Identity & Access Management.
-            </p>
+          <a
+            href="https://www.linkedin.com/posts/techsivaram_tscloak-is-an-open-source-identity-and-access-activity-7501192965688549376-jY5O?utm_source=share&utm_medium=member_desktop&rcm=ACoAAAdl2ugBP5jBxkwQsXoo5zdDAIO252HZQs8"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            LinkedIn
+          </a>
 
+          <a href="/docs"> Documentation </a>
+
+          <a href="/.well-known/openid-configuration"> OpenID Discovery </a>
         </div>
+      </div>
 
+      <!-- COPYRIGHT -->
+
+      <div class="footer-bottom">
+        <p>© 2026 TSCloak. Open Source Identity & Access Management.</p>
+      </div>
     </footer>
 
-
-
-<!-- PWA install banner: intentionally included on the public landing page only. -->
-<div id="tscloak-pwa-install-banner" role="region" aria-label="Install TSCloak">
-  <div class="pwa-copy"><strong>Install TSCloak</strong><small>Add TSCloak to your home screen for quick access.</small></div>
-  <button id="tscloak-pwa-install-button" type="button">Install</button>
-  <button id="tscloak-pwa-dismiss" type="button" aria-label="Dismiss install banner">×</button>
-</div>
-<script>
-(() => {
-  const banner = document.getElementById('tscloak-pwa-install-banner');
-  const installButton = document.getElementById('tscloak-pwa-install-button');
-  const dismissButton = document.getElementById('tscloak-pwa-dismiss');
-  if (!banner || !installButton || !dismissButton) return;
-  let installPrompt = null;
-  const dismissedKey = 'tscloak-pwa-banner-dismissed';
-  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  if (standalone || localStorage.getItem(dismissedKey) === '1') return;
-  window.addEventListener('beforeinstallprompt', (event) => {
-    event.preventDefault(); installPrompt = event; banner.style.display = 'flex';
-  });
-  installButton.addEventListener('click', async () => {
-    if (!installPrompt) return;
-    installPrompt.prompt();
-    await installPrompt.userChoice;
-    installPrompt = null; banner.style.display = 'none';
-  });
-  dismissButton.addEventListener('click', () => {
-    banner.style.display = 'none'; localStorage.setItem(dismissedKey, '1');
-  });
-  window.addEventListener('appinstalled', () => { banner.style.display = 'none'; installPrompt = null; });
-})();
-</script>
-
-</body>
+    <!-- PWA install banner: intentionally included on the public landing page only. -->
+    <div
+      id="tscloak-pwa-install-banner"
+      role="region"
+      aria-label="Install TSCloak"
+    >
+      <div class="pwa-copy">
+        <strong>Install TSCloak</strong
+        ><small>Add TSCloak to your home screen for quick access.</small>
+      </div>
+      <button id="tscloak-pwa-install-button" type="button">Install</button>
+      <button
+        id="tscloak-pwa-dismiss"
+        type="button"
+        aria-label="Dismiss install banner"
+      >
+        ×
+      </button>
+    </div>
+    <script>
+      (() => {
+        const banner = document.getElementById('tscloak-pwa-install-banner');
+        const installButton = document.getElementById(
+          'tscloak-pwa-install-button',
+        );
+        const dismissButton = document.getElementById('tscloak-pwa-dismiss');
+        if (!banner || !installButton || !dismissButton) return;
+        let installPrompt = null;
+        const dismissedKey = 'tscloak-pwa-banner-dismissed';
+        const standalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        if (standalone || localStorage.getItem(dismissedKey) === '1') return;
+        window.addEventListener('beforeinstallprompt', (event) => {
+          event.preventDefault();
+          installPrompt = event;
+          banner.style.display = 'flex';
+        });
+        installButton.addEventListener('click', async () => {
+          if (!installPrompt) return;
+          installPrompt.prompt();
+          await installPrompt.userChoice;
+          installPrompt = null;
+          banner.style.display = 'none';
+        });
+        dismissButton.addEventListener('click', () => {
+          banner.style.display = 'none';
+          localStorage.setItem(dismissedKey, '1');
+        });
+        window.addEventListener('appinstalled', () => {
+          banner.style.display = 'none';
+          installPrompt = null;
+        });
+      })();
+    </script>
+  </body>
 </html>

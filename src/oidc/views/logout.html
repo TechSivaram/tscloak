@@ -1,293 +1,272 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
 
-<head>
-  <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign out - TSCloak</title>
 
-  <title>Sign out - TSCloak</title>
+    <link rel="icon" type="image/png" href="/assets/tscloak-icon.png" />
 
-  <link rel="icon" type="image/png" href="/assets/tscloak-icon.png" />
+    <style>
+      :root {
+        --tscloak-blue: #1f3f82;
+        --tscloak-blue-dark: #163266;
+        --tscloak-blue-light: #eef3fb;
 
-  <style>
-    :root {
-      --tscloak-blue: #1f3f82;
-      --tscloak-blue-dark: #163266;
-      --tscloak-blue-light: #eef3fb;
+        --text-primary: #172033;
+        --text-muted: #667085;
 
-      --text-primary: #172033;
-      --text-muted: #667085;
+        --background: #f5f7fa;
+      }
 
-      --background: #f5f7fa;
-    }
+      * {
+        box-sizing: border-box;
+      }
 
-    * {
-      box-sizing: border-box;
-    }
+      body {
+        margin: 0;
+        min-height: 100vh;
 
-    body {
-      margin: 0;
-      min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
 
-      display: flex;
-      align-items: center;
-      justify-content: center;
+        padding: 20px;
 
-      padding: 20px;
+        font-family: Inter, Arial, Helvetica, sans-serif;
 
-      font-family:
-        Inter,
-        Arial,
-        Helvetica,
-        sans-serif;
+        background:
+          radial-gradient(
+            circle at top right,
+            rgba(31, 63, 130, 0.08),
+            transparent 40%
+          ),
+          var(--background);
+      }
 
-      background:
-        radial-gradient(circle at top right,
-          rgba(31, 63, 130, 0.08),
-          transparent 40%),
-        var(--background);
-    }
-
-    /* =============================================
+      /* =============================================
        Logout Container
     ============================================== */
 
-    .logout-container {
-      width: 100%;
-      max-width: 420px;
+      .logout-container {
+        width: 100%;
+        max-width: 420px;
 
-      padding: 36px 32px;
+        padding: 36px 32px;
 
-      background: white;
+        background: white;
 
-      border: 1px solid rgba(31, 63, 130, 0.08);
+        border: 1px solid rgba(31, 63, 130, 0.08);
 
-      border-radius: 16px;
+        border-radius: 16px;
 
-      box-shadow:
-        0 12px 40px rgba(31, 63, 130, 0.10);
+        box-shadow: 0 12px 40px rgba(31, 63, 130, 0.1);
 
-      text-align: center;
-    }
+        text-align: center;
+      }
 
-    /* =============================================
+      /* =============================================
        TSCloak Branding
     ============================================== */
 
-    .logo {
-      margin-bottom: 30px;
-    }
-
-    .logo-image {
-      width: 82px;
-      height: 82px;
-
-      display: block;
-
-      object-fit: contain;
-
-      margin: 0 auto 12px;
-    }
-
-    .logo h1 {
-      margin: 0;
-
-      color: var(--tscloak-blue);
-
-      font-size: 30px;
-
-      font-weight: 700;
-
-      letter-spacing: -0.5px;
-    }
-
-    .logo p {
-      margin: 7px 0 0;
-
-      color: var(--text-muted);
-
-      font-size: 13px;
-
-      font-weight: 500;
-    }
-
-    /* =============================================
-       Logout Content
-    ============================================== */
-
-    .logout-content {
-      margin-bottom: 26px;
-    }
-
-    .logout-content h2 {
-      margin: 0 0 10px;
-
-      color: var(--text-primary);
-
-      font-size: 22px;
-
-      font-weight: 600;
-    }
-
-    .logout-content p {
-      margin: 0;
-
-      color: var(--text-muted);
-
-      font-size: 14px;
-
-      line-height: 1.5;
-    }
-
-    /* =============================================
-       Logout Actions
-    ============================================== */
-
-    .logout-actions {
-      display: flex;
-
-      flex-direction: column;
-
-      gap: 12px;
-    }
-
-    .logout-actions button {
-      width: 100%;
-
-      padding: 13px;
-
-      border: none;
-
-      border-radius: 8px;
-
-      font-size: 15px;
-
-      font-weight: 600;
-
-      cursor: pointer;
-
-      transition:
-        background 0.2s ease,
-        transform 0.15s ease,
-        box-shadow 0.2s ease;
-    }
-
-    .logout-actions button:active {
-      transform: translateY(1px);
-    }
-
-    /* =============================================
-       Sign Out Button
-    ============================================== */
-
-    .signout-button {
-      background: var(--tscloak-blue);
-
-      color: white;
-
-      box-shadow:
-        0 5px 12px rgba(31, 63, 130, 0.20);
-    }
-
-    .signout-button:hover {
-      background: var(--tscloak-blue-dark);
-
-      box-shadow:
-        0 7px 18px rgba(31, 63, 130, 0.25);
-    }
-
-    /* =============================================
-       Cancel Button
-    ============================================== */
-
-    .cancel-button {
-      background: var(--tscloak-blue-light);
-
-      color: var(--tscloak-blue);
-    }
-
-    .cancel-button:hover {
-      background: #e2e9f5;
-    }
-
-    /* =============================================
-       Footer
-    ============================================== */
-
-    .footer {
-      margin-top: 26px;
-
-      color: #98a2b3;
-
-      font-size: 11px;
-    }
-
-    .footer strong {
-      color: var(--tscloak-blue);
-    }
-
-    /* =============================================
-       Mobile
-    ============================================== */
-
-    @media (max-width: 480px) {
-
-      body {
-        padding: 14px;
-      }
-
-      .logout-container {
-        padding: 30px 24px;
+      .logo {
+        margin-bottom: 30px;
       }
 
       .logo-image {
-        width: 72px;
-        height: 72px;
+        width: 82px;
+        height: 82px;
+
+        display: block;
+
+        object-fit: contain;
+
+        margin: 0 auto 12px;
       }
-    }
-  </style>
-</head>
 
-<body>
+      .logo h1 {
+        margin: 0;
 
-  <div class="logout-container">
+        color: var(--tscloak-blue);
 
-    <!-- =============================================
+        font-size: 30px;
+
+        font-weight: 700;
+
+        letter-spacing: -0.5px;
+      }
+
+      .logo p {
+        margin: 7px 0 0;
+
+        color: var(--text-muted);
+
+        font-size: 13px;
+
+        font-weight: 500;
+      }
+
+      /* =============================================
+       Logout Content
+    ============================================== */
+
+      .logout-content {
+        margin-bottom: 26px;
+      }
+
+      .logout-content h2 {
+        margin: 0 0 10px;
+
+        color: var(--text-primary);
+
+        font-size: 22px;
+
+        font-weight: 600;
+      }
+
+      .logout-content p {
+        margin: 0;
+
+        color: var(--text-muted);
+
+        font-size: 14px;
+
+        line-height: 1.5;
+      }
+
+      /* =============================================
+       Logout Actions
+    ============================================== */
+
+      .logout-actions {
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 12px;
+      }
+
+      .logout-actions button {
+        width: 100%;
+
+        padding: 13px;
+
+        border: none;
+
+        border-radius: 8px;
+
+        font-size: 15px;
+
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition:
+          background 0.2s ease,
+          transform 0.15s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .logout-actions button:active {
+        transform: translateY(1px);
+      }
+
+      /* =============================================
+       Sign Out Button
+    ============================================== */
+
+      .signout-button {
+        background: var(--tscloak-blue);
+
+        color: white;
+
+        box-shadow: 0 5px 12px rgba(31, 63, 130, 0.2);
+      }
+
+      .signout-button:hover {
+        background: var(--tscloak-blue-dark);
+
+        box-shadow: 0 7px 18px rgba(31, 63, 130, 0.25);
+      }
+
+      /* =============================================
+       Cancel Button
+    ============================================== */
+
+      .cancel-button {
+        background: var(--tscloak-blue-light);
+
+        color: var(--tscloak-blue);
+      }
+
+      .cancel-button:hover {
+        background: #e2e9f5;
+      }
+
+      /* =============================================
+       Footer
+    ============================================== */
+
+      .footer {
+        margin-top: 26px;
+
+        color: #98a2b3;
+
+        font-size: 11px;
+      }
+
+      .footer strong {
+        color: var(--tscloak-blue);
+      }
+
+      /* =============================================
+       Mobile
+    ============================================== */
+
+      @media (max-width: 480px) {
+        body {
+          padding: 14px;
+        }
+
+        .logout-container {
+          padding: 30px 24px;
+        }
+
+        .logo-image {
+          width: 72px;
+          height: 72px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="logout-container">
+      <!-- =============================================
          TSCloak Branding
     ============================================== -->
 
-    <div class="logo">
+      <div class="logo">
+        <img src="/assets/tscloak-icon.png" alt="TSCloak" class="logo-image" />
 
-      <img src="/assets/tscloak-icon.png" alt="TSCloak" class="logo-image" />
+        <h1>TSCloak</h1>
 
-      <h1>TSCloak</h1>
+        <p>Secure Identities. Trusted Access.</p>
+      </div>
 
-      <p>
-        Secure Identities. Trusted Access.
-      </p>
-
-    </div>
-
-
-    <!-- =============================================
+      <!-- =============================================
          Logout Message
     ============================================== -->
 
-    <div class="logout-content">
+      <div class="logout-content">
+        <h2>Sign out of {{APPLICATION_NAME}}?</h2>
 
-      <h2>
-        Sign out of {{APPLICATION_NAME}}?
-      </h2>
+        <p>You are currently signed in. Do you want to sign out?</p>
+      </div>
 
-      <p>
-        You are currently signed in. Do you want to sign out?
-      </p>
-
-    </div>
-
-
-    <!-- =============================================
+      <!-- =============================================
          OIDC Provider Generated Logout Form
 
          oidc-provider replaces:
@@ -299,118 +278,93 @@
          DO NOT create the form manually.
     ============================================== -->
 
-    {{LOGOUT_FORM}}
+      {{LOGOUT_FORM}}
 
-
-    <!-- =============================================
+      <!-- =============================================
          Logout Actions
     ============================================== -->
 
-    <div class="logout-actions">
+      <div class="logout-actions">
+        <button type="button" class="signout-button" onclick="confirmLogout()">
+          Sign out
+        </button>
 
-      <button type="button" class="signout-button" onclick="confirmLogout()">
-        Sign out
-      </button>
+        <button type="button" class="cancel-button" onclick="history.back()">
+          Cancel
+        </button>
+      </div>
 
-      <button type="button" class="cancel-button" onclick="history.back()">
-        Cancel
-      </button>
-
-    </div>
-
-
-    <!-- =============================================
+      <!-- =============================================
          Footer
     ============================================== -->
 
-    <div class="footer">
-      Secured by <strong>TSCloak</strong>
+      <div class="footer">Secured by <strong>TSCloak</strong></div>
     </div>
 
-  </div>
-
-
-  <!-- =============================================
+    <!-- =============================================
        Logout Script
   ============================================== -->
 
-  <script>
+    <script>
+      function confirmLogout() {
+        const form = document.getElementById('op.logoutForm');
 
-    function confirmLogout() {
+        if (!form) {
+          console.error('TSCloak: OIDC logout form was not found.');
 
-      const form =
-        document.getElementById('op.logoutForm');
+          return;
+        }
 
-      if (!form) {
+        /*
+         * oidc-provider requires logout=yes
+         * when confirming the logout request.
+         */
 
-        console.error(
-          'TSCloak: OIDC logout form was not found.'
+        let logoutInput = form.querySelector('input[name="logout"]');
+
+        if (!logoutInput) {
+          logoutInput = document.createElement('input');
+
+          logoutInput.type = 'hidden';
+
+          logoutInput.name = 'logout';
+
+          form.appendChild(logoutInput);
+        }
+
+        logoutInput.value = 'yes';
+
+        sessionStorage.removeItem('tscloak_admin_access_token');
+        sessionStorage.removeItem('tscloak_admin_id_token');
+        sessionStorage.removeItem('tscloak_admin_refresh_token');
+        sessionStorage.removeItem('tscloak_admin_client_id');
+        sessionStorage.removeItem('tscloak_admin_redirect_uri');
+        sessionStorage.removeItem('tscloak_admin_post_logout_redirect_uri');
+        sessionStorage.removeItem('tscloak_admin_issuer');
+        sessionStorage.removeItem('tscloak_admin_state');
+        sessionStorage.removeItem('tscloak_admin_code_verifier');
+        sessionStorage.removeItem('tscloak_admin_nonce');
+        sessionStorage.removeItem('tscloak_admin_user');
+
+        sessionStorage.removeItem('tscloak_client_admin_access_token');
+        sessionStorage.removeItem('tscloak_client_admin_id_token');
+        sessionStorage.removeItem('tscloak_client_admin_refresh_token');
+        sessionStorage.removeItem('tscloak_client_admin_client_id');
+        sessionStorage.removeItem('tscloak_client_admin_redirect_uri');
+        sessionStorage.removeItem(
+          'tscloak_client_admin_post_logout_redirect_uri',
         );
+        sessionStorage.removeItem('tscloak_client_admin_state');
+        sessionStorage.removeItem('tscloak_client_admin_code_verifier');
+        sessionStorage.removeItem('tscloak_client_admin_nonce');
 
-        return;
+        /*
+         * Submit the exact form generated
+         * by oidc-provider.
+         */
+
+        form.submit();
       }
-
-
-      /*
-       * oidc-provider requires logout=yes
-       * when confirming the logout request.
-       */
-
-      let logoutInput =
-        form.querySelector(
-          'input[name="logout"]'
-        );
-
-
-      if (!logoutInput) {
-
-        logoutInput =
-          document.createElement('input');
-
-        logoutInput.type = 'hidden';
-
-        logoutInput.name = 'logout';
-
-        form.appendChild(logoutInput);
-      }
-
-
-      logoutInput.value = 'yes';
-
-      sessionStorage.removeItem('tscloak_admin_access_token');
-      sessionStorage.removeItem('tscloak_admin_id_token');
-      sessionStorage.removeItem('tscloak_admin_refresh_token');
-      sessionStorage.removeItem('tscloak_admin_client_id');
-      sessionStorage.removeItem('tscloak_admin_redirect_uri');
-      sessionStorage.removeItem('tscloak_admin_post_logout_redirect_uri');
-      sessionStorage.removeItem('tscloak_admin_issuer');
-      sessionStorage.removeItem('tscloak_admin_state');
-      sessionStorage.removeItem('tscloak_admin_code_verifier');
-      sessionStorage.removeItem('tscloak_admin_nonce');
-      sessionStorage.removeItem("tscloak_admin_user");
-
-
-      sessionStorage.removeItem('tscloak_client_admin_access_token');
-      sessionStorage.removeItem('tscloak_client_admin_id_token');
-      sessionStorage.removeItem('tscloak_client_admin_refresh_token');
-      sessionStorage.removeItem('tscloak_client_admin_client_id');
-      sessionStorage.removeItem('tscloak_client_admin_redirect_uri');
-      sessionStorage.removeItem('tscloak_client_admin_post_logout_redirect_uri');
-      sessionStorage.removeItem('tscloak_client_admin_state');
-      sessionStorage.removeItem('tscloak_client_admin_code_verifier');
-      sessionStorage.removeItem('tscloak_client_admin_nonce');
-
-
-      /*
-       * Submit the exact form generated
-       * by oidc-provider.
-       */
-
-      form.submit();
-    }
-
-  </script>
-
-</body>
-
+    </script>
+  </body>
 </html>

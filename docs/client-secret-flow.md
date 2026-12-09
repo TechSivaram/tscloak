@@ -32,6 +32,7 @@ The protocol behavior remains delegated to `oidc-provider`, while TSCloak owns c
 - [Implementation Boundary](#implementation-boundary)
 
 <a id="overview"></a>
+
 ## 📖 Overview
 
 TSCloak supports two fundamentally different authentication situations:
@@ -58,14 +59,15 @@ flowchart TD
 ---
 
 <a id="client-authentication-vs-user-authentication"></a>
+
 ## 👤 Client Authentication vs User Authentication
 
 A client secret authenticates the **application/client**, not a human user.
 
-| Authentication | Identity represented by token | User interaction | Typical use |
-|---|---|---|---|
-| Authorization Code | User + client context | Yes | Web/mobile user login |
-| Client Credentials | Client application | No | Machine-to-machine API access |
+| Authentication     | Identity represented by token | User interaction | Typical use                   |
+| ------------------ | ----------------------------- | ---------------- | ----------------------------- |
+| Authorization Code | User + client context         | Yes              | Web/mobile user login         |
+| Client Credentials | Client application            | No               | Machine-to-machine API access |
 
 This distinction is important when an API uses the resulting access token.
 
@@ -88,6 +90,7 @@ Therefore, a client-credentials principal does not represent an individual user.
 ---
 
 <a id="confidential-clients"></a>
+
 ## 🔐 Confidential Clients
 
 A client that authenticates with a client secret is a confidential client.
@@ -114,6 +117,7 @@ TSCloak persists client configuration through its client/domain layer while `oid
 ---
 
 <a id="client-secret"></a>
+
 ## 🔑 Client Secret
 
 The client secret is a credential assigned to a confidential client.
@@ -143,16 +147,17 @@ The selected method determines how the client credentials are supplied to the to
 ---
 
 <a id="token-endpoint-authentication"></a>
+
 ## 🔐 Token Endpoint Authentication
 
 TSCloak works with the token endpoint authentication methods supported by the configured OIDC provider/client registration.
 
 The client-secret based methods relevant to this flow are:
 
-| Method | Client ID | Client Secret | Location |
-|---|---|---|---|
-| `client_secret_basic` | Yes | Yes | HTTP Basic Authorization header |
-| `client_secret_post` | Yes | Yes | Token request form body |
+| Method                | Client ID | Client Secret | Location                        |
+| --------------------- | --------- | ------------- | ------------------------------- |
+| `client_secret_basic` | Yes       | Yes           | HTTP Basic Authorization header |
+| `client_secret_post`  | Yes       | Yes           | Token request form body         |
 
 The authentication method is part of the client's registered metadata.
 
@@ -182,6 +187,7 @@ The protocol engine validates the request according to the registered client con
 ---
 
 <a id="client-credentials-grant"></a>
+
 ## 🤖 Client Credentials Grant
 
 The Client Credentials Grant is used when a client needs an access token without authenticating an end user.
@@ -216,6 +222,7 @@ There is no login page, authorization code, consent screen, or end-user session 
 ---
 
 <a id="client-credentials-request"></a>
+
 ## 📝 Client Credentials Request
 
 A Client Credentials request is sent to the token endpoint.
@@ -248,6 +255,7 @@ For `client_secret_basic`, the client credentials are supplied through the HTTP 
 ---
 
 <a id="client-secret-basic"></a>
+
 ## 🔐 Client Credentials with `client_secret_basic`
 
 The client authenticates using HTTP Basic authentication.
@@ -273,6 +281,7 @@ The client ID and secret are therefore transported as HTTP Basic credentials rat
 ---
 
 <a id="client-secret-post"></a>
+
 ## 📮 Client Credentials with `client_secret_post`
 
 The client can alternatively send its credentials in the request body when the registered authentication method is `client_secret_post`.
@@ -292,6 +301,7 @@ The provider validates the credentials against the registered client configurati
 ---
 
 <a id="client-secret-jwt"></a>
+
 ## 🔏 Client Credentials with `client_secret_jwt`
 
 `client_secret_jwt` is a token-endpoint client authentication method in which the
@@ -330,6 +340,7 @@ The exact validation of the assertion and client authentication is delegated to
 ---
 
 <a id="private-key-jwt"></a>
+
 ## 🔐 Client Credentials with `private_key_jwt`
 
 `private_key_jwt` is a token-endpoint client authentication method in which the
@@ -408,15 +419,16 @@ is singular.
 ---
 
 <a id="pkce-and-client-authentication"></a>
+
 ## 🔑 PKCE and Client Authentication
 
 PKCE and token-endpoint client authentication solve different security problems.
 
-| Mechanism | Purpose | Applies to |
-|---|---|---|
-| `private_key_jwt` | Authenticates the client application at the token endpoint | Client authentication |
-| `client_secret_jwt` | Authenticates the client application at the token endpoint | Client authentication |
-| PKCE | Binds an authorization-code exchange to the client that initiated it | Authorization Code flow |
+| Mechanism           | Purpose                                                              | Applies to              |
+| ------------------- | -------------------------------------------------------------------- | ----------------------- |
+| `private_key_jwt`   | Authenticates the client application at the token endpoint           | Client authentication   |
+| `client_secret_jwt` | Authenticates the client application at the token endpoint           | Client authentication   |
+| PKCE                | Binds an authorization-code exchange to the client that initiated it | Authorization Code flow |
 
 Therefore, `private_key_jwt` does **not** by itself require PKCE.
 
@@ -465,6 +477,7 @@ There is no authorization-code or PKCE step in the Client Credentials flow.
 ---
 
 <a id="token-processing-flow"></a>
+
 ## ⚙️ Token Processing Flow
 
 The complete processing sequence can be viewed as a series of validation boundaries.
@@ -492,6 +505,7 @@ The OIDC provider owns the protocol validation and token issuance path. TSCloak 
 ---
 
 <a id="access-token-principal"></a>
+
 ## 🎫 Access Token Principal
 
 The most important difference between a user token and a client-credentials token is the subject represented by the token.
@@ -521,6 +535,7 @@ For example, password changes require a user principal and therefore reject a cl
 ---
 
 <a id="client-credentials-and-api-access"></a>
+
 ## 🌐 Client Credentials and API Access
 
 A client-credentials access token can be presented as a bearer token to APIs protected by TSCloak's OIDC authentication layer.
@@ -551,6 +566,7 @@ Authentication establishes that the request is associated with the client. Autho
 ---
 
 <a id="application-user-provisioning"></a>
+
 ## 👤 Application User Creation in Application DB and TSCloak
 
 The Client Credentials flow can be used by an application when it needs to
@@ -699,17 +715,17 @@ manually create the user.
 
 ### Responsibility Boundary
 
-| Responsibility | Application | TSCloak |
-|---|---:|---:|
-| Application user record | ✅ | |
-| Application-specific roles | ✅ | |
-| Application-specific permissions | ✅ | |
-| Business data | ✅ | |
-| Identity record | | ✅ |
-| Username / email identity | | ✅ |
-| Authentication credentials | | ✅ |
-| User authentication | | ✅ |
-| OIDC tokens | | ✅ |
+| Responsibility                   | Application | TSCloak |
+| -------------------------------- | ----------: | ------: |
+| Application user record          |          ✅ |         |
+| Application-specific roles       |          ✅ |         |
+| Application-specific permissions |          ✅ |         |
+| Business data                    |          ✅ |         |
+| Identity record                  |             |      ✅ |
+| Username / email identity        |             |      ✅ |
+| Authentication credentials       |             |      ✅ |
+| User authentication              |             |      ✅ |
+| OIDC tokens                      |             |      ✅ |
 
 For example, the application might maintain:
 
@@ -759,42 +775,44 @@ for example by retrying the TSCloak operation or marking the application user
 as pending until the identity has been successfully created.
 
 <a id="authorization-code-vs-client-credentials"></a>
+
 ## 🔄 Authorization Code vs Client Credentials
 
 TSCloak's user authentication and machine-to-machine authentication have different protocol paths.
 
-| Area | Authorization Code + PKCE | Client Credentials |
-|---|---|---|
-| End user | Required | Not required |
-| Login UI | Used when authentication is required | Not used |
-| Consent UI | May be used | Not used |
-| Authorization code | Yes | No |
-| PKCE | Yes | No |
-| Client authentication | Depends on registered client configuration | Client authentication is central to the grant |
+| Area                           | Authorization Code + PKCE                                                                                         | Client Credentials                                                                                                |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| End user                       | Required                                                                                                          | Not required                                                                                                      |
+| Login UI                       | Used when authentication is required                                                                              | Not used                                                                                                          |
+| Consent UI                     | May be used                                                                                                       | Not used                                                                                                          |
+| Authorization code             | Yes                                                                                                               | No                                                                                                                |
+| PKCE                           | Yes                                                                                                               | No                                                                                                                |
+| Client authentication          | Depends on registered client configuration                                                                        | Client authentication is central to the grant                                                                     |
 | Possible client authentication | `client_secret_basic`, `client_secret_post`, `client_secret_jwt`, `private_key_jwt`, or another registered method | `client_secret_basic`, `client_secret_post`, `client_secret_jwt`, `private_key_jwt`, or another registered method |
-| User identity | Present | Not present |
-| Typical use | User-facing application | Service-to-service API access |
+| User identity                  | Present                                                                                                           | Not present                                                                                                       |
+| Typical use                    | User-facing application                                                                                           | Service-to-service API access                                                                                     |
 
 The Authorization Code flow is currently the primary interactive authentication flow documented by TSCloak, while Client Credentials provides a separate machine-to-machine authentication path.
 
 ---
 
 <a id="validation-and-failure-cases"></a>
+
 ## 🚫 Validation and Failure Cases
 
 Client authentication can fail when the token request does not satisfy the registered client configuration or OAuth/OIDC protocol requirements.
 
 Typical failure categories include:
 
-| Condition | Result |
-|---|---|
-| Unknown client | Client authentication fails |
-| Invalid client secret | Client authentication fails |
-| Disabled client | Client cannot be used as an active client |
-| Unsupported authentication method for the client | Client authentication fails |
-| Unsupported grant type | Token request fails |
-| Grant not permitted for the client | Token request fails |
-| Invalid requested scope | Token request fails according to provider validation |
+| Condition                                        | Result                                               |
+| ------------------------------------------------ | ---------------------------------------------------- |
+| Unknown client                                   | Client authentication fails                          |
+| Invalid client secret                            | Client authentication fails                          |
+| Disabled client                                  | Client cannot be used as an active client            |
+| Unsupported authentication method for the client | Client authentication fails                          |
+| Unsupported grant type                           | Token request fails                                  |
+| Grant not permitted for the client               | Token request fails                                  |
+| Invalid requested scope                          | Token request fails according to provider validation |
 
 The exact OAuth error response is produced by the underlying OIDC provider according to the protocol and configured behavior.
 
@@ -825,6 +843,7 @@ The authentication method is therefore part of the client's protocol configurati
 ---
 
 <a id="security-considerations"></a>
+
 ## 🛡️ Security Considerations
 
 ### Protect Client Secrets
@@ -854,6 +873,7 @@ If a client secret is exposed, the affected client credential should be replaced
 ---
 
 <a id="complete-flow"></a>
+
 ## 🔄 Complete Client Credentials Flow
 
 ```mermaid
@@ -888,19 +908,20 @@ There is no user login step in this sequence.
 ---
 
 <a id="implementation-boundary"></a>
+
 ## 🧱 Implementation Boundary
 
 The client-secret flow follows the same architectural boundary described throughout the main TSCloak documentation.
 
-| Concern | Primary Owner |
-|---|---|
-| OAuth 2.0 grant processing | `oidc-provider` |
-| Token endpoint hosting/integration | `nest-oidc-provider` + NestJS |
-| Client configuration | TSCloak Clients layer |
-| Client persistence | TSCloak repositories / TypeORM |
-| Security policy | TSCloak Security layer |
+| Concern                                     | Primary Owner                     |
+| ------------------------------------------- | --------------------------------- |
+| OAuth 2.0 grant processing                  | `oidc-provider`                   |
+| Token endpoint hosting/integration          | `nest-oidc-provider` + NestJS     |
+| Client configuration                        | TSCloak Clients layer             |
+| Client persistence                          | TSCloak repositories / TypeORM    |
+| Security policy                             | TSCloak Security layer            |
 | Access-token validation at application APIs | TSCloak OIDC authentication layer |
-| Application authorization | Protected API / TSCloak guards |
+| Application authorization                   | Protected API / TSCloak guards    |
 
 The important distinction is that TSCloak does not replace the protocol engine with a custom token implementation. It integrates the provider into the application's domain and persistence architecture.
 

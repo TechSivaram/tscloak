@@ -45,7 +45,7 @@ body.page-security main {
 
   font-size: 30px;
   line-height: 1.2;
-  letter-spacing: -.8px;
+  letter-spacing: -0.8px;
 }
 
 .security-intro p:not(.eyebrow) {
@@ -73,9 +73,9 @@ body.page-security main {
   border: 1px solid var(--line);
   border-radius: 10px;
 
-  background: rgba(255, 255, 255, .84);
+  background: rgba(255, 255, 255, 0.84);
 
-  box-shadow: 0 4px 12px rgba(24, 62, 39, .04);
+  box-shadow: 0 4px 12px rgba(24, 62, 39, 0.04);
 }
 
 .security-status strong,
@@ -107,13 +107,13 @@ body.page-security main {
 
   background: #a46b20;
 
-  box-shadow: 0 0 0 3px rgba(164, 107, 32, .13);
+  box-shadow: 0 0 0 3px rgba(164, 107, 32, 0.13);
 }
 
 .security-status .status-dot.enabled {
   background: var(--green);
 
-  box-shadow: 0 0 0 3px rgba(20, 123, 55, .13);
+  box-shadow: 0 0 0 3px rgba(20, 123, 55, 0.13);
 }
 
 /* ---------------------------------------------------------
@@ -265,8 +265,7 @@ body.page-security main {
   resize: vertical;
 
   font:
-    11px/1.45
-    ui-monospace,
+    11px/1.45 ui-monospace,
     SFMono-Regular,
     Menlo,
     Consolas,
@@ -274,7 +273,7 @@ body.page-security main {
 }
 
 .setup-details textarea:focus {
-  outline: 2px solid rgba(20, 123, 55, .15);
+  outline: 2px solid rgba(20, 123, 55, 0.15);
   border-color: var(--green);
 }
 
@@ -305,8 +304,7 @@ body.page-security main {
   color: var(--ink);
 
   font:
-    12px
-    ui-monospace,
+    12px ui-monospace,
     SFMono-Regular,
     Menlo,
     Consolas,
@@ -403,7 +401,7 @@ body.page-security main {
 }
 
 .verify-row input:focus {
-  outline: 2px solid rgba(20, 123, 55, .15);
+  outline: 2px solid rgba(20, 123, 55, 0.15);
   border-color: var(--green);
 }
 
@@ -450,8 +448,7 @@ body.page-security main {
 
   display: grid;
 
-  grid-template-columns:
-    repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 
   gap: 9px;
 }
@@ -467,14 +464,13 @@ body.page-security main {
   color: var(--ink);
 
   font:
-    700 12px
-    ui-monospace,
+    700 12px ui-monospace,
     SFMono-Regular,
     Menlo,
     Consolas,
     monospace;
 
-  letter-spacing: .5px;
+  letter-spacing: 0.5px;
 
   text-align: center;
 }
@@ -610,25 +606,24 @@ body.page-security main {
   line-height: 1.55;
 }
 
-
 /* ---------------------------------------------------------
    Disable MFA button
    Matches the client-admin security UI
    --------------------------------------------------------- */
 
 .danger-outline {
-    flex: none;
+  flex: none;
 
-    border-color: #d9b5b0 !important;
+  border-color: #d9b5b0 !important;
 
-    background: #fff !important;
+  background: #fff !important;
 
-    color: #b42318 !important;
+  color: #b42318 !important;
 }
 
 .danger-outline:hover {
-    border-color: #b42318 !important;
-    background: #fff8f7 !important;
+  border-color: #b42318 !important;
+  background: #fff8f7 !important;
 }
 /* ---------------------------------------------------------
    MFA confirmation modal
@@ -644,7 +639,7 @@ body.page-security main {
 
   padding: 20px;
 
-  background: rgba(17, 28, 21, .42);
+  background: rgba(17, 28, 21, 0.42);
   backdrop-filter: blur(3px);
 }
 
@@ -664,7 +659,7 @@ body.page-security main {
   border-radius: 14px;
 
   background: var(--paper);
-  box-shadow: 0 18px 50px rgba(20, 45, 29, .18);
+  box-shadow: 0 18px 50px rgba(20, 45, 29, 0.18);
 }
 
 .confirm-icon {
@@ -739,7 +734,7 @@ body.page-security main {
 }
 
 .confirm-code-field input:focus {
-  outline: 2px solid rgba(20, 123, 55, .15);
+  outline: 2px solid rgba(20, 123, 55, 0.15);
   border-color: var(--green);
 }
 
@@ -791,4 +786,3 @@ body.page-security main {
     font-size: 16px;
   }
 }
-

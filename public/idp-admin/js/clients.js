@@ -5,7 +5,9 @@
   const submitButton = form.querySelector('button[type="submit"]');
   const actions = form.querySelector('.form-actions');
   const secretPanel = document.getElementById('clientSecretPanel');
-  const generatedClientSecret = document.getElementById('generatedClientSecret');
+  const generatedClientSecret = document.getElementById(
+    'generatedClientSecret',
+  );
   let editingClientId = null;
 
   /**
@@ -53,8 +55,7 @@
     const response = await Admin.apiFetch('/api/admin/clients');
 
     if (!response || !response.ok) {
-      rows.innerHTML =
-        '<tr><td colspan="6">Unable to load clients.</td></tr>';
+      rows.innerHTML = '<tr><td colspan="6">Unable to load clients.</td></tr>';
       return;
     }
 
@@ -74,9 +75,7 @@
             const interactionMode = escapeHtml(client.interactionMode);
 
             const redirectUris = Array.isArray(client.redirectUris)
-              ? client.redirectUris
-                  .map((uri) => escapeHtml(uri))
-                  .join('<br>')
+              ? client.redirectUris.map((uri) => escapeHtml(uri)).join('<br>')
               : '';
 
             return `
@@ -146,31 +145,48 @@
         form.elements.postLogoutRedirectUris.value = (
           client.postLogoutRedirectUris || []
         ).join('\n');
-        const standardScopes = new Set(['openid', 'profile', 'email', 'offline_access', 'roles', 'scim']);
-        const standardGrantTypes = new Set(['authorization_code', 'refresh_token', 'client_credentials']);
+        const standardScopes = new Set([
+          'openid',
+          'profile',
+          'email',
+          'offline_access',
+          'roles',
+          'scim',
+        ]);
+        const standardGrantTypes = new Set([
+          'authorization_code',
+          'refresh_token',
+          'client_credentials',
+        ]);
         const allowedScopes = client.allowedScopes || [];
         const grantTypes = client.grantTypes || [];
-        form.querySelectorAll('[name="allowedScopeOptions"]').forEach((checkbox) => {
-          checkbox.checked = allowedScopes.includes(checkbox.value);
-        });
+        form
+          .querySelectorAll('[name="allowedScopeOptions"]')
+          .forEach((checkbox) => {
+            checkbox.checked = allowedScopes.includes(checkbox.value);
+          });
         form.elements.additionalScopes.value = allowedScopes
           .filter((scope) => !standardScopes.has(scope))
           .join(' ');
-        form.querySelectorAll('[name="grantTypeOptions"]').forEach((checkbox) => {
-          checkbox.checked = grantTypes.includes(checkbox.value);
-        });
+        form
+          .querySelectorAll('[name="grantTypeOptions"]')
+          .forEach((checkbox) => {
+            checkbox.checked = grantTypes.includes(checkbox.value);
+          });
         form.elements.additionalGrantTypes.value = grantTypes
           .filter((grantType) => !standardGrantTypes.has(grantType))
           .join(' ');
-        form.elements.responseTypes.value =
-          client.responseTypes.join(' ');
+        form.elements.responseTypes.value = client.responseTypes.join(' ');
         form.elements.jwksUri.value = client.jwksUri || '';
-        const authMethods = new Set(client.tokenEndpointAuthMethods || ['none']);
-        form.querySelectorAll('[name="tokenEndpointAuthMethods"]').forEach(
-          (checkbox) => { checkbox.checked = authMethods.has(checkbox.value); },
+        const authMethods = new Set(
+          client.tokenEndpointAuthMethods || ['none'],
         );
-        form.elements.interactionMode.value =
-          client.interactionMode;
+        form
+          .querySelectorAll('[name="tokenEndpointAuthMethods"]')
+          .forEach((checkbox) => {
+            checkbox.checked = authMethods.has(checkbox.value);
+          });
+        form.elements.interactionMode.value = client.interactionMode;
         form.elements.interactionLoginUrl.value =
           client.interactionLoginUrl || '';
         form.elements.interactionConsentUrl.value =
@@ -193,26 +209,28 @@
 
     document.addEventListener('admin:refresh', loadClients);
 
-    document
-      .getElementById('showClientForm')
-      .addEventListener('click', () => {
-        editingClientId = null;
-        form.reset();
-        form.querySelectorAll('[name="allowedScopeOptions"]').forEach((checkbox) => {
-          checkbox.checked = ['openid', 'profile', 'email'].includes(checkbox.value);
+    document.getElementById('showClientForm').addEventListener('click', () => {
+      editingClientId = null;
+      form.reset();
+      form
+        .querySelectorAll('[name="allowedScopeOptions"]')
+        .forEach((checkbox) => {
+          checkbox.checked = ['openid', 'profile', 'email'].includes(
+            checkbox.value,
+          );
         });
-        form.querySelectorAll('[name="grantTypeOptions"]').forEach((checkbox) => {
-          checkbox.checked = ['authorization_code', 'refresh_token'].includes(checkbox.value);
-        });
-        setClientFormMode(false);
-        formPanel.hidden = !formPanel.hidden;
+      form.querySelectorAll('[name="grantTypeOptions"]').forEach((checkbox) => {
+        checkbox.checked = ['authorization_code', 'refresh_token'].includes(
+          checkbox.value,
+        );
       });
+      setClientFormMode(false);
+      formPanel.hidden = !formPanel.hidden;
+    });
 
-    const interactionMode =
-      document.getElementById('interactionMode');
+    const interactionMode = document.getElementById('interactionMode');
 
-    const interactionFields =
-      document.querySelectorAll('.interaction-field');
+    const interactionFields = document.querySelectorAll('.interaction-field');
 
     const updateInteractionFields = () => {
       const external = interactionMode.value === 'external';
@@ -222,10 +240,7 @@
       });
     };
 
-    interactionMode.addEventListener(
-      'change',
-      updateInteractionFields,
-    );
+    interactionMode.addEventListener('change', updateInteractionFields);
 
     updateInteractionFields();
 
@@ -252,9 +267,7 @@
 
         redirectUris: list('redirectUris'),
 
-        postLogoutRedirectUris: list(
-          'postLogoutRedirectUris',
-        ),
+        postLogoutRedirectUris: list('postLogoutRedirectUris'),
 
         allowedScopes: [
           ...formData.getAll('allowedScopeOptions'),
@@ -280,19 +293,15 @@
 
         interactionMode: get('interactionMode'),
 
-        interactionLoginUrl:
-          get('interactionLoginUrl') || undefined,
+        interactionLoginUrl: get('interactionLoginUrl') || undefined,
 
-        interactionConsentUrl:
-          get('interactionConsentUrl') || undefined,
+        interactionConsentUrl: get('interactionConsentUrl') || undefined,
 
         enabled: get('enabled') === 'true',
       };
 
       const url = editingClientId
-        ? `/api/admin/clients/${encodeURIComponent(
-            editingClientId,
-          )}`
+        ? `/api/admin/clients/${encodeURIComponent(editingClientId)}`
         : '/api/admin/clients';
 
       const result = await Admin.apiFetch(url, {

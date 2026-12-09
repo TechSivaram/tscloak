@@ -54,20 +54,13 @@
       if (!response) return;
 
       if (!response.ok) {
-        setMessage(
-          'setupMessage',
-          'Unable to load MFA status.',
-          true,
-        );
+        setMessage('setupMessage', 'Unable to load MFA status.', true);
         return;
       }
 
       const status = await response.json();
 
-      setStatus(
-        Boolean(status.enabled),
-        status.method,
-      );
+      setStatus(Boolean(status.enabled), status.method);
     } catch (error) {
       setMessage(
         'setupMessage',
@@ -80,10 +73,7 @@
   async function startEnrollment() {
     $('startButton').disabled = true;
 
-    setMessage(
-      'setupMessage',
-      'Preparing MFA setup…',
-    );
+    setMessage('setupMessage', 'Preparing MFA setup…');
 
     try {
       const response = await api('/api/mfa/enroll', {
@@ -93,47 +83,30 @@
       if (!response) return;
 
       if (!response.ok) {
-        const body = await response
-          .json()
-          .catch(() => ({}));
+        const body = await response.json().catch(() => ({}));
 
-        throw new Error(
-          body.message ||
-            'Unable to start MFA enrollment.',
-        );
+        throw new Error(body.message || 'Unable to start MFA enrollment.');
       }
 
       const data = await response.json();
 
       $('qrCode').src = data.qrCode;
-      $('secret').textContent =
-        data.secret || '—';
-      $('otpauthUri').value =
-        data.otpauthUri || '';
+      $('secret').textContent = data.secret || '—';
+      $('otpauthUri').value = data.otpauthUri || '';
 
       $('verificationPanel').hidden = false;
 
       $('totpCode').focus();
 
-      setMessage(
-        'setupMessage',
-        '',
-      );
+      setMessage('setupMessage', '');
 
-      setMessage(
-        'verifyMessage',
-        '',
-      );
+      setMessage('verifyMessage', '');
 
-      setMessage(
-        'recoveryMessage',
-        '',
-      );
+      setMessage('recoveryMessage', '');
     } catch (error) {
       setMessage(
         'setupMessage',
-        error.message ||
-          'Unable to start MFA enrollment.',
+        error.message || 'Unable to start MFA enrollment.',
         true,
       );
     } finally {
@@ -144,8 +117,7 @@
   async function verifyEnrollment(event) {
     event.preventDefault();
 
-    const code =
-      $('totpCode').value.trim();
+    const code = $('totpCode').value.trim();
 
     if (!/^\d{6}$/.test(code)) {
       setMessage(
@@ -161,41 +133,29 @@
 
     $('verifyButton').disabled = true;
 
-    setMessage(
-      'verifyMessage',
-      'Verifying code…',
-    );
+    setMessage('verifyMessage', 'Verifying code…');
 
     try {
-      const response = await api(
-        '/api/mfa/enroll/verify',
-        {
-          method: 'POST',
-          body: JSON.stringify({
-            code,
-          }),
-        },
-      );
+      const response = await api('/api/mfa/enroll/verify', {
+        method: 'POST',
+        body: JSON.stringify({
+          code,
+        }),
+      });
 
       if (!response) return;
 
       if (!response.ok) {
-        const body = await response
-          .json()
-          .catch(() => ({}));
+        const body = await response.json().catch(() => ({}));
 
-        throw new Error(
-          body.message ||
-            'Invalid MFA verification code.',
-        );
+        throw new Error(body.message || 'Invalid MFA verification code.');
       }
 
       const data = await response.json();
 
-      recoveryCodes =
-        Array.isArray(data.recoveryCodes)
-          ? data.recoveryCodes
-          : [];
+      recoveryCodes = Array.isArray(data.recoveryCodes)
+        ? data.recoveryCodes
+        : [];
 
       renderRecoveryCodes();
 
@@ -203,17 +163,13 @@
       $('recoveryPanel').hidden = false;
       $('setupPanel').hidden = true;
 
-      setStatus(
-        true,
-        data.method,
-      );
+      setStatus(true, data.method);
 
       $('totpCode').value = '';
     } catch (error) {
       setMessage(
         'verifyMessage',
-        error.message ||
-          'Unable to verify MFA code.',
+        error.message || 'Unable to verify MFA code.',
         true,
       );
     } finally {
@@ -222,53 +178,34 @@
   }
 
   function renderRecoveryCodes() {
-    const container =
-      $('recoveryCodes');
+    const container = $('recoveryCodes');
 
     container.replaceChildren(
-      ...recoveryCodes.map(
-        (code) => {
-          const item =
-            document.createElement(
-              'code',
-            );
+      ...recoveryCodes.map((code) => {
+        const item = document.createElement('code');
 
-          item.textContent = code;
+        item.textContent = code;
 
-          return item;
-        },
-      ),
+        return item;
+      }),
     );
   }
 
   async function copyText(text) {
     if (!navigator.clipboard) {
-      throw new Error(
-        'Clipboard access is unavailable.',
-      );
+      throw new Error('Clipboard access is unavailable.');
     }
 
-    await navigator.clipboard.writeText(
-      text,
-    );
+    await navigator.clipboard.writeText(text);
   }
 
   async function copySecret() {
     try {
-      await copyText(
-        $('secret').textContent,
-      );
+      await copyText($('secret').textContent);
 
-      setMessage(
-        'verifyMessage',
-        'Manual setup key copied.',
-      );
+      setMessage('verifyMessage', 'Manual setup key copied.');
     } catch {
-      setMessage(
-        'verifyMessage',
-        'Unable to copy the setup key.',
-        true,
-      );
+      setMessage('verifyMessage', 'Unable to copy the setup key.', true);
     }
   }
 
@@ -284,63 +221,45 @@
     }
 
     try {
-      await copyText(
-        recoveryCodes.join('\n'),
-      );
+      await copyText(recoveryCodes.join('\n'));
 
       setMessage(
         'recoveryMessage',
         'Recovery codes copied. Store them somewhere secure.',
       );
     } catch {
-      setMessage(
-        'recoveryMessage',
-        'Unable to copy the recovery codes.',
-        true,
-      );
+      setMessage('recoveryMessage', 'Unable to copy the recovery codes.', true);
     }
   }
 
   function openConfirmModal(action) {
     confirmAction = action;
 
-    const isDisable =
-      action === 'disable';
+    const isDisable = action === 'disable';
 
-    const modal =
-      $('confirmModal');
+    const modal = $('confirmModal');
 
-    const codeField =
-      $('confirmCodeField');
+    const codeField = $('confirmCodeField');
 
-    const codeInput =
-      $('confirmTotpCode');
+    const codeInput = $('confirmTotpCode');
 
-    $('confirmEyebrow').textContent =
-      isDisable
-        ? 'MFA protection'
-        : 'Recovery codes';
+    $('confirmEyebrow').textContent = isDisable
+      ? 'MFA protection'
+      : 'Recovery codes';
 
-    $('confirmIcon').textContent =
-      isDisable ? '!' : '↻';
+    $('confirmIcon').textContent = isDisable ? '!' : '↻';
 
-    $('confirmTitle').textContent =
-      isDisable
-        ? 'Disable Multi-Factor Authentication?'
-        : 'Regenerate recovery codes?';
+    $('confirmTitle').textContent = isDisable
+      ? 'Disable Multi-Factor Authentication?'
+      : 'Regenerate recovery codes?';
 
-    $('confirmDescription').textContent =
-      isDisable
-        ? 'This will remove MFA protection from your administrator account. Enter your current authenticator code to continue.'
-        : 'Your existing recovery codes will immediately become invalid. Enter your current authenticator code to generate a new set.';
+    $('confirmDescription').textContent = isDisable
+      ? 'This will remove MFA protection from your administrator account. Enter your current authenticator code to continue.'
+      : 'Your existing recovery codes will immediately become invalid. Enter your current authenticator code to generate a new set.';
 
-    $('confirmProceed').textContent =
-      isDisable
-        ? 'Disable MFA'
-        : 'Regenerate';
+    $('confirmProceed').textContent = isDisable ? 'Disable MFA' : 'Regenerate';
 
-    $('confirmCodeMessage').textContent =
-      '';
+    $('confirmCodeMessage').textContent = '';
 
     /*
      * Both Disable MFA and Regenerate Recovery Codes
@@ -352,29 +271,21 @@
 
     modal.hidden = false;
 
-    setTimeout(
-      () => codeInput.focus(),
-      0,
-    );
+    setTimeout(() => codeInput.focus(), 0);
   }
 
   function closeConfirmModal() {
     $('confirmModal').hidden = true;
 
-    $('confirmCodeMessage').textContent =
-      '';
+    $('confirmCodeMessage').textContent = '';
 
-    $('confirmTotpCode').value =
-      '';
+    $('confirmTotpCode').value = '';
 
     confirmAction = null;
   }
 
   async function disableMfa() {
-    const code =
-      $('confirmTotpCode')
-        .value
-        .trim();
+    const code = $('confirmTotpCode').value.trim();
 
     if (!/^\d{6}$/.test(code)) {
       $('confirmCodeMessage').textContent =
@@ -385,54 +296,38 @@
       return;
     }
 
-    const button =
-      $('confirmProceed');
+    const button = $('confirmProceed');
 
     button.disabled = true;
-    button.textContent =
-      'Disabling…';
+    button.textContent = 'Disabling…';
 
     try {
-      const response = await api(
-        '/api/mfa/disable',
-        {
-          method: 'POST',
-          body: JSON.stringify({
-            code,
-          }),
-        },
-      );
+      const response = await api('/api/mfa/disable', {
+        method: 'POST',
+        body: JSON.stringify({
+          code,
+        }),
+      });
 
       if (!response) return;
 
       if (!response.ok) {
-        const body = await response
-          .json()
-          .catch(() => ({}));
+        const body = await response.json().catch(() => ({}));
 
-        throw new Error(
-          body.message ||
-            'Unable to disable MFA.',
-        );
+        throw new Error(body.message || 'Unable to disable MFA.');
       }
 
       closeConfirmModal();
 
       recoveryCodes = [];
 
-      $('recoveryCodes')
-        .replaceChildren();
+      $('recoveryCodes').replaceChildren();
 
-      $('recoveryPanel').hidden =
-        true;
+      $('recoveryPanel').hidden = true;
 
-      $('verificationPanel').hidden =
-        true;
+      $('verificationPanel').hidden = true;
 
-      setMessage(
-        'disableMessage',
-        'MFA has been disabled.',
-      );
+      setMessage('disableMessage', 'MFA has been disabled.');
 
       setMessage(
         'setupMessage',
@@ -442,20 +337,15 @@
       setStatus(false);
     } catch (error) {
       $('confirmCodeMessage').textContent =
-        error.message ||
-        'Unable to disable MFA.';
+        error.message || 'Unable to disable MFA.';
     } finally {
       button.disabled = false;
-      button.textContent =
-        'Disable MFA';
+      button.textContent = 'Disable MFA';
     }
   }
 
   async function regenerateRecoveryCodes() {
-    const code =
-      $('confirmTotpCode')
-        .value
-        .trim();
+    const code = $('confirmTotpCode').value.trim();
 
     if (!/^\d{6}$/.test(code)) {
       $('confirmCodeMessage').textContent =
@@ -466,61 +356,44 @@
       return;
     }
 
-    const button =
-      $('confirmProceed');
+    const button = $('confirmProceed');
 
     button.disabled = true;
-    button.textContent =
-      'Regenerating…';
+    button.textContent = 'Regenerating…';
 
     try {
-      const response = await api(
-        '/api/mfa/recovery-codes/regenerate',
-        {
-          method: 'POST',
+      const response = await api('/api/mfa/recovery-codes/regenerate', {
+        method: 'POST',
 
-          /*
-           * Backend requires the current TOTP code.
-           */
-          body: JSON.stringify({
-            code,
-          }),
-        },
-      );
+        /*
+         * Backend requires the current TOTP code.
+         */
+        body: JSON.stringify({
+          code,
+        }),
+      });
 
       if (!response) return;
 
       if (!response.ok) {
-        const body = await response
-          .json()
-          .catch(() => ({}));
+        const body = await response.json().catch(() => ({}));
 
-        throw new Error(
-          body.message ||
-            'Unable to regenerate recovery codes.',
-        );
+        throw new Error(body.message || 'Unable to regenerate recovery codes.');
       }
 
-      const data =
-        await response.json();
+      const data = await response.json();
 
-      recoveryCodes =
-        Array.isArray(
-          data.recoveryCodes,
-        )
-          ? data.recoveryCodes
-          : [];
+      recoveryCodes = Array.isArray(data.recoveryCodes)
+        ? data.recoveryCodes
+        : [];
 
       renderRecoveryCodes();
 
-      $('recoveryPanel').hidden =
-        false;
+      $('recoveryPanel').hidden = false;
 
-      $('setupPanel').hidden =
-        true;
+      $('setupPanel').hidden = true;
 
-      $('verificationPanel').hidden =
-        true;
+      $('verificationPanel').hidden = true;
 
       closeConfirmModal();
 
@@ -529,135 +402,74 @@
         'New recovery codes generated. Your previous codes are no longer valid.',
       );
 
-      setStatus(
-        true,
-        data.method || 'totp',
-      );
+      setStatus(true, data.method || 'totp');
 
-      $('recoveryPanel')
-        .scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
+      $('recoveryPanel').scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
     } catch (error) {
       $('confirmCodeMessage').textContent =
-        error.message ||
-        'Unable to regenerate recovery codes.';
+        error.message || 'Unable to regenerate recovery codes.';
     } finally {
       button.disabled = false;
-      button.textContent =
-        'Regenerate';
+      button.textContent = 'Regenerate';
     }
   }
 
   async function confirmActionHandler() {
-    if (
-      confirmAction ===
-      'disable'
-    ) {
+    if (confirmAction === 'disable') {
       await disableMfa();
       return;
     }
 
-    if (
-      confirmAction ===
-      'regenerate'
-    ) {
+    if (confirmAction === 'regenerate') {
       await regenerateRecoveryCodes();
     }
   }
 
   function init() {
-    $('startButton')?.addEventListener(
-      'click',
-      startEnrollment,
+    $('startButton')?.addEventListener('click', startEnrollment);
+
+    $('verifyForm')?.addEventListener('submit', verifyEnrollment);
+
+    $('copySecret')?.addEventListener('click', copySecret);
+
+    $('copyRecovery')?.addEventListener('click', copyRecovery);
+
+    $('disableButton')?.addEventListener('click', () =>
+      openConfirmModal('disable'),
     );
 
-    $('verifyForm')?.addEventListener(
-      'submit',
-      verifyEnrollment,
+    $('regenerateButton')?.addEventListener('click', () =>
+      openConfirmModal('regenerate'),
     );
 
-    $('copySecret')?.addEventListener(
-      'click',
-      copySecret,
-    );
+    $('confirmCancel')?.addEventListener('click', closeConfirmModal);
 
-    $('copyRecovery')?.addEventListener(
-      'click',
-      copyRecovery,
-    );
+    $('confirmProceed')?.addEventListener('click', confirmActionHandler);
 
-    $('disableButton')?.addEventListener(
-      'click',
-      () =>
-        openConfirmModal(
-          'disable',
-        ),
-    );
+    $('confirmModal')?.addEventListener('click', (event) => {
+      if (event.target === $('confirmModal')) {
+        closeConfirmModal();
+      }
+    });
 
-    $('regenerateButton')?.addEventListener(
-      'click',
-      () =>
-        openConfirmModal(
-          'regenerate',
-        ),
-    );
+    $('confirmTotpCode')?.addEventListener('input', () => {
+      $('confirmCodeMessage').textContent = '';
+    });
 
-    $('confirmCancel')?.addEventListener(
-      'click',
-      closeConfirmModal,
-    );
-
-    $('confirmProceed')?.addEventListener(
-      'click',
-      confirmActionHandler,
-    );
-
-    $('confirmModal')?.addEventListener(
-      'click',
-      (event) => {
-        if (
-          event.target ===
-          $('confirmModal')
-        ) {
-          closeConfirmModal();
-        }
-      },
-    );
-
-    $('confirmTotpCode')?.addEventListener(
-      'input',
-      () => {
-        $('confirmCodeMessage').textContent =
-          '';
-      },
-    );
-
-    document.addEventListener(
-      'keydown',
-      (event) => {
-        if (
-          event.key ===
-            'Escape' &&
-          !$('confirmModal').hidden
-        ) {
-          closeConfirmModal();
-        }
-      },
-    );
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !$('confirmModal').hidden) {
+        closeConfirmModal();
+      }
+    });
 
     loadStatus();
   }
 
-  if (
-    document.readyState ===
-    'loading'
-  ) {
-    document.addEventListener(
-      'DOMContentLoaded',
-      init,
-    );
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
   } else {
     init();
   }

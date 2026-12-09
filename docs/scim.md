@@ -86,14 +86,14 @@ flowchart LR
 
 ### Component responsibilities
 
-| Component | Responsibility |
-|---|---|
-| SCIM Client | Requests an OAuth access token and calls SCIM endpoints |
-| OAuth Token Endpoint | Issues access tokens using Client Credentials |
-| SCIM Guard | Validates token signature, issuer, expiry, client and scope |
-| SCIM Controller | Exposes SCIM 2.0 HTTP endpoints |
-| User Provisioning Service | Maps SCIM resources into TSCloak users |
-| TSCloak Database | Stores users and their client association |
+| Component                 | Responsibility                                              |
+| ------------------------- | ----------------------------------------------------------- |
+| SCIM Client               | Requests an OAuth access token and calls SCIM endpoints     |
+| OAuth Token Endpoint      | Issues access tokens using Client Credentials               |
+| SCIM Guard                | Validates token signature, issuer, expiry, client and scope |
+| SCIM Controller           | Exposes SCIM 2.0 HTTP endpoints                             |
+| User Provisioning Service | Maps SCIM resources into TSCloak users                      |
+| TSCloak Database          | Stores users and their client association                   |
 
 ---
 
@@ -261,14 +261,14 @@ sequenceDiagram
 
 ### User lifecycle operations
 
-| Operation | HTTP | Endpoint | Purpose |
-|---|---|---|---|
-| Create | `POST` | `/scim/v2/Users` | Create a user |
-| List | `GET` | `/scim/v2/Users` | List users |
-| Get | `GET` | `/scim/v2/Users/:id` | Retrieve a user |
-| Replace | `PUT` | `/scim/v2/Users/:id` | Replace user attributes |
-| Patch | `PATCH` | `/scim/v2/Users/:id` | Apply partial changes |
-| Delete | `DELETE` | `/scim/v2/Users/:id` | Deactivate/remove provisioning |
+| Operation | HTTP     | Endpoint             | Purpose                        |
+| --------- | -------- | -------------------- | ------------------------------ |
+| Create    | `POST`   | `/scim/v2/Users`     | Create a user                  |
+| List      | `GET`    | `/scim/v2/Users`     | List users                     |
+| Get       | `GET`    | `/scim/v2/Users/:id` | Retrieve a user                |
+| Replace   | `PUT`    | `/scim/v2/Users/:id` | Replace user attributes        |
+| Patch     | `PATCH`  | `/scim/v2/Users/:id` | Apply partial changes          |
+| Delete    | `DELETE` | `/scim/v2/Users/:id` | Deactivate/remove provisioning |
 
 ---
 
@@ -278,14 +278,14 @@ sequenceDiagram
 
 SCIM attributes are mapped to the existing TSCloak user model.
 
-| SCIM attribute | TSCloak user field |
-|---|---|
-| `userName` | `username` |
-| `active` | `enabled` |
-| `emails[].value` | `email` |
-| `name.givenName` | `givenName` |
-| `name.familyName` | `familyName` |
-| `displayName` | `displayName` |
+| SCIM attribute    | TSCloak user field |
+| ----------------- | ------------------ |
+| `userName`        | `username`         |
+| `active`          | `enabled`          |
+| `emails[].value`  | `email`            |
+| `name.givenName`  | `givenName`        |
+| `name.familyName` | `familyName`       |
+| `displayName`     | `displayName`      |
 
 The provisioned user is associated with the OAuth client represented by the SCIM access token.
 
@@ -503,16 +503,16 @@ The SCIM API is designed around client isolation and token-based authorization.
 
 ### Security controls
 
-| Control | Purpose |
-|---|---|
-| OAuth 2.0 | Machine-to-machine authentication |
-| Client Credentials | Non-interactive SCIM authentication |
-| `scim` scope | Explicit SCIM API authorization |
-| JWT validation | Ensures token integrity and validity |
-| Client context | Restricts provisioning to the authenticated client |
-| HTTPS | Protects credentials and bearer tokens in transit |
-| Password hashing | Prevents plaintext password storage |
-| Single-use setup token | Protects password initialization |
+| Control                | Purpose                                            |
+| ---------------------- | -------------------------------------------------- |
+| OAuth 2.0              | Machine-to-machine authentication                  |
+| Client Credentials     | Non-interactive SCIM authentication                |
+| `scim` scope           | Explicit SCIM API authorization                    |
+| JWT validation         | Ensures token integrity and validity               |
+| Client context         | Restricts provisioning to the authenticated client |
+| HTTPS                  | Protects credentials and bearer tokens in transit  |
+| Password hashing       | Prevents plaintext password storage                |
+| Single-use setup token | Protects password initialization                   |
 
 ### Client isolation
 
@@ -536,27 +536,27 @@ A SCIM client should only be able to operate on users associated with its own TS
 
 ### Authentication
 
-| Method | Endpoint | Description |
-|---|---|---|
+| Method | Endpoint | Description                                           |
+| ------ | -------- | ----------------------------------------------------- |
 | `POST` | `/token` | Obtain an OAuth access token using Client Credentials |
 
 ### Discovery
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/scim/v2/ServiceProviderConfig` | SCIM service capabilities |
-| `GET` | `/scim/v2/ResourceTypes` | Supported resource types |
-| `GET` | `/scim/v2/Schemas` | Supported schemas |
+| Method | Endpoint                         | Description               |
+| ------ | -------------------------------- | ------------------------- |
+| `GET`  | `/scim/v2/ServiceProviderConfig` | SCIM service capabilities |
+| `GET`  | `/scim/v2/ResourceTypes`         | Supported resource types  |
+| `GET`  | `/scim/v2/Schemas`               | Supported schemas         |
 
 ### Users
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/scim/v2/Users` | List users |
-| `POST` | `/scim/v2/Users` | Create user |
-| `GET` | `/scim/v2/Users/:id` | Get user |
-| `PUT` | `/scim/v2/Users/:id` | Replace user |
-| `PATCH` | `/scim/v2/Users/:id` | Partially update user |
+| Method   | Endpoint             | Description            |
+| -------- | -------------------- | ---------------------- |
+| `GET`    | `/scim/v2/Users`     | List users             |
+| `POST`   | `/scim/v2/Users`     | Create user            |
+| `GET`    | `/scim/v2/Users/:id` | Get user               |
+| `PUT`    | `/scim/v2/Users/:id` | Replace user           |
+| `PATCH`  | `/scim/v2/Users/:id` | Partially update user  |
 | `DELETE` | `/scim/v2/Users/:id` | Delete/deactivate user |
 
 ### Content type
@@ -622,26 +622,26 @@ Create users through two different SCIM clients and confirm that each client can
 
 ## ✅ Implementation Status
 
-| Capability | Status |
-|---|---|
-| SCIM module | ✅ Implemented |
-| SCIM Bearer authentication | ✅ Implemented |
-| OAuth Client Credentials | ✅ Implemented |
-| `scim` scope | ✅ Implemented |
-| Client-aware provisioning | ✅ Implemented |
-| `POST /Users` | ✅ Implemented |
-| `GET /Users` | ✅ Implemented |
-| `GET /Users/:id` | ✅ Implemented |
-| `PUT /Users/:id` | ✅ Implemented |
-| `PATCH /Users/:id` | ✅ Implemented |
-| `DELETE /Users/:id` | ✅ Implemented |
-| ServiceProviderConfig | ✅ Implemented |
-| ResourceTypes | ✅ Implemented |
-| Schemas | ✅ Implemented |
-| Swagger documentation | ✅ Implemented |
-| Password-safe provisioning | ✅ Designed |
-| Password setup email flow | 🚧 Planned |
-| SCIM Groups | ⏳ Not currently supported |
+| Capability                 | Status                     |
+| -------------------------- | -------------------------- |
+| SCIM module                | ✅ Implemented             |
+| SCIM Bearer authentication | ✅ Implemented             |
+| OAuth Client Credentials   | ✅ Implemented             |
+| `scim` scope               | ✅ Implemented             |
+| Client-aware provisioning  | ✅ Implemented             |
+| `POST /Users`              | ✅ Implemented             |
+| `GET /Users`               | ✅ Implemented             |
+| `GET /Users/:id`           | ✅ Implemented             |
+| `PUT /Users/:id`           | ✅ Implemented             |
+| `PATCH /Users/:id`         | ✅ Implemented             |
+| `DELETE /Users/:id`        | ✅ Implemented             |
+| ServiceProviderConfig      | ✅ Implemented             |
+| ResourceTypes              | ✅ Implemented             |
+| Schemas                    | ✅ Implemented             |
+| Swagger documentation      | ✅ Implemented             |
+| Password-safe provisioning | ✅ Designed                |
+| Password setup email flow  | 🚧 Planned                 |
+| SCIM Groups                | ⏳ Not currently supported |
 
 ---
 

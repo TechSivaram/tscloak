@@ -1,35 +1,25 @@
 (() => {
-  const rows =
-    document.getElementById('tokenRows');
+  const rows = document.getElementById('tokenRows');
 
-  const createTokenButton =
-    document.getElementById('createToken');
+  const createTokenButton = document.getElementById('createToken');
 
-  const modal =
-    document.getElementById('createTokenModal');
+  const modal = document.getElementById('createTokenModal');
 
-  const tokenEmail =
-    document.getElementById('tokenEmail');
+  const tokenEmail = document.getElementById('tokenEmail');
 
-  const tokenModalMessage =
-    document.getElementById('tokenModalMessage');
+  const tokenModalMessage = document.getElementById('tokenModalMessage');
 
-  const skipCreateTokenButton =
-    document.getElementById('skipCreateToken');
+  const skipCreateTokenButton = document.getElementById('skipCreateToken');
 
   const createAndSendTokenButton =
     document.getElementById('createAndSendToken');
 
-  const closeModalButtons =
-    document.querySelectorAll(
-      '[data-close-token-modal]'
-    );
+  const closeModalButtons = document.querySelectorAll(
+    '[data-close-token-modal]',
+  );
 
   async function loadTokens() {
-    const response =
-      await Admin.apiFetch(
-        '/api/admin/initial-access-tokens'
-      );
+    const response = await Admin.apiFetch('/api/admin/initial-access-tokens');
 
     if (!response || !response.ok) {
       rows.innerHTML =
@@ -38,20 +28,15 @@
       return;
     }
 
-    const tokens =
-      await response.json();
+    const tokens = await response.json();
 
-    document.getElementById(
-      'tokenCount'
-    ).textContent =
-      `${tokens.length} token${
-        tokens.length === 1 ? '' : 's'
-      }`;
+    document.getElementById('tokenCount').textContent =
+      `${tokens.length} token${tokens.length === 1 ? '' : 's'}`;
 
     rows.innerHTML = tokens.length
       ? tokens
           .map(
-            token => `
+            (token) => `
               <tr>
                 <td>
                   <code>${token.id}</code>
@@ -68,17 +53,13 @@
                 <td>
                   ${
                     token.expiresAt
-                      ? new Date(
-                          token.expiresAt
-                        ).toLocaleString()
+                      ? new Date(token.expiresAt).toLocaleString()
                       : 'No expiry'
                   }
                 </td>
 
                 <td>
-                  ${new Date(
-                    token.createdAt
-                  ).toLocaleString()}
+                  ${new Date(token.createdAt).toLocaleString()}
                 </td>
 
                 <td>
@@ -90,7 +71,7 @@
                   </button>
                 </td>
               </tr>
-            `
+            `,
           )
           .join('')
       : `
@@ -101,39 +82,26 @@
           </tr>
         `;
 
-    rows
-      .querySelectorAll('[data-revoke]')
-      .forEach(button => {
-        button.addEventListener(
-          'click',
-          async () => {
-            if (
-              !confirm(
-                'Revoke this token?'
-              )
-            ) {
-              return;
-            }
+    rows.querySelectorAll('[data-revoke]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        if (!confirm('Revoke this token?')) {
+          return;
+        }
 
-            const result =
-              await Admin.apiFetch(
-                `/api/admin/initial-access-tokens/${button.dataset.revoke}`,
-                {
-                  method: 'DELETE',
-                }
-              );
-
-            if (result && result.ok) {
-              loadTokens();
-            } else {
-              Admin.showMessage(
-                'Unable to revoke token.',
-                true
-              );
-            }
-          }
+        const result = await Admin.apiFetch(
+          `/api/admin/initial-access-tokens/${button.dataset.revoke}`,
+          {
+            method: 'DELETE',
+          },
         );
+
+        if (result && result.ok) {
+          loadTokens();
+        } else {
+          Admin.showMessage('Unable to revoke token.', true);
+        }
       });
+    });
   }
 
   function openCreateTokenModal() {
@@ -141,8 +109,7 @@
 
     tokenModalMessage.hidden = true;
     tokenModalMessage.textContent = '';
-    tokenModalMessage.className =
-      'token-modal-message';
+    tokenModalMessage.className = 'token-modal-message';
 
     skipCreateTokenButton.disabled = false;
     createAndSendTokenButton.disabled = false;
@@ -159,8 +126,7 @@
   function showModalError(message) {
     tokenModalMessage.textContent = message;
 
-    tokenModalMessage.className =
-      'token-modal-message error';
+    tokenModalMessage.className = 'token-modal-message error';
 
     tokenModalMessage.hidden = false;
   }
@@ -169,47 +135,35 @@
     skipCreateTokenButton.disabled = true;
     createAndSendTokenButton.disabled = true;
 
-    const originalSkipText =
-      skipCreateTokenButton.textContent;
+    const originalSkipText = skipCreateTokenButton.textContent;
 
-    const originalSendText =
-      createAndSendTokenButton.textContent;
+    const originalSendText = createAndSendTokenButton.textContent;
 
     if (email) {
-      createAndSendTokenButton.textContent =
-        'Creating & Sending...';
+      createAndSendTokenButton.textContent = 'Creating & Sending...';
     } else {
-      skipCreateTokenButton.textContent =
-        'Creating...';
+      skipCreateTokenButton.textContent = 'Creating...';
     }
 
     try {
-      const body = email
-        ? { email }
-        : {};
+      const body = email ? { email } : {};
 
-      const response =
-        await Admin.apiFetch(
-          '/api/admin/initial-access-tokens',
-          {
-            method: 'POST',
-            body: JSON.stringify(body),
-          }
-        );
+      const response = await Admin.apiFetch(
+        '/api/admin/initial-access-tokens',
+        {
+          method: 'POST',
+          body: JSON.stringify(body),
+        },
+      );
 
       if (response && response.ok) {
-        const data =
-          await response.json();
+        const data = await response.json();
 
         closeCreateTokenModal();
 
-        const result =
-          document.getElementById(
-            'tokenResult'
-          );
+        const result = document.getElementById('tokenResult');
 
-        const token =
-          data.token;
+        const token = data.token;
 
         const link =
           `${window.location.origin}` +
@@ -220,17 +174,12 @@
         result.hidden = false;
 
         result.textContent =
-          `Registration link:\n${link}` +
-          `\n\nInitial access token:\n${token}`;
+          `Registration link:\n${link}` + `\n\nInitial access token:\n${token}`;
 
         if (email) {
-          Admin.showMessage(
-            `Registration token created and sent to ${email}.`
-          );
+          Admin.showMessage(`Registration token created and sent to ${email}.`);
         } else {
-          Admin.showMessage(
-            'Registration token created.'
-          );
+          Admin.showMessage('Registration token created.');
         }
 
         loadTokens();
@@ -239,19 +188,15 @@
       }
 
       if (response) {
-        let errorMessage =
-          'Unable to create token.';
+        let errorMessage = 'Unable to create token.';
 
         try {
-          const error =
-            await response.json();
+          const error = await response.json();
 
           if (Array.isArray(error.message)) {
-            errorMessage =
-              error.message.join(', ');
+            errorMessage = error.message.join(', ');
           } else if (error.message) {
-            errorMessage =
-              error.message;
+            errorMessage = error.message;
           }
         } catch {
           // Keep default error message.
@@ -260,101 +205,63 @@
         showModalError(errorMessage);
       }
     } catch {
-      showModalError(
-        'Unable to create token.'
-      );
+      showModalError('Unable to create token.');
     } finally {
       skipCreateTokenButton.disabled = false;
       createAndSendTokenButton.disabled = false;
 
-      skipCreateTokenButton.textContent =
-        originalSkipText;
+      skipCreateTokenButton.textContent = originalSkipText;
 
-      createAndSendTokenButton.textContent =
-        originalSendText;
+      createAndSendTokenButton.textContent = originalSendText;
     }
   }
 
   function init() {
     loadTokens();
 
-    document.addEventListener(
-      'admin:refresh',
-      loadTokens
-    );
+    document.addEventListener('admin:refresh', loadTokens);
 
-    createTokenButton.addEventListener(
-      'click',
-      openCreateTokenModal
-    );
+    createTokenButton.addEventListener('click', openCreateTokenModal);
 
-    skipCreateTokenButton.addEventListener(
-      'click',
-      () => {
-        createToken();
+    skipCreateTokenButton.addEventListener('click', () => {
+      createToken();
+    });
+
+    createAndSendTokenButton.addEventListener('click', () => {
+      const email = tokenEmail.value.trim();
+
+      if (!email) {
+        showModalError('Enter an email address to send the token.');
+
+        tokenEmail.focus();
+
+        return;
       }
-    );
 
-    createAndSendTokenButton.addEventListener(
-      'click',
-      () => {
-        const email =
-          tokenEmail.value.trim();
+      if (!tokenEmail.checkValidity()) {
+        showModalError('Enter a valid email address.');
 
-        if (!email) {
-          showModalError(
-            'Enter an email address to send the token.'
-          );
+        tokenEmail.focus();
 
-          tokenEmail.focus();
-
-          return;
-        }
-
-        if (!tokenEmail.checkValidity()) {
-          showModalError(
-            'Enter a valid email address.'
-          );
-
-          tokenEmail.focus();
-
-          return;
-        }
-
-        createToken(email);
+        return;
       }
-    );
 
-    closeModalButtons.forEach(
-      button => {
-        button.addEventListener(
-          'click',
-          closeCreateTokenModal
-        );
-      }
-    );
+      createToken(email);
+    });
 
-    document.addEventListener(
-      'keydown',
-      event => {
-        if (
-          event.key === 'Escape' &&
-          !modal.hidden
-        ) {
-          closeCreateTokenModal();
-        }
+    closeModalButtons.forEach((button) => {
+      button.addEventListener('click', closeCreateTokenModal);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !modal.hidden) {
+        closeCreateTokenModal();
       }
-    );
+    });
   }
 
-  if (
-    document.readyState ===
-    'loading'
-  ) {
-    document.addEventListener(
-      'DOMContentLoaded',
-      init
-    );
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
   } else {
     init();
   }

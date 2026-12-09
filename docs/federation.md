@@ -98,6 +98,7 @@ Examples of external providers include:
 ---
 
 <a id="architecture"></a>
+
 ## 🏗️ Architecture
 
 Federation is implemented as an application-level capability around the existing TSCloak OIDC interaction flow.
@@ -105,6 +106,7 @@ Federation is implemented as an application-level capability around the existing
 TSCloak does **not** become an OAuth client for every application. Instead, the federation layer temporarily acts as an OAuth/OIDC client of the external provider, resolves the external identity, and then hands the authenticated identity back to TSCloak.
 
 <a id="high-level-architecture"></a>
+
 ### High-Level Architecture
 
 ```mermaid
@@ -170,22 +172,24 @@ flowchart LR
 ```
 
 <a id="responsibility-boundaries"></a>
+
 ### Responsibility Boundaries
 
-| Component | Responsibility |
-|---|---|
-| **Client Application** | Starts the normal TSCloak OIDC authorization flow |
-| **TSCloak OIDC Provider** | Owns the application-facing OIDC protocol and final token issuance |
-| **OIDC Interaction** | Represents the pending login/consent operation |
-| **Federation Module** | Starts upstream authentication and resolves the external identity |
-| **OIDC Federation Service** | Discovers upstream metadata, builds authorization requests, exchanges codes, verifies ID tokens |
-| **Federation Crypto Service** | Generates state, nonce, PKCE verifier, and challenge |
-| **Identity Service** | Creates local users using the normal password hashing/user creation path |
-| **Federated Identity** | Maps `(provider, subject)` to a local user |
-| **Federation Transaction** | Stores short-lived browser federation state |
-| **Database** | Persists provider configuration, identities, transactions, and users |
+| Component                     | Responsibility                                                                                  |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Client Application**        | Starts the normal TSCloak OIDC authorization flow                                               |
+| **TSCloak OIDC Provider**     | Owns the application-facing OIDC protocol and final token issuance                              |
+| **OIDC Interaction**          | Represents the pending login/consent operation                                                  |
+| **Federation Module**         | Starts upstream authentication and resolves the external identity                               |
+| **OIDC Federation Service**   | Discovers upstream metadata, builds authorization requests, exchanges codes, verifies ID tokens |
+| **Federation Crypto Service** | Generates state, nonce, PKCE verifier, and challenge                                            |
+| **Identity Service**          | Creates local users using the normal password hashing/user creation path                        |
+| **Federated Identity**        | Maps `(provider, subject)` to a local user                                                      |
+| **Federation Transaction**    | Stores short-lived browser federation state                                                     |
+| **Database**                  | Persists provider configuration, identities, transactions, and users                            |
 
 <a id="module-structure"></a>
+
 ### Module Structure
 
 The federation feature is organized as a dedicated NestJS module:
@@ -222,9 +226,11 @@ The module is exposed under:
 ---
 
 <a id="authentication-flow"></a>
+
 ## 🔄 Authentication Flow
 
 <a id="end-to-end-flow"></a>
+
 ### End-to-End Flow
 
 The intended end-to-end flow preserves the original TSCloak OIDC interaction.
@@ -306,6 +312,7 @@ TSCloak-issued Access / ID / Refresh Tokens
 > **Design principle:** Applications trust **TSCloak**, not each individual external provider.
 
 <a id="federation-transaction"></a>
+
 ### Federation Transaction
 
 The browser redirect is protected by a short-lived transaction.
@@ -350,6 +357,7 @@ expiresAt
 The transaction is consumed after callback processing so that the same authorization response cannot be replayed.
 
 <a id="interaction-resume"></a>
+
 ### Interaction Resume
 
 The key integration point is the existing `oidc-provider` interaction.
@@ -380,11 +388,13 @@ This keeps federation aligned with the normal TSCloak login path.
 ---
 
 <a id="security-model"></a>
+
 ## 🔐 Security Model
 
 Federation introduces an additional trust boundary, so the external login flow must validate both the browser transaction and the provider's identity assertion.
 
 <a id="state"></a>
+
 ### State
 
 `state` protects the authorization request against cross-site request forgery and binds the callback to the transaction initiated by TSCloak.
@@ -412,6 +422,7 @@ TSCloak
 ```
 
 <a id="nonce"></a>
+
 ### Nonce
 
 `nonce` binds the returned OIDC ID token to the authentication request.
@@ -441,6 +452,7 @@ Generated nonce
 ```
 
 <a id="pkce"></a>
+
 ### PKCE
 
 The federation authorization request uses:
@@ -469,6 +481,7 @@ flowchart LR
 The verifier is never sent in the browser authorization request. It is held by TSCloak until the token exchange.
 
 <a id="id-token-verification"></a>
+
 ### ID Token Verification
 
 TSCloak verifies the upstream ID token using the provider's published JWKS.
@@ -499,6 +512,7 @@ The `sub` claim is then used as the stable external identity identifier.
 > **Important:** TSCloak's own signing JWKS is for tokens **issued by TSCloak**. It must not be reused as the trust key set for an external provider.
 
 <a id="stable-subject-mapping"></a>
+
 ### Stable Subject Mapping
 
 The primary federation key is:
@@ -518,9 +532,11 @@ This prevents two different providers with the same email address from accidenta
 ---
 
 <a id="user-mapping"></a>
+
 ## 👤 User Mapping
 
 <a id="federated-identity"></a>
+
 ### Federated Identity
 
 A federated identity is a durable link between an upstream identity and a local TSCloak user.
@@ -554,6 +570,7 @@ The database enforces uniqueness for:
 ```
 
 <a id="new-user-creation"></a>
+
 ### New User Creation
 
 When the external subject is not known:
@@ -579,6 +596,7 @@ The local user is created under the `clientId` associated with the TSCloak autho
 This is important because TSCloak users are client-scoped.
 
 <a id="existing-user-resolution"></a>
+
 ### Existing User Resolution
 
 For a known federated identity:
@@ -599,6 +617,7 @@ FederatedIdentity
 No password authentication is required from the user in this path.
 
 <a id="email-linking-policy"></a>
+
 ### Email Linking Policy
 
 Federation intentionally does **not** automatically link a provider identity to a local account merely because the email addresses match.
@@ -630,9 +649,11 @@ This avoids treating email equality as proof of account ownership across authent
 ---
 
 <a id="data-model"></a>
+
 ## 🗃️ Data Model
 
 <a id="federation-provider"></a>
+
 ### Federation Provider
 
 A provider stores the external IdP configuration.
@@ -654,19 +675,20 @@ federation_providers
 
 Typical values:
 
-| Field | Example |
-|---|---|
-| `name` | `Google` |
-| `type` | `oidc` |
-| `issuer` | `https://accounts.google.com` |
-| `clientId` | External client ID |
-| `clientSecret` | External client secret |
-| `scopes` | `openid profile email` |
-| `enabled` | `true` |
+| Field          | Example                       |
+| -------------- | ----------------------------- |
+| `name`         | `Google`                      |
+| `type`         | `oidc`                        |
+| `issuer`       | `https://accounts.google.com` |
+| `clientId`     | External client ID            |
+| `clientSecret` | External client secret        |
+| `scopes`       | `openid profile email`        |
+| `enabled`      | `true`                        |
 
 > 🔒 `clientSecret` is a credential. It must be accepted as write-only configuration and must not be returned in normal API responses.
 
 <a id="federated-identity"></a>
+
 ### Federated Identity
 
 ```text
@@ -689,6 +711,7 @@ UNIQUE(providerId, subject)
 ```
 
 <a id="federation-transaction"></a>
+
 ### Federation Transaction
 
 ```text
@@ -708,6 +731,7 @@ federation_transactions
 The transaction is intentionally short-lived.
 
 <a id="entity-relationship"></a>
+
 ### Entity Relationship
 
 ```mermaid
@@ -769,9 +793,11 @@ erDiagram
 ---
 
 <a id="provider-configuration"></a>
+
 ## ⚙️ Provider Configuration
 
 <a id="oidc-discovery"></a>
+
 ### OIDC Discovery
 
 The federation implementation uses standard OpenID Connect discovery.
@@ -803,6 +829,7 @@ The metadata supplies endpoints such as:
 This avoids hardcoding provider-specific endpoint URLs.
 
 <a id="provider-configuration-example"></a>
+
 ### Provider Configuration Example
 
 ```json
@@ -812,11 +839,7 @@ This avoids hardcoding provider-specific endpoint URLs.
   "issuer": "https://accounts.google.com",
   "clientId": "<GOOGLE_CLIENT_ID>",
   "clientSecret": "<GOOGLE_CLIENT_SECRET>",
-  "scopes": [
-    "openid",
-    "profile",
-    "email"
-  ],
+  "scopes": ["openid", "profile", "email"],
   "enabled": true
 }
 ```
@@ -835,6 +858,7 @@ flowchart LR
 ```
 
 <a id="callback-uri"></a>
+
 ### Callback URI
 
 The external provider redirects back to TSCloak.
@@ -871,9 +895,11 @@ Application redirect URI
 ---
 
 <a id="administration"></a>
+
 ## 🛠️ Administration
 
 <a id="provider-management"></a>
+
 ### Provider Management
 
 The federation module provides provider management operations.
@@ -907,6 +933,7 @@ Provider management includes:
 The response DTO intentionally omits the provider client secret.
 
 <a id="client-scoping"></a>
+
 ### Client Scoping
 
 TSCloak clients remain independent of provider credentials.
@@ -931,6 +958,7 @@ The federation transaction still records the `clientId` so that the authenticate
 ---
 
 <a id="google-example"></a>
+
 ## 🇬 Google Example
 
 ### 1. Create Google credentials
@@ -961,11 +989,7 @@ http://localhost:3000/api/federation/callback
   "issuer": "https://accounts.google.com",
   "clientId": "<GOOGLE_CLIENT_ID>",
   "clientSecret": "<GOOGLE_CLIENT_SECRET>",
-  "scopes": [
-    "openid",
-    "profile",
-    "email"
-  ],
+  "scopes": ["openid", "profile", "email"],
   "enabled": true
 }
 ```
@@ -1005,9 +1029,11 @@ TSCloak then exchanges the code and verifies the resulting ID token.
 ---
 
 <a id="api-flow"></a>
+
 ## 🧪 API Flow
 
 <a id="start-federation"></a>
+
 ### Start Federation
 
 The federation authorization endpoint follows the pattern:
@@ -1045,6 +1071,7 @@ flowchart TD
 ```
 
 <a id="federation-callback"></a>
+
 ### Federation Callback
 
 The callback receives:
@@ -1094,6 +1121,7 @@ The final integration point is completing the **pending TSCloak OIDC interaction
 ---
 
 <a id="security-notes"></a>
+
 ## ⚠️ Important Security Notes
 
 ### 🔒 Do not expose provider secrets
@@ -1171,6 +1199,7 @@ Never use TSCloak's own signing key set to validate Google/Microsoft/etc. ID tok
 ---
 
 <a id="implementation-status"></a>
+
 ## 📊 Implementation Status
 
 ### Implemented
@@ -1209,6 +1238,7 @@ Never use TSCloak's own signing key set to validate Google/Microsoft/etc. ID tok
 ---
 
 <a id="roadmap"></a>
+
 ## 🗺️ Roadmap
 
 ```mermaid
@@ -1244,18 +1274,18 @@ flowchart LR
 
 Federation follows the same architecture principles as the rest of TSCloak:
 
-| Principle | Federation application |
-|---|---|
-| **Single issuer** | Applications continue trusting TSCloak |
-| **Protocol delegation** | TSCloak continues using `oidc-provider` for its own OIDC protocol |
-| **Stable identity** | External users are identified by provider + subject |
-| **Explicit trust boundaries** | Upstream ID tokens are verified against upstream keys |
-| **No implicit email linking** | Matching email does not silently merge accounts |
-| **Short-lived transactions** | Browser federation state expires and is consumed |
-| **PKCE** | Authorization code exchange is protected with S256 |
-| **Separation of concerns** | Federation logic remains in its own NestJS module |
-| **Reusable providers** | External provider credentials are configured once |
-| **Local token authority** | Applications receive TSCloak-issued tokens |
+| Principle                     | Federation application                                            |
+| ----------------------------- | ----------------------------------------------------------------- |
+| **Single issuer**             | Applications continue trusting TSCloak                            |
+| **Protocol delegation**       | TSCloak continues using `oidc-provider` for its own OIDC protocol |
+| **Stable identity**           | External users are identified by provider + subject               |
+| **Explicit trust boundaries** | Upstream ID tokens are verified against upstream keys             |
+| **No implicit email linking** | Matching email does not silently merge accounts                   |
+| **Short-lived transactions**  | Browser federation state expires and is consumed                  |
+| **PKCE**                      | Authorization code exchange is protected with S256                |
+| **Separation of concerns**    | Federation logic remains in its own NestJS module                 |
+| **Reusable providers**        | External provider credentials are configured once                 |
+| **Local token authority**     | Applications receive TSCloak-issued tokens                        |
 
 ---
 

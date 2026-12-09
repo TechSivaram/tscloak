@@ -1,75 +1,209 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TSCloak | SMART Configuration</title>
-  <link rel="icon" type="image/png" href="/assets/tscloak-icon.png">
-  <link rel="stylesheet" href="./css/client-admin.css">
-  <link rel="stylesheet" href="./css/settings.css">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#101827">
-</head>
-<body class="settings-page smart-page">
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand"><img src="../assets/tscloak-icon.png" alt="TSCloak"><strong>TSCloak</strong><small>Client Administration</small></div>
-      <nav>
-        <a href="./dashboard.html">Dashboard</a><a href="./users.html">Users</a>
-        <a href="./settings.html">Client settings</a><a href="./smart.html">SMART configuration</a>
-        <a class="active" href="./smart-apps.html">SMART Apps</a>
-        <a href="./profile.html">Profile</a>
-      </nav>
-      <button class="signout" data-logout>Sign out</button>
-    </aside>
-    <div class="main-area">
-      <header><div><span class="eyebrow">Client administration / Protocol configuration</span><h1>SMART configuration</h1></div><div class="user-chip"><strong data-user-name>Administrator</strong><span data-user-role>IDP_CLIENT_ADMIN</span></div></header>
-      <main>
-        <section class="settings-intro"><div><span class="eyebrow">SMART on FHIR</span><h2>Configure SMART for your application</h2><p>Manage client-wide SMART availability, launch modes, supported scopes and the primary FHIR resource audience. These settings do not change your core OIDC client registration.</p></div><div class="protected-note"><span>Client-owned</span><strong>SMART protocol settings</strong><small>Only administrators of this client can manage these settings.</small></div></section>
-        <form id="smartForm" class="settings-form">
-          <div class="smart-settings-column">
-            <section class="settings-section">
-              <div class="section-heading"><span class="section-number">01</span><div><h3>SMART availability</h3><p>Disable SMART without deleting its configuration.</p></div></div>
-              <div class="field-grid"><label class="toggle-field"><input type="checkbox" name="enabled"> Enable SMART for this client</label></div>
-            </section>
-
-            <section class="settings-section">
-              <div class="section-heading"><span class="section-number">02</span><div><h3>Launch modes</h3><p>Select the SMART launch workflows this client supports.</p></div></div>
-              <div class="field-grid"><fieldset class="selection-fieldset"><legend>Supported launch types</legend><div class="selection-options">
-                <label><input type="checkbox" name="launchTypes" value="launch-standalone"> Standalone launch</label>
-                <label><input type="checkbox" name="launchTypes" value="launch-ehr"> EHR launch</label>
-              </div></fieldset></div>
-            </section>
-
-            <section class="settings-section">
-              <div class="section-heading"><span class="section-number">03</span><div><h3>FHIR resource audience</h3><p>The primary FHIR resource-server audience for this EMR deployment.</p></div></div>
-              <div class="field-grid"><label>FHIR audience<input type="url" name="fhirAudience" placeholder="https://hospa-fhir.example.com"><small>One primary FHIR audience for this EMR deployment.</small></label></div>
-            </section>
-
-
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TSCloak | SMART Configuration</title>
+    <link rel="icon" type="image/png" href="/assets/tscloak-icon.png" />
+    <link rel="stylesheet" href="./css/client-admin.css" />
+    <link rel="stylesheet" href="./css/settings.css" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#101827" />
+  </head>
+  <body class="settings-page smart-page">
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="../assets/tscloak-icon.png" alt="TSCloak" /><strong
+            >TSCloak</strong
+          ><small>Client Administration</small>
+        </div>
+        <nav>
+          <a href="./dashboard.html">Dashboard</a
+          ><a href="./users.html">Users</a>
+          <a href="./settings.html">Client settings</a
+          ><a href="./smart.html">SMART configuration</a>
+          <a class="active" href="./smart-apps.html">SMART Apps</a>
+          <a href="./profile.html">Profile</a>
+        </nav>
+        <button class="signout" data-logout>Sign out</button>
+      </aside>
+      <div class="main-area">
+        <header>
+          <div>
+            <span class="eyebrow"
+              >Client administration / Protocol configuration</span
+            >
+            <h1>SMART configuration</h1>
           </div>
-
-          <section class="settings-section smart-scopes-section">
-            <div class="section-heading"><span class="section-number">04</span><div><h3>Client-supported SMART scopes</h3><p>Select the scopes that SMART applications belonging to this client may use.</p></div></div>
-            <div class="scope-search">
-              <input type="search" id="smartScopeSearch" placeholder="Search scopes (e.g. Patient, Observation, user/Patient.rs)" aria-label="Search SMART scopes" autocomplete="off">
-              <small id="smartScopeCount" aria-live="polite"></small>
+          <div class="user-chip">
+            <strong data-user-name>Administrator</strong
+            ><span data-user-role>IDP_CLIENT_ADMIN</span>
+          </div>
+        </header>
+        <main>
+          <section class="settings-intro">
+            <div>
+              <span class="eyebrow">SMART on FHIR</span>
+              <h2>Configure SMART for your application</h2>
+              <p>
+                Manage client-wide SMART availability, launch modes, supported
+                scopes and the primary FHIR resource audience. These settings do
+                not change your core OIDC client registration.
+              </p>
             </div>
-            <div class="scope-toolbar" role="group" aria-label="Scope list controls">
-              <div class="scope-toolbar-actions">
-                <button type="button" class="scope-tool-button" id="expandAllScopes">Expand all</button>
-                <button type="button" class="scope-tool-button" id="collapseAllScopes">Collapse all</button>
-              </div>
-              <label class="scope-selected-filter"><input type="checkbox" id="showSelectedScopes"> <span>Show selected only</span></label>
+            <div class="protected-note">
+              <span>Client-owned</span><strong>SMART protocol settings</strong
+              ><small
+                >Only administrators of this client can manage these
+                settings.</small
+              >
             </div>
-            <fieldset class="selection-fieldset"><legend>Allowed SMART scopes</legend><div class="selection-options" id="smartScopeOptions"></div></fieldset>
           </section>
+          <form id="smartForm" class="settings-form">
+            <div class="smart-settings-column">
+              <section class="settings-section">
+                <div class="section-heading">
+                  <span class="section-number">01</span>
+                  <div>
+                    <h3>SMART availability</h3>
+                    <p>Disable SMART without deleting its configuration.</p>
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <label class="toggle-field"
+                    ><input type="checkbox" name="enabled" /> Enable SMART for
+                    this client</label
+                  >
+                </div>
+              </section>
 
-          <div class="settings-actions"><p id="smartMessage" role="status"></p><button class="secondary" type="button" id="reloadSmart">Discard changes</button><button class="primary" type="submit">Save SMART configuration</button></div>
-        </form>
-      </main>
+              <section class="settings-section">
+                <div class="section-heading">
+                  <span class="section-number">02</span>
+                  <div>
+                    <h3>Launch modes</h3>
+                    <p>
+                      Select the SMART launch workflows this client supports.
+                    </p>
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <fieldset class="selection-fieldset">
+                    <legend>Supported launch types</legend>
+                    <div class="selection-options">
+                      <label
+                        ><input
+                          type="checkbox"
+                          name="launchTypes"
+                          value="launch-standalone"
+                        />
+                        Standalone launch</label
+                      >
+                      <label
+                        ><input
+                          type="checkbox"
+                          name="launchTypes"
+                          value="launch-ehr"
+                        />
+                        EHR launch</label
+                      >
+                    </div>
+                  </fieldset>
+                </div>
+              </section>
+
+              <section class="settings-section">
+                <div class="section-heading">
+                  <span class="section-number">03</span>
+                  <div>
+                    <h3>FHIR resource audience</h3>
+                    <p>
+                      The primary FHIR resource-server audience for this EMR
+                      deployment.
+                    </p>
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <label
+                    >FHIR audience<input
+                      type="url"
+                      name="fhirAudience"
+                      placeholder="https://hospa-fhir.example.com"
+                    /><small
+                      >One primary FHIR audience for this EMR deployment.</small
+                    ></label
+                  >
+                </div>
+              </section>
+            </div>
+
+            <section class="settings-section smart-scopes-section">
+              <div class="section-heading">
+                <span class="section-number">04</span>
+                <div>
+                  <h3>Client-supported SMART scopes</h3>
+                  <p>
+                    Select the scopes that SMART applications belonging to this
+                    client may use.
+                  </p>
+                </div>
+              </div>
+              <div class="scope-search">
+                <input
+                  type="search"
+                  id="smartScopeSearch"
+                  placeholder="Search scopes (e.g. Patient, Observation, user/Patient.rs)"
+                  aria-label="Search SMART scopes"
+                  autocomplete="off"
+                />
+                <small id="smartScopeCount" aria-live="polite"></small>
+              </div>
+              <div
+                class="scope-toolbar"
+                role="group"
+                aria-label="Scope list controls"
+              >
+                <div class="scope-toolbar-actions">
+                  <button
+                    type="button"
+                    class="scope-tool-button"
+                    id="expandAllScopes"
+                  >
+                    Expand all
+                  </button>
+                  <button
+                    type="button"
+                    class="scope-tool-button"
+                    id="collapseAllScopes"
+                  >
+                    Collapse all
+                  </button>
+                </div>
+                <label class="scope-selected-filter"
+                  ><input type="checkbox" id="showSelectedScopes" />
+                  <span>Show selected only</span></label
+                >
+              </div>
+              <fieldset class="selection-fieldset">
+                <legend>Allowed SMART scopes</legend>
+                <div class="selection-options" id="smartScopeOptions"></div>
+              </fieldset>
+            </section>
+
+            <div class="settings-actions">
+              <p id="smartMessage" role="status"></p>
+              <button class="secondary" type="button" id="reloadSmart">
+                Discard changes</button
+              ><button class="primary" type="submit">
+                Save SMART configuration
+              </button>
+            </div>
+          </form>
+        </main>
+      </div>
     </div>
-  </div>
-  <script src="./js/common.js"></script><script src="./js/smart.js"></script>
-</body>
+    <script src="./js/common.js"></script>
+    <script src="./js/smart.js"></script>
+  </body>
 </html>

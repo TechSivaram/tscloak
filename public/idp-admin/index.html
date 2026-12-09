@@ -1,65 +1,53 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>TSCloak Administration</title>
+    <title>TSCloak Administration</title>
 
-  <link rel="icon"
-        type="image/png"
-        href="/assets/tscloak-icon.png">
+    <link rel="icon" type="image/png" href="/assets/tscloak-icon.png" />
 
-  <link rel="stylesheet"
-        href="/idp-admin/css/admin.css">
-    <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#101827">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="apple-touch-icon" href="/assets/pwa-192x192.png">
+    <link rel="stylesheet" href="/idp-admin/css/admin.css" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#101827" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="apple-touch-icon" href="/assets/pwa-192x192.png" />
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/service-worker.js', { scope: '/' })
-            .catch((error) => console.error('TSCloak service worker registration failed:', error));
+          navigator.serviceWorker
+            .register('/service-worker.js', { scope: '/' })
+            .catch((error) =>
+              console.error(
+                'TSCloak service worker registration failed:',
+                error,
+              ),
+            );
         });
       }
     </script>
-</head>
+  </head>
 
-<body>
+  <body>
+    <main class="login-container">
+      <div class="login-card">
+        <img src="/assets/tscloak-icon.png" alt="TSCloak" class="logo" />
 
-  <main class="login-container">
+        <h1>TSCloak</h1>
 
-    <div class="login-card">
+        <p class="subtitle">Administration Portal</p>
 
-      <img
-        src="/assets/tscloak-icon.png"
-        alt="TSCloak"
-        class="logo"
-      >
+        <p class="description">
+          Manage your identity platform, applications and users.
+        </p>
 
-      <h1>TSCloak</h1>
+        <button id="loginButton">Sign in</button>
+      </div>
+    </main>
 
-      <p class="subtitle">
-        Administration Portal
-      </p>
-
-      <p class="description">
-        Manage your identity platform,
-        applications and users.
-      </p>
-
-      <button id="loginButton">
-        Sign in
-      </button>
-
-    </div>
-
-  </main>
-
-  <script src="/idp-admin/js/auth.js"></script>
-
-</body>
+    <script src="/idp-admin/js/auth.js"></script>
+  </body>
 </html>

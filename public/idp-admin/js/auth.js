@@ -1,11 +1,9 @@
 const oidc = {
   clientId: '04d26513a9de6faa2dff7aaa4ba05582d16ed23ff8b03363',
 
-  redirectUri:
-    `${window.location.origin}/idp-admin/callback.html`,
+  redirectUri: `${window.location.origin}/idp-admin/callback.html`,
 
-  scope:
-    'openid profile email offline_access roles',
+  scope: 'openid profile email offline_access roles',
 
   prompt: 'consent',
 };
@@ -20,8 +18,7 @@ function randomString(length = 64) {
 
   // Use rejection sampling instead of `value % chars.length`
   // so that each character has uniform probability.
-  const maxValidValue =
-    256 - (256 % chars.length);
+  const maxValidValue = 256 - (256 % chars.length);
 
   while (result.length < length) {
     const values = new Uint8Array(length);
@@ -45,11 +42,7 @@ function randomString(length = 64) {
 }
 
 function base64UrlEncode(buffer) {
-  return btoa(
-    String.fromCharCode(
-      ...new Uint8Array(buffer),
-    ),
-  )
+  return btoa(String.fromCharCode(...new Uint8Array(buffer)))
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
     .replace(/=+$/, '');
@@ -58,18 +51,11 @@ function base64UrlEncode(buffer) {
 async function createPkce() {
   const codeVerifier = randomString(64);
 
-  const data = new TextEncoder().encode(
-    codeVerifier,
-  );
+  const data = new TextEncoder().encode(codeVerifier);
 
-  const digest = await crypto.subtle.digest(
-    'SHA-256',
-    data,
-  );
+  const digest = await crypto.subtle.digest('SHA-256', data);
 
-  const codeChallenge = base64UrlEncode(
-    digest,
-  );
+  const codeChallenge = base64UrlEncode(digest);
 
   return {
     codeVerifier,
@@ -85,28 +71,18 @@ async function login() {
   );
 
   if (!clientResponse.ok) {
-    throw new Error(
-      'Admin OIDC client is not configured',
-    );
+    throw new Error('Admin OIDC client is not configured');
   }
 
-  const clientConfig =
-    await clientResponse.json();
+  const clientConfig = await clientResponse.json();
 
   oidc.clientId = clientConfig.clientId;
   oidc.redirectUri = clientConfig.redirectUri;
-  oidc.postLogoutRedirectUri =
-    clientConfig.postLogoutRedirectUri;
+  oidc.postLogoutRedirectUri = clientConfig.postLogoutRedirectUri;
 
-  sessionStorage.setItem(
-    'tscloak_admin_client_id',
-    oidc.clientId,
-  );
+  sessionStorage.setItem('tscloak_admin_client_id', oidc.clientId);
 
-  sessionStorage.setItem(
-    'tscloak_admin_redirect_uri',
-    oidc.redirectUri,
-  );
+  sessionStorage.setItem('tscloak_admin_redirect_uri', oidc.redirectUri);
 
   if (oidc.postLogoutRedirectUri) {
     sessionStorage.setItem(
@@ -115,28 +91,16 @@ async function login() {
     );
   }
 
-  const {
-    codeVerifier,
-    codeChallenge,
-  } = await createPkce();
+  const { codeVerifier, codeChallenge } = await createPkce();
 
   const state = randomString(32);
   const nonce = randomString(32);
 
-  sessionStorage.setItem(
-    'tscloak_admin_code_verifier',
-    codeVerifier,
-  );
+  sessionStorage.setItem('tscloak_admin_code_verifier', codeVerifier);
 
-  sessionStorage.setItem(
-    'tscloak_admin_state',
-    state,
-  );
+  sessionStorage.setItem('tscloak_admin_state', state);
 
-  sessionStorage.setItem(
-    'tscloak_admin_nonce',
-    nonce,
-  );
+  sessionStorage.setItem('tscloak_admin_nonce', nonce);
 
   const params = new URLSearchParams({
     client_id: oidc.clientId,
@@ -158,10 +122,7 @@ async function login() {
     code_challenge_method: 'S256',
   });
 
-  window.location.href =
-    `/auth?${params.toString()}`;
+  window.location.href = `/auth?${params.toString()}`;
 }
 
-document
-  .getElementById('loginButton')
-  .addEventListener('click', login);
+document.getElementById('loginButton').addEventListener('click', login);

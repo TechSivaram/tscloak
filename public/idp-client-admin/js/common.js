@@ -40,9 +40,10 @@
 
     document.querySelectorAll('.user-chip').forEach((chip) => {
       const parts = name.trim().split(/\s+/).filter(Boolean);
-      const initials = parts.length > 1
-        ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
-        : (parts[0] || 'AD').slice(0, 2).toUpperCase();
+      const initials =
+        parts.length > 1
+          ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+          : (parts[0] || 'AD').slice(0, 2).toUpperCase();
       chip.replaceChildren();
       chip.title = `Roles: ${roles.length ? roles.join(', ') : 'IDP_CLIENT_ADMIN'}`;
 
@@ -124,7 +125,9 @@
     document.querySelectorAll('.sidebar nav').forEach((nav) => {
       nav.classList.add('navigation');
       const getOrCreateLink = (href, label) => {
-        const matchingLinks = Array.from(nav.querySelectorAll(`a[href="${href}"]`));
+        const matchingLinks = Array.from(
+          nav.querySelectorAll(`a[href="${href}"]`),
+        );
         const link = matchingLinks.shift() || document.createElement('a');
         matchingLinks.forEach((duplicate) => duplicate.remove());
         if (!link.hasAttribute('href')) {
@@ -136,7 +139,10 @@
 
       const dashboardLink = getOrCreateLink('./dashboard.html', 'Dashboard');
       const usersLink = getOrCreateLink('./users.html', 'Users');
-      const settingsLink = getOrCreateLink('./settings.html', 'Client settings');
+      const settingsLink = getOrCreateLink(
+        './settings.html',
+        'Client settings',
+      );
       const federationLink = getOrCreateLink('./federation.html', 'Federation');
       const smartLink = getOrCreateLink('./smart.html', 'SMART configuration');
       const appsLink = getOrCreateLink('./smart-apps.html', 'SMART Apps');
@@ -249,10 +255,15 @@
       sidebar.classList.toggle('open', open);
       overlay.classList.toggle('visible', open);
       button.setAttribute('aria-expanded', String(open));
-      button.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+      button.setAttribute(
+        'aria-label',
+        open ? 'Close navigation' : 'Open navigation',
+      );
     });
     overlay.addEventListener('click', close);
-    sidebar.querySelectorAll('a').forEach((link) => link.addEventListener('click', close));
+    sidebar
+      .querySelectorAll('a')
+      .forEach((link) => link.addEventListener('click', close));
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') close();
     });
@@ -265,5 +276,7 @@
   ensureSidebarBrandAndFooter();
   setupResponsiveNavigation();
   window.ClientAdmin = { api, loadMe, logout };
-  loadMe().catch((error) => console.warn('Unable to load account profile for header', error));
+  loadMe().catch((error) =>
+    console.warn('Unable to load account profile for header', error),
+  );
 })();

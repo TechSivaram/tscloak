@@ -67,10 +67,7 @@
           >
 
           <div class="role-options">
-            ${
-              options ||
-              '<span class="role-empty">No roles configured</span>'
-            }
+            ${options || '<span class="role-empty">No roles configured</span>'}
           </div>
 
           <div class="role-picker-footer">
@@ -118,11 +115,7 @@
 
     const users = await usersResponse.json();
 
-    roleOptions.splice(
-      0,
-      roleOptions.length,
-      ...(await rolesResponse.json()),
-    );
+    roleOptions.splice(0, roleOptions.length, ...(await rolesResponse.json()));
 
     document.getElementById('userCount').textContent =
       `${users.length} user${users.length === 1 ? '' : 's'}`;
@@ -300,23 +293,19 @@
 
         const menu = Array.from(
           rows.querySelectorAll('[data-picker-menu]'),
-        ).find(
-          (item) => item.dataset.pickerMenu === pickerId,
-        );
+        ).find((item) => item.dataset.pickerMenu === pickerId);
 
         if (!menu) {
           return;
         }
 
         // Close any other open picker and release its table-row stacking layer.
-        rows
-          .querySelectorAll('.role-picker-menu')
-          .forEach((item) => {
-            if (item !== menu) {
-              item.hidden = true;
-              item.closest('tr')?.classList.remove('role-picker-row-open');
-            }
-          });
+        rows.querySelectorAll('.role-picker-menu').forEach((item) => {
+          if (item !== menu) {
+            item.hidden = true;
+            item.closest('tr')?.classList.remove('role-picker-row-open');
+          }
+        });
 
         const row = menu.closest('tr');
         const willOpen = menu.hidden;
@@ -333,9 +322,7 @@
           .closest('.role-picker-menu')
           .querySelectorAll('.role-option')
           .forEach((option) => {
-            option.hidden = !option.textContent
-              .toLowerCase()
-              .includes(query);
+            option.hidden = !option.textContent.toLowerCase().includes(query);
           });
       });
     });
@@ -356,9 +343,7 @@
         const menu = button.closest('.role-picker-menu');
 
         const roles = Array.from(
-          menu.querySelectorAll(
-            'input[type="checkbox"]:checked',
-          ),
+          menu.querySelectorAll('input[type="checkbox"]:checked'),
         ).map((input) => input.value);
 
         button.disabled = true;
@@ -431,58 +416,45 @@
 
     intro.appendChild(scope);
 
-    scope
-      .querySelector('select')
-      .addEventListener('change', (event) => {
-        selectedClientId = event.target.value;
-        loadUsers();
-      });
+    scope.querySelector('select').addEventListener('change', (event) => {
+      selectedClientId = event.target.value;
+      loadUsers();
+    });
   }
 
   function init() {
     setupClientScope().then(loadUsers);
 
-    document.addEventListener(
-      'admin:refresh',
-      loadUsers,
-    );
+    document.addEventListener('admin:refresh', loadUsers);
 
     document.addEventListener('click', (event) => {
       if (!event.target.closest('.role-picker')) {
-        rows
-          .querySelectorAll('.role-picker-menu')
-          .forEach((menu) => {
-            menu.hidden = true;
-            menu.closest('tr')?.classList.remove('role-picker-row-open');
-          });
+        rows.querySelectorAll('.role-picker-menu').forEach((menu) => {
+          menu.hidden = true;
+          menu.closest('tr')?.classList.remove('role-picker-row-open');
+        });
       }
     });
 
-    document
-      .getElementById('showUserForm')
-      .addEventListener('click', () => {
-        const panel = document.getElementById(
-          'userFormPanel',
-        );
+    document.getElementById('showUserForm').addEventListener('click', () => {
+      const panel = document.getElementById('userFormPanel');
 
-        panel.hidden = !panel.hidden;
+      panel.hidden = !panel.hidden;
 
-        if (!panel.hidden) {
-          panel.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start',
-          });
-        }
-      });
+      if (!panel.hidden) {
+        panel.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      }
+    });
 
     document
       .getElementById('userForm')
       .addEventListener('submit', async (event) => {
         event.preventDefault();
 
-        const payload = Object.fromEntries(
-          new FormData(event.target),
-        );
+        const payload = Object.fromEntries(new FormData(event.target));
 
         if (selectedClientId) {
           payload.clientId = selectedClientId;
@@ -495,25 +467,17 @@
 
         if (response && response.ok) {
           event.target.reset();
-          document.getElementById(
-            'userFormPanel',
-          ).hidden = true;
+          document.getElementById('userFormPanel').hidden = true;
 
           loadUsers();
         } else {
-          Admin.showMessage(
-            'Unable to create user.',
-            true,
-          );
+          Admin.showMessage('Unable to create user.', true);
         }
       });
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener(
-      'DOMContentLoaded',
-      init,
-    );
+    document.addEventListener('DOMContentLoaded', init);
   } else {
     init();
   }
