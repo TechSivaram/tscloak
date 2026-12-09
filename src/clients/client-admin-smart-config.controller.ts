@@ -1,11 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Patch,
-  Req,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Get, Patch, Req, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { Roles } from 'src/security/decorators/roles.decorator';
@@ -38,7 +31,8 @@ export class ClientAdminSmartConfigController {
   })
   @ApiResponse({
     status: 200,
-    description: 'SMART configuration returned; an explicit unconfigured object is returned when no configuration exists.',
+    description:
+      'SMART configuration returned; an explicit unconfigured object is returned when no configuration exists.',
   })
   @ApiResponse({
     status: 403,
@@ -56,7 +50,8 @@ export class ClientAdminSmartConfigController {
   @Patch()
   @Roles('IDP_CLIENT_ADMIN')
   @ApiOperation({
-    summary: 'Create or update SMART configuration for the authenticated client',
+    summary:
+      'Create or update SMART configuration for the authenticated client',
   })
   @ApiResponse({ status: 200, description: 'SMART configuration saved.' })
   @ApiResponse({
@@ -78,7 +73,6 @@ export class ClientAdminSmartConfigController {
     return {
       configured: false,
       enabled: false,
-      redirectUris: [],
       launchTypes: [],
       allowedScopes: [],
       fhirAudience: null,
@@ -91,7 +85,6 @@ export class ClientAdminSmartConfigController {
     return {
       configured: true,
       enabled: config.enabled,
-      redirectUris: (config.redirectUris ?? []).map((item) => item.value),
       launchTypes: config.launchTypes ?? [],
       allowedScopes: config.allowedScopes ?? [],
       fhirAudience: config.fhirAudience ?? null,

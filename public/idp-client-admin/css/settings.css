@@ -852,3 +852,17 @@ body.smart-page .scope-category-meta > span:first-child {
 body.smart-page .section-number {
   color: #a96816;
 }
+
+/* SMART app scope picker: keep the large client-supported catalogue contained. */
+#appScopeOptions {
+  max-height: 420px;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 6px 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+#appScopeOptions label { min-width: 0; overflow-wrap: anywhere; }

@@ -1,10 +1,4 @@
-import {
-  Controller,
-  Get,
-  NotFoundException,
-  Query,
-  Req,
-} from '@nestjs/common';
+import { Controller, Get, NotFoundException, Query, Req } from '@nestjs/common';
 
 import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
@@ -204,8 +198,7 @@ export class AdminClientConfigController {
         postLogoutRedirectUris,
         preferredOrigin,
         path,
-      ) ??
-      this.findUriForOriginAndPath(postLogoutRedirectUris, apiOrigin, path)
+      ) ?? this.findUriForOriginAndPath(postLogoutRedirectUris, apiOrigin, path)
     );
   }
 }

@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { expandSmartScopeGrants, isSmartScope, isSmartScopeAllowed, SMART_SUPPORTED_SCOPES } from '../../clients/smart-scopes';
+import {
+  expandSmartScopeGrants,
+  isSmartScope,
+  isSmartScopeAllowed,
+  SMART_SUPPORTED_SCOPES,
+} from '../../clients/smart-scopes';
 import { ConfigService } from '@nestjs/config';
 import { readFile } from 'fs/promises';
 import { interactionPolicy } from 'oidc-provider';
@@ -118,28 +123,34 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
         provider.use(async (ctx, next) => {
           if (ctx.method !== 'GET' || ctx.path !== '/auth') return next();
 
-          const clientId = typeof ctx.query.client_id === 'string'
-            ? ctx.query.client_id
-            : undefined;
+          const clientId =
+            typeof ctx.query.client_id === 'string'
+              ? ctx.query.client_id
+              : undefined;
           if (!clientId) return next();
 
-          const scopeValue = typeof ctx.query.scope === 'string'
-            ? ctx.query.scope
-            : '';
+          const scopeValue =
+            typeof ctx.query.scope === 'string' ? ctx.query.scope : '';
           const requestedScopes = scopeValue.split(/\s+/).filter(Boolean);
-          const smartScopes = requestedScopes.filter((scope) =>
-            isSmartScope(scope) && !['openid', 'offline_access'].includes(scope),
+          const smartScopes = requestedScopes.filter(
+            (scope) =>
+              isSmartScope(scope) &&
+              !['openid', 'offline_access'].includes(scope),
           );
 
           const launchValue = ctx.query.launch;
           const audValue = ctx.query.aud;
           const resourceValue = ctx.query.resource;
           const isSmartRequest =
-            launchValue !== undefined || audValue !== undefined || smartScopes.length > 0;
+            launchValue !== undefined ||
+            audValue !== undefined ||
+            smartScopes.length > 0 ||
+            ctx.query.appId !== undefined;
 
           if (!isSmartRequest) return next();
 
-          const client = await this.clientsService.findByClientIdWithSmartConfig(clientId);
+          const client =
+            await this.clientsService.findByClientIdWithSmartConfig(clientId);
           const smartConfig = client?.smartConfig;
           const fail = (description: string) => {
             ctx.status = 400;
@@ -155,31 +166,72 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
             return;
           }
 
+          // appId selects a child SMART application; client_id remains the
+          // parent TSCloak OAuth client used for all authentication/identity.
+          const appId =
+            typeof ctx.query.appId === 'string' ? ctx.query.appId : '';
+          if (!appId) {
+            fail('appId is required for SMART authorization requests.');
+            return;
+          }
+          const smartApp = await this.clientsService.findSmartApplication(
+            clientId,
+            appId,
+          );
+          if (!smartApp) {
+            fail(
+              'The SMART application does not belong to this client or is disabled.',
+            );
+            return;
+          }
+          const requestedRedirect =
+            typeof ctx.query.redirect_uri === 'string'
+              ? ctx.query.redirect_uri
+              : '';
+          if (
+            !requestedRedirect ||
+            !(smartApp.redirectUris ?? []).includes(requestedRedirect)
+          ) {
+            fail(
+              'The redirect_uri is not registered for the selected SMART application.',
+            );
+            return;
+          }
+
           if (!smartConfig.fhirAudience) {
             fail('A FHIR audience must be configured for this client.');
             return;
           }
 
-          if (audValue !== undefined &&
-              (typeof audValue !== 'string' || !audValue.trim())) {
+          if (
+            audValue !== undefined &&
+            (typeof audValue !== 'string' || !audValue.trim())
+          ) {
             fail('SMART aud must be a single non-empty URL.');
             return;
           }
 
-          if (resourceValue !== undefined &&
-              (typeof resourceValue !== 'string' || !resourceValue.trim())) {
+          if (
+            resourceValue !== undefined &&
+            (typeof resourceValue !== 'string' || !resourceValue.trim())
+          ) {
             fail('resource must be a single non-empty URL.');
             return;
           }
 
           const aud = typeof audValue === 'string' ? audValue : undefined;
-          const resource = typeof resourceValue === 'string' ? resourceValue : undefined;
+          const resource =
+            typeof resourceValue === 'string' ? resourceValue : undefined;
 
-          if ((!aud && !resource) ||
-              (aud && aud !== smartConfig.fhirAudience) ||
-              (resource && resource !== smartConfig.fhirAudience) ||
-              (aud && resource && aud !== resource)) {
-            fail("The requested audience does not match this client's configured FHIR audience.");
+          if (
+            (!aud && !resource) ||
+            (aud && aud !== smartConfig.fhirAudience) ||
+            (resource && resource !== smartConfig.fhirAudience) ||
+            (aud && resource && aud !== resource)
+          ) {
+            fail(
+              "The requested audience does not match this client's configured FHIR audience.",
+            );
             return;
           }
 
@@ -187,22 +239,35 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
           // RFC 8707's `resource` parameter.
           if (aud && !resource) ctx.query.resource = aud;
 
-          const configuredSmartGrants = smartConfig.allowedScopes ?? [];
-          const disallowedScopes = smartScopes.filter((scope) =>
-            !isSmartScopeAllowed(scope, configuredSmartGrants),
+          const configuredSmartGrants = smartApp.allowedScopes ?? [];
+          const disallowedScopes = smartScopes.filter(
+            (scope) =>
+              !isSmartScopeAllowed(scope, configuredSmartGrants) ||
+              !isSmartScopeAllowed(scope, smartConfig.allowedScopes ?? []),
           );
           if (disallowedScopes.length > 0) {
-            fail(`The client is not permitted to request these SMART scopes: ${disallowedScopes.join(' ')}.`);
+            fail(
+              `The client is not permitted to request these SMART scopes: ${disallowedScopes.join(' ')}.`,
+            );
             return;
           }
 
           if (launchValue !== undefined) {
-            if (typeof launchValue !== 'string' || !launchValue.trim() || launchValue.length > 2048) {
-              fail('The EHR launch parameter must be a non-empty string no longer than 2048 characters.');
+            if (
+              typeof launchValue !== 'string' ||
+              !launchValue.trim() ||
+              launchValue.length > 2048
+            ) {
+              fail(
+                'The EHR launch parameter must be a non-empty string no longer than 2048 characters.',
+              );
               return;
             }
 
-            if (!(smartConfig.launchTypes ?? []).includes('launch-ehr')) {
+            if (
+              !(smartApp.launchTypes ?? []).includes('launch-ehr') ||
+              !(smartConfig.launchTypes ?? []).includes('launch-ehr')
+            ) {
               fail('EHR launch is not enabled for this client.');
               return;
             }
@@ -223,7 +288,11 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
               }
               try {
                 const parsed = JSON.parse(rawClaims);
-                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                if (
+                  !parsed ||
+                  typeof parsed !== 'object' ||
+                  Array.isArray(parsed)
+                ) {
                   throw new Error('claims must be an object');
                 }
                 claimsRequest = parsed as Record<string, any>;
@@ -239,7 +308,11 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
             // value to the SMART access token. TSCloak does not resolve or
             // independently persist launch context.
             const userInfoClaims = claimsRequest.userinfo ?? {};
-            if (!userInfoClaims || typeof userInfoClaims !== 'object' || Array.isArray(userInfoClaims)) {
+            if (
+              !userInfoClaims ||
+              typeof userInfoClaims !== 'object' ||
+              Array.isArray(userInfoClaims)
+            ) {
               fail('The userinfo claims request must be a JSON object.');
               return;
             }
@@ -252,18 +325,27 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
             ctx.query.claims = JSON.stringify(claimsRequest);
           } else {
             if (requestedScopes.includes('launch')) {
-              fail('The launch scope requires an EHR-provided launch parameter.');
+              fail(
+                'The launch scope requires an EHR-provided launch parameter.',
+              );
               return;
             }
 
-            if (!requestedScopes.some((scope) =>
-              ['launch/patient', 'launch/encounter'].includes(scope),
-            )) {
-              fail('A standalone SMART launch must request launch/patient or launch/encounter.');
+            if (
+              !requestedScopes.some((scope) =>
+                ['launch/patient', 'launch/encounter'].includes(scope),
+              )
+            ) {
+              fail(
+                'A standalone SMART launch must request launch/patient or launch/encounter.',
+              );
               return;
             }
 
-            if (!(smartConfig.launchTypes ?? []).includes('launch-standalone')) {
+            if (
+              !(smartApp.launchTypes ?? []).includes('launch-standalone') ||
+              !(smartConfig.launchTypes ?? []).includes('launch-standalone')
+            ) {
               fail('Standalone launch is not enabled for this client.');
               return;
             }
@@ -273,9 +355,13 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
             if (typeof ctx.query.claims === 'string') {
               try {
                 const requestedClaims = JSON.parse(ctx.query.claims);
-                if (requestedClaims?.userinfo?.launch !== undefined ||
-                    requestedClaims?.id_token?.launch !== undefined) {
-                  fail('The launch claim can only be supplied by the EHR launch parameter.');
+                if (
+                  requestedClaims?.userinfo?.launch !== undefined ||
+                  requestedClaims?.id_token?.launch !== undefined
+                ) {
+                  fail(
+                    'The launch claim can only be supplied by the EHR launch parameter.',
+                  );
                   return;
                 }
               } catch {
@@ -696,9 +782,10 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
             useGrantedResource: async () => true,
 
             getResourceServerInfo: async (_ctx, resourceIndicator, client) => {
-              const registeredClient = await this.clientsService.findByClientIdWithSmartConfig(
-                client.clientId,
-              );
+              const registeredClient =
+                await this.clientsService.findByClientIdWithSmartConfig(
+                  client.clientId,
+                );
 
               const clientResource = `urn:tscloak:client:${encodeURIComponent(
                 client.clientId,
@@ -708,7 +795,8 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
               if (resourceIndicator === clientResource) {
                 return {
                   audience: client.clientId,
-                  scope: registeredClient?.allowedScopes.join(' ') ??
+                  scope:
+                    registeredClient?.allowedScopes.join(' ') ??
                     'openid profile email offline_access roles',
                   accessTokenFormat: 'jwt',
                 };
@@ -726,7 +814,9 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
 
               return {
                 audience: registeredClient.smartConfig.fhirAudience,
-                scope: expandSmartScopeGrants(registeredClient.smartConfig.allowedScopes ?? []).join(' '),
+                scope: expandSmartScopeGrants(
+                  registeredClient.smartConfig.allowedScopes ?? [],
+                ).join(' '),
                 accessTokenFormat: 'jwt',
               };
             },
@@ -828,7 +918,9 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
           'offline_access',
           'roles',
           'scim',
-          ...SMART_SUPPORTED_SCOPES.filter((scope) => !['openid', 'offline_access'].includes(scope)),
+          ...SMART_SUPPORTED_SCOPES.filter(
+            (scope) => !['openid', 'offline_access'].includes(scope),
+          ),
         ],
 
         /**

@@ -1,4 +1,11 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { ClientSmartConfig } from './client-smart-config.entity';
 
 export type SmartConfigValueKind = 'redirect-uri' | 'launch-type' | 'scope';
@@ -8,8 +15,11 @@ export type SmartConfigValueKind = 'redirect-uri' | 'launch-type' | 'scope';
 export class ClientSmartRedirectUri {
   @PrimaryGeneratedColumn('uuid') id: string;
   @Column() smartConfigId: string;
-  @ManyToOne(() => ClientSmartConfig, (config) => config.redirectUris, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'smartConfigId' }) smartConfig: ClientSmartConfig;
+  @ManyToOne(() => ClientSmartConfig, (config) => config.redirectUris, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'smartConfigId' })
+  smartConfig: ClientSmartConfig;
   @Column({ type: 'text' }) value: string;
 }
 
@@ -18,8 +28,11 @@ export class ClientSmartRedirectUri {
 export class ClientSmartLaunchType {
   @PrimaryGeneratedColumn('uuid') id: string;
   @Column() smartConfigId: string;
-  @ManyToOne(() => ClientSmartConfig, (config) => config.launchTypeRecords, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'smartConfigId' }) smartConfig: ClientSmartConfig;
+  @ManyToOne(() => ClientSmartConfig, (config) => config.launchTypeRecords, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'smartConfigId' })
+  smartConfig: ClientSmartConfig;
   @Column({ type: 'varchar' }) value: string;
 }
 
@@ -28,7 +41,10 @@ export class ClientSmartLaunchType {
 export class ClientSmartScope {
   @PrimaryGeneratedColumn('uuid') id: string;
   @Column() smartConfigId: string;
-  @ManyToOne(() => ClientSmartConfig, (config) => config.scopeRecords, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'smartConfigId' }) smartConfig: ClientSmartConfig;
+  @ManyToOne(() => ClientSmartConfig, (config) => config.scopeRecords, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'smartConfigId' })
+  smartConfig: ClientSmartConfig;
   @Column({ type: 'varchar' }) value: string;
 }

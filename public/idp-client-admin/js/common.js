@@ -138,19 +138,25 @@
       const usersLink = getOrCreateLink('./users.html', 'Users');
       const settingsLink = getOrCreateLink('./settings.html', 'Client settings');
       const federationLink = getOrCreateLink('./federation.html', 'Federation');
+      const smartLink = getOrCreateLink('./smart.html', 'SMART configuration');
+      const appsLink = getOrCreateLink('./smart-apps.html', 'SMART Apps');
       const profileLink = getOrCreateLink('./profile.html', 'Profile');
 
       nav.prepend(dashboardLink);
       dashboardLink.after(usersLink);
       usersLink.after(settingsLink);
       settingsLink.after(federationLink);
-      federationLink.after(profileLink);
+      federationLink.after(smartLink);
+      smartLink.after(appsLink);
+      appsLink.after(profileLink);
 
       const icons = {
         './dashboard.html': '⌂',
         './users.html': '♙',
         './settings.html': '⚙',
         './federation.html': '⇄',
+        './smart.html': '⚕',
+        './smart-apps.html': '▦',
         './profile.html': '◉',
       };
       nav.querySelectorAll('a[href$=".html"]').forEach((link) => {

@@ -1,6 +1,9 @@
 import { ConfigService } from '@nestjs/config';
 import { ClientsService } from '../../../clients/clients.service';
-import { expandSmartScopeGrants, SMART_SUPPORTED_SCOPES } from '../../../clients/smart-scopes';
+import {
+  expandSmartScopeGrants,
+  SMART_SUPPORTED_SCOPES,
+} from '../../../clients/smart-scopes';
 import { Client } from '../../../clients/entities/client.entity';
 import { InteractionMode } from '../../../clients/enums/interaction-mode.enum';
 import { oidcRequestContext } from '../../oidc-request-context';
@@ -21,7 +24,8 @@ export class OidcClientAdapter {
    * - dynamic client registration management
    */
   async find(clientId: string): Promise<Record<string, unknown> | undefined> {
-    const client = await this.clientsService.findByClientIdWithSmartConfig(clientId);
+    const client =
+      await this.clientsService.findByClientIdWithSmartConfig(clientId);
 
     if (!client || !client.enabled) {
       return undefined;
@@ -157,13 +161,16 @@ export class OidcClientAdapter {
       // provider-wide catalogue. Advertise only this client's configured
       // standard scopes plus its SMART grants. Expand wildcard grants so
       // concrete requests (for example user/Patient.rs) pass exact matching.
-      scope: [...new Set([
-        ...(client.allowedScopes ?? []).filter((scope) =>
-          (SMART_SUPPORTED_SCOPES as readonly string[]).includes(scope) ||
-          ['profile', 'email', 'roles', 'scim'].includes(scope),
-        ),
-        ...expandSmartScopeGrants(client.smartConfig?.allowedScopes ?? []),
-      ])].join(' '),
+      scope: [
+        ...new Set([
+          ...(client.allowedScopes ?? []).filter(
+            (scope) =>
+              (SMART_SUPPORTED_SCOPES as readonly string[]).includes(scope) ||
+              ['profile', 'email', 'roles', 'scim'].includes(scope),
+          ),
+          ...expandSmartScopeGrants(client.smartConfig?.allowedScopes ?? []),
+        ]),
+      ].join(' '),
 
       grant_types: client.grantTypes,
 

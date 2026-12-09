@@ -1,16 +1,28 @@
 import {
-  Column, CreateDateColumn, Entity, JoinColumn, OneToMany, OneToOne,
-  PrimaryGeneratedColumn, UpdateDateColumn,
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  OneToMany,
+  OneToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
 import { Client } from './client.entity';
-import { ClientSmartLaunchType, ClientSmartRedirectUri, ClientSmartScope } from './client-smart-config-value.entity';
+import {
+  ClientSmartLaunchType,
+  ClientSmartRedirectUri,
+  ClientSmartScope,
+} from './client-smart-config-value.entity';
 
 /** SMART on FHIR settings for one existing TSCloak Client. */
 @Entity('client_smart_configs')
 export class ClientSmartConfig {
   @PrimaryGeneratedColumn('uuid') id: string;
 
-  @OneToOne(() => Client, (client) => client.smartConfig, { onDelete: 'CASCADE' })
+  @OneToOne(() => Client, (client) => client.smartConfig, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'clientId', referencedColumnName: 'clientId' })
   client: Client;
 
@@ -19,13 +31,22 @@ export class ClientSmartConfig {
   /** One primary FHIR resource-server audience for this EMR deployment. */
   @Column({ type: 'text', nullable: true }) fhirAudience: string | null;
 
-  @OneToMany(() => ClientSmartRedirectUri, (item) => item.smartConfig, { cascade: true, orphanedRowAction: 'delete' })
+  @OneToMany(() => ClientSmartRedirectUri, (item) => item.smartConfig, {
+    cascade: true,
+    orphanedRowAction: 'delete',
+  })
   redirectUris: ClientSmartRedirectUri[];
 
-  @OneToMany(() => ClientSmartLaunchType, (item) => item.smartConfig, { cascade: true, orphanedRowAction: 'delete' })
+  @OneToMany(() => ClientSmartLaunchType, (item) => item.smartConfig, {
+    cascade: true,
+    orphanedRowAction: 'delete',
+  })
   launchTypeRecords: ClientSmartLaunchType[];
 
-  @OneToMany(() => ClientSmartScope, (item) => item.smartConfig, { cascade: true, orphanedRowAction: 'delete' })
+  @OneToMany(() => ClientSmartScope, (item) => item.smartConfig, {
+    cascade: true,
+    orphanedRowAction: 'delete',
+  })
   scopeRecords: ClientSmartScope[];
 
   // Legacy JSON fields retained temporarily so existing installations can be

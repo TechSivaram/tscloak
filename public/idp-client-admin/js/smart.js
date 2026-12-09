@@ -2,7 +2,6 @@
   const form = document.getElementById('smartForm');
   const message = document.getElementById('smartMessage');
   const endpoint = '/api/client-admin/smart-config';
-  const parseList = value => String(value || '').split(/\\r?\\n|,|\\s+/).map(v => v.trim()).filter(Boolean);
   const scopeOptions = document.getElementById('smartScopeOptions');
   const scopeSearch = document.getElementById('smartScopeSearch');
   const scopeCount = document.getElementById('smartScopeCount');
@@ -142,7 +141,6 @@
     form.querySelectorAll('[name="launchTypes"]').forEach(input => {
       input.checked = (config?.launchTypes || []).includes(input.value);
     });
-    form.elements.redirectUris.value = (config?.redirectUris || []).join('\\n');
     form.elements.fhirAudience.value = config?.fhirAudience || '';
     message.textContent = config.configured ? (config.enabled ? 'SMART is enabled.' : 'SMART is currently disabled. Your configuration is retained.') : 'SMART has not been configured for this client yet.';
   }
@@ -155,7 +153,6 @@
       method: 'PATCH',
       body: JSON.stringify({
         enabled: data.get('enabled') === 'on',
-        redirectUris: parseList(data.get('redirectUris')),
         launchTypes: data.getAll('launchTypes'),
         allowedScopes: data.getAll('allowedScopes'),
         fhirAudience: String(data.get('fhirAudience') || '').trim() || null,
