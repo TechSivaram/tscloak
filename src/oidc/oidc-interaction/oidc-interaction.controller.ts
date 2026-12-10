@@ -116,6 +116,25 @@ export class OidcInteractionController {
         ? await this.clientsService.findByClientId(clientId)
         : null;
 
+    // SMART authorization requests use the SMART App ID as OAuth client_id.
+    // Resolve the app with the exact registered redirect URI so the consent
+    // screen can show its configured name instead of exposing the app UUID.
+    const redirectUri =
+      typeof details.params?.redirect_uri === 'string'
+        ? details.params.redirect_uri
+        : '';
+
+    const smartAppResolution =
+      !client && typeof clientId === 'string' && clientId && redirectUri
+        ? await this.clientsService.findSmartApplicationByAppIdAndRedirectUri(
+            clientId,
+            redirectUri,
+          )
+        : null;
+
+    const consentApplicationName =
+      smartAppResolution?.app?.name ?? client?.name ?? clientId;
+
     // ==========================================================
     // PENDING MFA CHALLENGE
     // ==========================================================
@@ -296,7 +315,10 @@ export class OidcInteractionController {
 
       const html = template
         .replaceAll('{{UID}}', encodeURIComponent(uid))
-        .replaceAll('{{clientName}}', this.escapeHtml(client?.name ?? clientId))
+        .replaceAll(
+          '{{clientName}}',
+          this.escapeHtml(consentApplicationName ?? clientId),
+        )
         .replaceAll('{{CLIENT_ID}}', this.escapeHtml(clientId))
         .replaceAll('{{scopes}}', scopesHtml)
         .replaceAll('{{MISSING_SCOPES}}', missingScopesHtml)

@@ -343,14 +343,69 @@ export class ClientsService {
     );
   }
 
-  async listSmartApplications(clientId: string): Promise<any[]> {
+  async listSmartApplications(
+    clientId: string,
+    options: { page?: number; pageSize?: number; search?: string } = {},
+  ): Promise<{
+    items: ClientSmartApplication[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
     const config = await this.getSmartConfigForClient(clientId);
-    if (!config) return [];
+    if (!config) {
+      return { items: [], total: 0, page: 1, pageSize: 10, totalPages: 0 };
+    }
+
     await this.ensureLegacySmartApplications(config);
-    return this.dataSource.getRepository(ClientSmartApplication).find({
-      where: { smartConfigId: config.id },
-      order: { createdAt: 'ASC' },
-    });
+
+    // Bound page size to keep the admin endpoint responsive even when a
+    // client registers a large number of SMART applications.
+    const pageSize = Math.min(100, Math.max(1, Math.floor(options.pageSize || 10)));
+    const page = Math.max(1, Math.floor(options.page || 1));
+    const search = String(options.search ?? '').trim();
+
+    const query = this.dataSource
+      .getRepository(ClientSmartApplication)
+      .createQueryBuilder('app')
+      .where('app.smartConfigId = :smartConfigId', {
+        smartConfigId: config.id,
+      });
+
+    if (search) {
+      query.andWhere(
+        '(LOWER(app.name) LIKE LOWER(:search) OR LOWER(app.id) LIKE LOWER(:search))',
+        { search: `%${search}%` },
+      );
+    }
+
+    const [initialItems, total] = await query
+      .orderBy('app.createdAt', 'ASC')
+      .addOrderBy('app.name', 'ASC')
+      .skip((page - 1) * pageSize)
+      .take(pageSize)
+      .getManyAndCount();
+
+    const totalPages = Math.ceil(total / pageSize);
+    // If records were deleted from the last page, move to the new last page
+    // rather than showing an empty page with a non-zero result count.
+    const actualPage = totalPages > 0 ? Math.min(page, totalPages) : 1;
+    const items =
+      actualPage === page
+        ? initialItems
+        : await query
+            .skip((actualPage - 1) * pageSize)
+            .take(pageSize)
+            .getMany();
+
+    return {
+      items,
+      total,
+      page: actualPage,
+      pageSize,
+      totalPages,
+    };
   }
 
   async saveSmartApplication(
@@ -359,6 +414,7 @@ export class ClientsService {
       id?: string;
       name: string;
       redirectUris: string[];
+      postLogoutRedirectUris?: string[];
       launchTypes: string[];
       allowedScopes: string[];
       enabled?: boolean;
@@ -399,6 +455,9 @@ export class ClientsService {
     app.redirectUris = [
       ...new Set(input.redirectUris.map((v) => v.trim()).filter(Boolean)),
     ];
+    app.postLogoutRedirectUris = [
+      ...new Set((input.postLogoutRedirectUris ?? []).map((v) => v.trim()).filter(Boolean)),
+    ];
     app.launchTypes = [...new Set(input.launchTypes)];
     app.allowedScopes = [...new Set(input.allowedScopes)];
     app.enabled = input.enabled ?? true;
@@ -414,6 +473,64 @@ export class ClientsService {
     return this.dataSource.getRepository(ClientSmartApplication).findOne({
       where: { id: appId, smartConfigId: config.id, enabled: true },
     });
+  }
+
+  /**
+   * Resolve a SMART application presented as OAuth client_id.
+   * The redirect URI is part of the lookup so an app identifier alone
+   * cannot be used to select an application outside its registered callback.
+   */
+  async findEnabledSmartApplicationByAppId(
+    appId: string,
+  ): Promise<{ app: ClientSmartApplication; smartConfig: ClientSmartConfig; parentClient: Client } | null> {
+    if (!appId) return null;
+
+    const app = await this.dataSource
+      .getRepository(ClientSmartApplication)
+      .createQueryBuilder('app')
+      .innerJoinAndSelect('app.smartConfig', 'smartConfig')
+      .innerJoinAndSelect('smartConfig.client', 'parentClient')
+      .where('app.id = :appId', { appId })
+      .andWhere('app.enabled = :enabled', { enabled: true })
+      .andWhere('smartConfig.enabled = :smartEnabled', { smartEnabled: true })
+      .getOne();
+
+    if (!app || !app.smartConfig?.client?.enabled) return null;
+
+    return {
+      app,
+      smartConfig: app.smartConfig,
+      parentClient: app.smartConfig.client,
+    };
+  }
+
+  async findSmartApplicationByAppIdAndRedirectUri(
+    appId: string,
+    redirectUri: string,
+  ): Promise<{ app: ClientSmartApplication; smartConfig: ClientSmartConfig; parentClient: Client } | null> {
+    if (!appId || !redirectUri) return null;
+
+    const app = await this.dataSource
+      .getRepository(ClientSmartApplication)
+      .createQueryBuilder('app')
+      .innerJoinAndSelect('app.smartConfig', 'smartConfig')
+      .innerJoinAndSelect('smartConfig.client', 'parentClient')
+      .where('app.id = :appId', { appId })
+      .andWhere('app.enabled = :enabled', { enabled: true })
+      .andWhere('smartConfig.enabled = :smartEnabled', { smartEnabled: true })
+      .getOne();
+
+    if (
+      !app ||
+      !(app.redirectUris ?? []).some((registered) => registered === redirectUri)
+    ) {
+      return null;
+    }
+
+    const parentClient = app.smartConfig?.client;
+    if (!parentClient?.enabled) return null;
+
+    return { app, smartConfig: app.smartConfig, parentClient };
   }
 
   async deleteSmartApplication(clientId: string, appId: string): Promise<void> {

@@ -35,14 +35,45 @@
         )
         .join('') || '<small>No matching client-supported scopes.</small>';
   }
+  let currentPage = 1;
+  let pageSize = 10;
+  let searchTerm = '';
+  let totalApps = 0;
+  let totalPages = 0;
+  let loadSequence = 0;
+
   function renderApps() {
+    const first = totalApps === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+    const last = Math.min(currentPage * pageSize, totalApps);
+    document.getElementById('appsCount').textContent =
+      totalApps === 0 ? 'No applications found' : `Showing ${first}-${last} of ${totalApps}`;
+
     list.innerHTML =
       apps
         .map(
           (a) =>
-            `<article class="settings-section"><div class="section-heading"><div><h3>${escapeHtml(a.name)}</h3><p>App ID: <code>${a.id}</code></p></div><span>${a.enabled ? 'Enabled' : 'Disabled'}</span></div><p><strong>Redirect URLs</strong><br>${(a.redirectUris || []).map(escapeHtml).join('<br>')}</p><p><strong>Scopes:</strong> ${(a.allowedScopes || []).length} · <strong>Launch modes:</strong> ${(a.launchTypes || []).join(', ') || 'None'}</p><div class="settings-actions"><button type="button" data-edit="${a.id}" class="secondary">Edit</button><button type="button" data-delete="${a.id}" class="secondary">Delete</button></div></article>`,
+            `<article class="settings-section"><div class="section-heading"><div><h3>${escapeHtml(a.name)}</h3><p>App ID: <code>${escapeHtml(a.id)}</code></p></div><span>${a.enabled ? 'Enabled' : 'Disabled'}</span></div><p><strong>Redirect URLs</strong><br>${(a.redirectUris || []).map(escapeHtml).join('<br>') || 'None configured'}</p><p><strong>Post-logout redirect URLs</strong><br>${(a.postLogoutRedirectUris || []).map(escapeHtml).join('<br>') || 'None configured'}</p><p><strong>Scopes:</strong> ${(a.allowedScopes || []).length} · <strong>Launch modes:</strong> ${(a.launchTypes || []).map(escapeHtml).join(', ') || 'None'}</p><div class="settings-actions"><button type="button" data-edit="${escapeHtml(a.id)}" class="secondary">Edit</button><button type="button" data-delete="${escapeHtml(a.id)}" class="secondary">Delete</button></div></article>`,
         )
-        .join('') || '<p>No SMART applications registered yet.</p>';
+        .join('') || `<p>${searchTerm ? 'No SMART applications match your search.' : 'No SMART applications registered yet.'}</p>`;
+
+    const pagination = document.getElementById('appsPagination');
+    if (totalPages <= 1) {
+      pagination.innerHTML = '';
+      return;
+    }
+
+    const pageButtons = [];
+    const windowStart = Math.max(1, Math.min(currentPage - 2, totalPages - 4));
+    const windowEnd = Math.min(totalPages, windowStart + 4);
+    for (let page = windowStart; page <= windowEnd; page += 1) {
+      pageButtons.push(
+        `<button type="button" class="secondary${page === currentPage ? ' active' : ''}" data-page="${page}" aria-current="${page === currentPage ? 'page' : 'false'}">${page}</button>`,
+      );
+    }
+    pagination.innerHTML =
+      `<button type="button" class="secondary" data-page="${currentPage - 1}" ${currentPage <= 1 ? 'disabled' : ''}>Previous</button>` +
+      pageButtons.join('') +
+      `<button type="button" class="secondary" data-page="${currentPage + 1}" ${currentPage >= totalPages ? 'disabled' : ''}>Next</button>`;
   }
   function escapeHtml(v) {
     return String(v ?? '').replace(
@@ -71,6 +102,11 @@
     form.elements.id.value = a.id;
     form.elements.name.value = a.name;
     form.elements.redirectUris.value = (a.redirectUris || []).join('\n');
+    // Populate the app-level RP-Initiated Logout destinations when editing.
+    // Keep the textarea empty only when the API returns no configured values.
+    form.elements.postLogoutRedirectUris.value = (
+      a.postLogoutRedirectUris || []
+    ).join('\n');
     form.elements.enabled.checked = !!a.enabled;
     form
       .querySelectorAll('[name="launchTypes"]')
@@ -81,6 +117,7 @@
     editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   async function load() {
+    const requestId = ++loadSequence;
     try {
       const c = await json(configApi);
       supportedScopes = c.allowedScopes || [];
@@ -91,14 +128,36 @@
           ? 'Enable this launch mode in SMART configuration first'
           : '';
       });
-      apps = await json(api);
+
+      const query = new URLSearchParams({
+        page: String(currentPage),
+        pageSize: String(pageSize),
+        search: searchTerm,
+      });
+      const result = await json(`${api}?${query.toString()}`);
+      if (requestId !== loadSequence) return;
+
+      // Accept the legacy array response during rolling deployments, while
+      // using server-side pagination when the updated API is deployed.
+      if (Array.isArray(result)) {
+        apps = result;
+        totalApps = result.length;
+        totalPages = totalApps ? 1 : 0;
+        currentPage = 1;
+      } else {
+        apps = result.items || [];
+        totalApps = Number(result.total) || 0;
+        totalPages = Number(result.totalPages) || 0;
+        currentPage = Number(result.page) || currentPage;
+      }
+
       renderApps();
       message.textContent = c.enabled
         ? ''
         : 'Enable SMART in SMART configuration before adding apps.';
       document.getElementById('newApp').disabled = !c.enabled;
     } catch (e) {
-      message.textContent = e.message;
+      if (requestId === loadSequence) message.textContent = e.message;
     }
   }
   document.getElementById('newApp').addEventListener('click', () => {
@@ -115,17 +174,45 @@
       ),
     );
   list.addEventListener('click', async (e) => {
-    const editId = e.target.dataset.edit,
-      deleteId = e.target.dataset.delete;
-    if (editId) edit(apps.find((a) => a.id === editId));
+    const button = e.target.closest('button');
+    if (!button) return;
+    const editId = button.dataset.edit;
+    const deleteId = button.dataset.delete;
+    if (editId) {
+      const selected = apps.find((a) => a.id === editId);
+      if (selected) edit(selected);
+    }
     if (deleteId && confirm('Delete this SMART application?')) {
       try {
-        await json(`${api}/${deleteId}`, { method: 'DELETE' });
+        await json(`${api}/${encodeURIComponent(deleteId)}`, { method: 'DELETE' });
         await load();
       } catch (err) {
         message.textContent = err.message;
       }
     }
+  });
+
+  document.getElementById('appsPagination').addEventListener('click', (e) => {
+    const button = e.target.closest('button[data-page]');
+    if (!button || button.disabled) return;
+    const nextPage = Number(button.dataset.page);
+    if (!Number.isInteger(nextPage) || nextPage < 1 || nextPage > totalPages) return;
+    currentPage = nextPage;
+    load();
+  });
+
+  let searchTimer;
+  document.getElementById('appsSearch').addEventListener('input', (e) => {
+    searchTerm = e.target.value.trim();
+    currentPage = 1;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(load, 250);
+  });
+
+  document.getElementById('appsPageSize').addEventListener('change', (e) => {
+    pageSize = Math.min(100, Math.max(1, Number(e.target.value) || 10));
+    currentPage = 1;
+    load();
   });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -134,6 +221,7 @@
       id: d.get('id') || undefined,
       name: String(d.get('name')).trim(),
       redirectUris: parseLines(d.get('redirectUris')),
+      postLogoutRedirectUris: parseLines(d.get('postLogoutRedirectUris')),
       launchTypes: d.getAll('launchTypes'),
       allowedScopes: d.getAll('allowedScopes'),
       enabled: d.get('enabled') === 'on',

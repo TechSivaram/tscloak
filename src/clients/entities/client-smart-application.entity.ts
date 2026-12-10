@@ -20,6 +20,7 @@ export class ClientSmartApplication {
   smartConfig: ClientSmartConfig;
   @Column({ type: 'varchar', length: 160 }) name: string;
   @Column({ type: 'simple-json', default: '[]' }) redirectUris: string[];
+  @Column({ type: 'simple-json', default: '[]' }) postLogoutRedirectUris: string[];
   @Column({ type: 'simple-json', default: '[]' }) launchTypes: string[];
   @Column({ type: 'simple-json', default: '[]' }) allowedScopes: string[];
   @Column({ type: 'boolean', default: true }) enabled: boolean;

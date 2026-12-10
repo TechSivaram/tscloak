@@ -19,7 +19,34 @@ export class AuthenticationService {
     client_id: string,
     redirect_uri?: string,
   ): Promise<User> {
-    const user = await this.identityService.findByUsername(username, client_id);
+    // Normal OAuth clients keep the existing authentication path. For SMART
+    // authorization, client_id is the SMART App ID, while users are owned by
+    // the parent TSCloak client. Resolve the app using the exact redirect URI
+    // before looking up the user in the parent client's user directory.
+    const normalClient =
+      await this.clientsService.findByClientId(client_id);
+
+    let authenticationClientId = client_id;
+
+    if (!normalClient) {
+      const smartResolution = redirect_uri
+        ? await this.clientsService.findSmartApplicationByAppIdAndRedirectUri(
+            client_id,
+            redirect_uri,
+          )
+        : null;
+
+      if (!smartResolution?.app?.enabled || !smartResolution.parentClient?.enabled) {
+        throw new UnauthorizedException('Invalid username or password');
+      }
+
+      authenticationClientId = smartResolution.parentClient.clientId;
+    }
+
+    const user = await this.identityService.findByUsername(
+      username,
+      authenticationClientId,
+    );
 
     if (!user || !user.enabled) {
       throw new UnauthorizedException('Invalid username or password');
@@ -32,7 +59,7 @@ export class AuthenticationService {
     }
 
     const requiredRole = await this.clientsService.requiredRoleForClient(
-      client_id,
+      authenticationClientId,
       redirect_uri,
     );
 

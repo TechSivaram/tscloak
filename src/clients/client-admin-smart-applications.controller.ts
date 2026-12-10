@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -26,6 +27,7 @@ class SmartApplicationDto {
   @IsOptional() @IsString() id?: string;
   @IsString() name: string;
   @IsArray() @ArrayUnique() @IsString({ each: true }) redirectUris: string[];
+  @IsOptional() @IsArray() @ArrayUnique() @IsString({ each: true }) postLogoutRedirectUris?: string[];
   @IsArray() @ArrayUnique() @IsString({ each: true }) launchTypes: string[];
   @IsArray() @ArrayUnique() @IsString({ each: true }) allowedScopes: string[];
   @IsOptional() @IsBoolean() enabled?: boolean;
@@ -39,8 +41,17 @@ export class ClientAdminSmartApplicationsController {
 
   @Get()
   @Roles('IDP_CLIENT_ADMIN')
-  list(@Req() req: AuthenticatedRequest) {
-    return this.clients.listSmartApplications(req.user.clientId);
+  list(
+    @Req() req: AuthenticatedRequest,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.clients.listSmartApplications(req.user.clientId, {
+      page: Number(page) || 1,
+      pageSize: Number(pageSize) || 10,
+      search: search ?? '',
+    });
   }
 
   @Post()

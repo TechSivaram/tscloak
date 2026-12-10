@@ -149,9 +149,26 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
 
           if (!isSmartRequest) return next();
 
-          const client =
+          const requestedRedirect =
+            typeof ctx.query.redirect_uri === 'string'
+              ? ctx.query.redirect_uri
+              : '';
+          const normalClient =
             await this.clientsService.findByClientIdWithSmartConfig(clientId);
-          const smartConfig = client?.smartConfig;
+
+          // A normal OAuth client keeps its existing behavior. If it does
+          // not exist, interpret client_id as a SMART App ID and resolve the
+          // parent client using the exact appId + redirect_uri combination.
+          const smartResolution = normalClient
+            ? null
+            : await this.clientsService.findSmartApplicationByAppIdAndRedirectUri(
+                clientId,
+                requestedRedirect,
+              );
+          const client = normalClient ?? smartResolution?.parentClient ?? null;
+          // The resolver loads the SMART config through the app relation. Do not
+          // assume parentClient.smartConfig is hydrated as an inverse relation.
+          const smartConfig = smartResolution?.smartConfig ?? client?.smartConfig;
           const fail = (description: string) => {
             ctx.status = 400;
             ctx.type = 'application/json';
@@ -166,35 +183,18 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
             return;
           }
 
-          // appId selects a child SMART application; client_id remains the
-          // parent TSCloak OAuth client used for all authentication/identity.
-          const appId =
-            typeof ctx.query.appId === 'string' ? ctx.query.appId : '';
-          if (!appId) {
-            fail('appId is required for SMART authorization requests.');
-            return;
-          }
-          const smartApp = await this.clientsService.findSmartApplication(
-            clientId,
-            appId,
-          );
-          if (!smartApp) {
+          // For SMART App IDs, the app was resolved using client_id +
+          // exact redirect_uri. Normal OAuth clients are not allowed to
+          // borrow a child app's permissions.
+          const smartApp = smartResolution?.app ?? null;
+          if (!smartApp || !smartApp.enabled) {
             fail(
-              'The SMART application does not belong to this client or is disabled.',
+              'The client_id and redirect_uri do not identify an enabled SMART application.',
             );
             return;
           }
-          const requestedRedirect =
-            typeof ctx.query.redirect_uri === 'string'
-              ? ctx.query.redirect_uri
-              : '';
-          if (
-            !requestedRedirect ||
-            !(smartApp.redirectUris ?? []).includes(requestedRedirect)
-          ) {
-            fail(
-              'The redirect_uri is not registered for the selected SMART application.',
-            );
+          if (!requestedRedirect) {
+            fail('A registered SMART redirect_uri is required.');
             return;
           }
 
@@ -239,11 +239,12 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
           // RFC 8707's `resource` parameter.
           if (aud && !resource) ctx.query.resource = aud;
 
+          // The SMART App's selected scopes are the runtime authorization
+          // boundary. Parent-client scopes are used when configuring the app
+          // (to constrain what can be selected), not as a second runtime grant.
           const configuredSmartGrants = smartApp.allowedScopes ?? [];
           const disallowedScopes = smartScopes.filter(
-            (scope) =>
-              !isSmartScopeAllowed(scope, configuredSmartGrants) ||
-              !isSmartScopeAllowed(scope, smartConfig.allowedScopes ?? []),
+            (scope) => !isSmartScopeAllowed(scope, configuredSmartGrants),
           );
           if (disallowedScopes.length > 0) {
             fail(
@@ -264,10 +265,7 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
               return;
             }
 
-            if (
-              !(smartApp.launchTypes ?? []).includes('launch-ehr') ||
-              !(smartConfig.launchTypes ?? []).includes('launch-ehr')
-            ) {
+            if (!(smartApp.launchTypes ?? []).includes('launch-ehr')) {
               fail('EHR launch is not enabled for this client.');
               return;
             }
@@ -343,8 +341,7 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
             }
 
             if (
-              !(smartApp.launchTypes ?? []).includes('launch-standalone') ||
-              !(smartConfig.launchTypes ?? []).includes('launch-standalone')
+              !(smartApp.launchTypes ?? []).includes('launch-standalone')
             ) {
               fail('Standalone launch is not enabled for this client.');
               return;
@@ -781,11 +778,32 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
             // including OpenID scope requests.
             useGrantedResource: async () => true,
 
-            getResourceServerInfo: async (_ctx, resourceIndicator, client) => {
-              const registeredClient =
-                await this.clientsService.findByClientIdWithSmartConfig(
-                  client.clientId,
-                );
+            getResourceServerInfo: async (ctx, resourceIndicator, client) => {
+              // For SMART requests oidc-provider's client_id is the SMART App ID,
+              // not the parent Client ID. Resolve the app again using the same
+              // appId + redirect_uri pair supplied at token exchange.
+              const oidcParams = (ctx as any)?.oidc?.params ?? {};
+              const requestBody = (ctx as any)?.request?.body ?? {};
+              const tokenRedirectUri =
+                typeof oidcParams.redirect_uri === 'string'
+                  ? oidcParams.redirect_uri
+                  : typeof requestBody.redirect_uri === 'string'
+                    ? requestBody.redirect_uri
+                    : undefined;
+              const smartResolution = tokenRedirectUri
+                ? await this.clientsService.findSmartApplicationByAppIdAndRedirectUri(
+                    client.clientId,
+                    tokenRedirectUri,
+                  )
+                : null;
+              const registeredClient = smartResolution?.parentClient
+                ? {
+                    ...smartResolution.parentClient,
+                    smartConfig: smartResolution.smartConfig,
+                  }
+                : await this.clientsService.findByClientIdWithSmartConfig(
+                    client.clientId,
+                  );
 
               const clientResource = `urn:tscloak:client:${encodeURIComponent(
                 client.clientId,
@@ -812,10 +830,16 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
                 throw new Error('Unregistered SMART FHIR audience');
               }
 
+              if (!smartResolution?.app) {
+                throw new Error('Unregistered SMART application');
+              }
+
               return {
                 audience: registeredClient.smartConfig.fhirAudience,
+                // Issue only the grants selected for this SMART App. Do not
+                // widen the token to every scope enabled on the parent client.
                 scope: expandSmartScopeGrants(
-                  registeredClient.smartConfig.allowedScopes ?? [],
+                  smartResolution.app.allowedScopes ?? [],
                 ).join(' '),
                 accessTokenFormat: 'jwt',
               };
@@ -857,13 +881,44 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
             enabled: true,
 
             logoutSource: async (ctx, form) => {
-              const clientId = ctx.oidc.params?.client_id;
+              // oidc-provider has already resolved and validated the client
+              // from the ID token hint. Prefer that resolved client identifier:
+              // RP-Initiated Logout commonly omits client_id from the URL.
+              const oidcClient = (ctx.oidc as any).client;
+              const clientId =
+                oidcClient?.clientId ??
+                oidcClient?.client_id ??
+                ctx.oidc.params?.client_id;
 
-              const client = clientId
+              // SMART App IDs are not rows in the normal Clients table.
+              // Resolve them from the SMART Applications table first so the
+              // confirmation page displays the registered SMART app name.
+              const smartApp = clientId
+                ? await this.clientsService.findEnabledSmartApplicationByAppId(
+                    clientId,
+                  )
+                : null;
+
+              // Preserve the existing behavior for ordinary OAuth clients.
+              const client = !smartApp && clientId
                 ? await this.clientsService.findByClientId(clientId)
                 : null;
 
-              const applicationName = client?.name ?? 'TSCloak';
+              const applicationName =
+                smartApp?.app.name ?? client?.name ?? 'TSCloak';
+
+              // Escape the configured name before inserting it into HTML.
+              const htmlEscapes: Record<string, string> = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
+              };
+              const safeApplicationName = applicationName.replace(
+                /[&<>"']/g,
+                (character) => htmlEscapes[character] ?? character,
+              );
 
               const template = await readFile(
                 join(process.cwd(), 'src', 'oidc', 'views', 'logout.html'),
@@ -871,7 +926,7 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
               );
 
               ctx.body = template
-                .replace('{{APPLICATION_NAME}}', applicationName)
+                .replace('{{APPLICATION_NAME}}', safeApplicationName)
                 .replace('{{LOGOUT_FORM}}', form);
             },
           },

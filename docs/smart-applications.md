@@ -16,3 +16,8 @@ scope=openid launch/patient patient/Patient.r
 ```
 
 Existing client-level SMART redirect URI records are lazily migrated: each legacy URI becomes a separate enabled SMART application with the legacy client's currently supported scopes and launch modes. New redirect URI management is available only in the SMART Apps administration page.
+
+
+### OIDC post-logout redirect URLs
+
+Each SMART application can configure its own `postLogoutRedirectUris` list. TSCloak advertises this app-specific list as the OIDC `post_logout_redirect_uris` metadata for that SMART App ID. The URI supplied to `/session/end` must exactly match one of the configured values. Normal OAuth clients continue using the parent client's `postLogoutRedirectUris`.

@@ -24,14 +24,69 @@ export class OidcClientAdapter {
    * - dynamic client registration management
    */
   async find(clientId: string): Promise<Record<string, unknown> | undefined> {
+    // Preserve existing OAuth client registrations. SMART App IDs are
+    // considered only when no normal OAuth client has this identifier.
     const client =
       await this.clientsService.findByClientIdWithSmartConfig(clientId);
 
-    if (!client || !client.enabled) {
-      return undefined;
+    if (client) {
+      if (!client.enabled) return undefined;
+      return this.toOidcClient(client);
     }
 
-    return this.toOidcClient(client);
+    // For SMART, client_id carries the SMART App ID. Resolve it together
+    // with redirect_uri, then use the owning TSCloak client internally.
+    // oidc-provider invokes find() for both /auth and /token; in both cases
+    // the request context contains the parsed request parameters.
+    const request = oidcRequestContext.getStore();
+    const requestPath = (request?.path ?? '').split('?')[0];
+    const isEndSessionRequest =
+      request?.oidc?.route === 'end_session' ||
+      request?.oidc?.route === 'session.end' ||
+      requestPath === '/session/end';
+
+    // RP-Initiated Logout has no original redirect_uri parameter. Resolve the
+    // app from the ID-token audience (client_id) and expose its own registered
+    // post-logout redirect allowlist to oidc-provider.
+    if (isEndSessionRequest) {
+      const logoutApp =
+        await this.clientsService.findEnabledSmartApplicationByAppId(clientId);
+      if (!logoutApp) return undefined;
+
+      return this.toOidcClient(logoutApp.parentClient, {
+        appId: clientId,
+        redirectUris: logoutApp.app.redirectUris ?? [],
+        allowedScopes: logoutApp.app.allowedScopes ?? [],
+        postLogoutRedirectUris:
+          logoutApp.app.postLogoutRedirectUris ?? [],
+      });
+    }
+
+    const params = request?.oidc?.params ?? {};
+    const query = (request as any)?.query ?? {};
+    const redirectUri =
+      typeof params.redirect_uri === 'string'
+        ? params.redirect_uri
+        : typeof query.redirect_uri === 'string'
+          ? query.redirect_uri
+          : undefined;
+
+    if (!redirectUri) return undefined;
+
+    const resolved =
+      await this.clientsService.findSmartApplicationByAppIdAndRedirectUri(
+        clientId,
+        redirectUri,
+      );
+
+    if (!resolved) return undefined;
+
+    return this.toOidcClient(resolved.parentClient, {
+      appId: clientId,
+      redirectUris: resolved.app.redirectUris ?? [],
+      allowedScopes: resolved.app.allowedScopes ?? [],
+      postLogoutRedirectUris: resolved.app.postLogoutRedirectUris ?? [],
+    });
   }
 
   /**
@@ -131,9 +186,19 @@ export class OidcClientAdapter {
    * Convert our domain Client entity into the format expected
    * by oidc-provider.
    */
-  private toOidcClient(client: Client): Record<string, unknown> {
+  private toOidcClient(
+    client: Client,
+    smartApp?: {
+      appId: string;
+      redirectUris: string[];
+      allowedScopes: string[];
+      postLogoutRedirectUris: string[];
+    },
+  ): Record<string, unknown> {
     return {
-      client_id: client.clientId,
+      // Externally the SMART App ID is the OAuth client_id. The parent
+      // client remains the source of identity, authentication and policy.
+      client_id: smartApp?.appId ?? client.clientId,
 
       ...(client.clientSecret
         ? {
@@ -143,7 +208,7 @@ export class OidcClientAdapter {
 
       client_name: client.name,
 
-      redirect_uris: client.redirectUris ?? [],
+      redirect_uris: smartApp?.redirectUris ?? client.redirectUris ?? [],
 
       /*
        * OIDC RP-Initiated Logout
@@ -151,7 +216,8 @@ export class OidcClientAdapter {
        * oidc-provider uses this list to validate
        * post_logout_redirect_uri.
        */
-      post_logout_redirect_uris: client.postLogoutRedirectUris ?? [],
+      post_logout_redirect_uris:
+        smartApp?.postLogoutRedirectUris ?? client.postLogoutRedirectUris ?? [],
 
       // Expose the provider-wide SMART vocabulary so newly selected
       // scopes do not require a client-metadata refresh or server restart.
@@ -168,7 +234,9 @@ export class OidcClientAdapter {
               (SMART_SUPPORTED_SCOPES as readonly string[]).includes(scope) ||
               ['profile', 'email', 'roles', 'scim'].includes(scope),
           ),
-          ...expandSmartScopeGrants(client.smartConfig?.allowedScopes ?? []),
+          ...expandSmartScopeGrants(
+            smartApp?.allowedScopes ?? client.smartConfig?.allowedScopes ?? [],
+          ),
         ]),
       ].join(' '),
 

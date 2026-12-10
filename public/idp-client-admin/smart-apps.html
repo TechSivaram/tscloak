@@ -87,6 +87,14 @@
                     >One exact HTTPS callback URL per line. Localhost is allowed
                     for development.</small
                   ></label
+                ><label
+                  >Post-logout redirect URLs<textarea
+                    name="postLogoutRedirectUris"
+                    placeholder="https://app.example.com/"
+                  ></textarea
+                  ><small
+                    >Allowed destinations after OIDC logout. Enter one exact HTTPS URL per line. Localhost is allowed for development.</small
+                  ></label
                 >
                 <fieldset class="selection-fieldset">
                   <legend>Launch modes available to this app</legend>
@@ -140,7 +148,29 @@
                 </p>
               </div>
             </div>
-            <div id="appsList" class="field-grid"></div>
+            <div class="smart-app-toolbar">
+              <label class="smart-app-search">
+                <span class="sr-only">Search SMART applications</span>
+                <input
+                  type="search"
+                  id="appsSearch"
+                  placeholder="Search by application name or App ID"
+                  autocomplete="off"
+                />
+              </label>
+              <label class="smart-app-page-size">
+                <span>Rows per page</span>
+                <select id="appsPageSize">
+                  <option value="10" selected>10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+              </label>
+              <span id="appsCount" class="smart-app-count" aria-live="polite"></span>
+            </div>
+            <div id="appsList" class="field-grid" aria-live="polite"></div>
+            <div id="appsPagination" class="smart-app-pagination" aria-label="SMART applications pages"></div>
           </section>
         </main>
       </div>

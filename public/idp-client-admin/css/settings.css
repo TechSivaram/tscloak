@@ -1149,3 +1149,89 @@ body.smart-page .section-number {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+
+/* SMART application registry: searchable, paginated and responsive. */
+.smart-app-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px 0 8px;
+}
+.smart-app-search {
+  flex: 1 1 320px;
+}
+.smart-app-search input,
+.smart-app-page-size select {
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+}
+.smart-app-search input {
+  width: 100%;
+}
+.smart-app-page-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 750;
+}
+.smart-app-page-size select {
+  min-width: 76px;
+}
+.smart-app-count {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.smart-app-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 18px 0 4px;
+}
+.smart-app-pagination button {
+  min-width: 38px;
+  min-height: 36px;
+  padding: 7px 11px;
+}
+.smart-app-pagination button.active {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+.smart-app-pagination button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 600px) {
+  .smart-app-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .smart-app-page-size {
+    justify-content: space-between;
+  }
+  .smart-app-count {
+    white-space: normal;
+  }
+}
