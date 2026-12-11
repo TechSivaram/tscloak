@@ -38,21 +38,6 @@ export class TypeOrmClientRepository implements ClientRepository {
     });
   }
 
-  async findByClientIdWithSmartConfig(
-    clientId: string,
-  ): Promise<Client | null> {
-    return this.repository.findOne({
-      where: { clientId },
-      relations: {
-        smartConfig: {
-          redirectUris: true,
-          launchTypeRecords: true,
-          scopeRecords: true,
-        },
-      },
-    });
-  }
-
   async save(client: Client): Promise<Client> {
     return this.repository.save(client);
   }

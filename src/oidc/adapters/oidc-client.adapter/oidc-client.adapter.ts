@@ -1,4 +1,3 @@
-import { ConfigService } from '@nestjs/config';
 import { ClientsService } from '../../../clients/clients.service';
 import {
   expandSmartScopeGrants,
@@ -8,12 +7,13 @@ import { Client } from '../../../clients/entities/client.entity';
 import { InteractionMode } from '../../../clients/enums/interaction-mode.enum';
 import { oidcRequestContext } from '../../oidc-request-context';
 import { SmartClientResolutionService } from '../../../smart/services/smart-client-resolution.service';
+import { SmartApplicationService } from '../../../smart/services/smart-application.service';
 
 export class OidcClientAdapter {
   constructor(
     private readonly clientsService: ClientsService,
-    private readonly config: ConfigService,
     private readonly smartClientResolutionService: SmartClientResolutionService,
+    private readonly smartApplicationService: SmartApplicationService,
   ) {}
 
   /**
@@ -29,7 +29,7 @@ export class OidcClientAdapter {
     // Preserve existing OAuth client registrations. SMART App IDs are
     // considered only when no normal OAuth client has this identifier.
     const client =
-      await this.clientsService.findByClientIdWithSmartConfig(clientId);
+      await this.smartApplicationService.findClientForOidc(clientId);
 
     if (client) {
       if (!client.enabled) return undefined;

@@ -1,13 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { SmartApplicationService } from './smart-application.service';
-import { ClientsService } from '../../clients/clients.service';
 import { isSmartScope, isSmartScopeAllowed } from '../constants/smart-scopes';
 
 /** Handles SMART App Launch authorization validation within the OIDC lifecycle. */
 @Injectable()
 export class SmartAuthorizationService {
   constructor(
-    private readonly clientsService: ClientsService,
     private readonly smartApplicationService: SmartApplicationService,
   ) {}
 
@@ -40,7 +38,7 @@ export class SmartAuthorizationService {
     const requestedRedirect =
       typeof ctx.query.redirect_uri === 'string' ? ctx.query.redirect_uri : '';
     const normalClient =
-      await this.clientsService.findByClientIdWithSmartConfig(clientId);
+      await this.smartApplicationService.findClientForOidc(clientId);
 
     // A normal OAuth client keeps its existing behavior. If it does
     // not exist, interpret client_id as a SMART App ID and resolve the

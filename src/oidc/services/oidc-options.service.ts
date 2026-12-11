@@ -740,8 +740,8 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
       if (modelName === 'Client') {
         return new OidcClientAdapter(
           this.clientsService,
-          this.config,
           this.smartClientResolutionService,
+          this.smartApplicationService,
         );
       }
 

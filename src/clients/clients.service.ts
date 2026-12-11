@@ -7,9 +7,7 @@ import {
 import { randomBytes } from 'crypto';
 
 import { ConfigService } from '@nestjs/config';
-import { DataSource } from 'typeorm';
 import { Client } from './entities/client.entity';
-import { ClientSmartApplication } from '../smart/entities/client-smart-application.entity';
 import { InteractionMode } from './enums/interaction-mode.enum';
 import { ClientRepository } from './repositories/client.repository';
 
@@ -112,84 +110,6 @@ export class ClientsService {
     }
 
     return null;
-  }
-
-  private hydrateLegacySmartValues(
-    config: NonNullable<Client['smartConfig']>,
-  ): void {
-    config.launchTypeRecords ??= [];
-    config.scopeRecords ??= [];
-    config.launchTypes = config.launchTypeRecords.length
-      ? config.launchTypeRecords.map((item) => item.value)
-      : (config.launchTypes ?? []);
-    config.allowedScopes = config.scopeRecords.length
-      ? config.scopeRecords.map((item) => item.value)
-      : (config.allowedScopes ?? []);
-    config.fhirAudience ??= config.allowedAudiences?.[0] ?? null;
-  }
-
-  /**
-   * Compatibility bridge for installations that stored SMART callback URLs
-   * directly on the parent configuration before SMART applications existed.
-   * The dedicated SMART service owns all new configuration and app writes.
-   */
-  private async ensureLegacySmartApplications(
-    config: NonNullable<Client['smartConfig']>,
-  ): Promise<void> {
-    const repository = this.dataSource.getRepository(ClientSmartApplication);
-    const existingCount = await repository.count({
-      where: { smartConfigId: config.id },
-    });
-    if (existingCount > 0) return;
-
-    const legacyUris = (config.redirectUris ?? [])
-      .map((item) => item.value)
-      .filter(Boolean);
-    if (!legacyUris.length) return;
-
-    await repository.save(
-      legacyUris.map((uri, index) =>
-        repository.create({
-          smartConfigId: config.id,
-          name: `Migrated SMART app ${index + 1}`,
-          redirectUris: [uri],
-          launchTypes: config.launchTypes ?? [],
-          allowedScopes: config.allowedScopes ?? [],
-          enabled: true,
-        }),
-      ),
-    );
-  }
-
-  async findByClientIdWithSmartConfig(
-    clientId: string,
-  ): Promise<Client | null> {
-    const client = await this.clients.findByClientIdWithSmartConfig(clientId);
-    if (client) {
-      // SMART redirect URIs remain separate from generic OIDC client metadata.
-      // Expose the union to oidc-provider without moving SMART administration
-      // back into the generic ClientsService.
-      if (client.smartConfig) {
-        this.hydrateLegacySmartValues(client.smartConfig);
-        await this.ensureLegacySmartApplications(client.smartConfig);
-      }
-      const legacySmartUris = (client.smartConfig?.redirectUris ?? [])
-        .map((item) => item.value)
-        .filter(Boolean);
-      const apps = client.smartConfig?.enabled
-        ? await this.dataSource.getRepository(ClientSmartApplication).find({
-            where: { smartConfigId: client.smartConfig.id, enabled: true },
-          })
-        : [];
-      const appUris = apps.flatMap((app) => app.redirectUris ?? []);
-      client.redirectUris = this.resolveRedirectUris(client, [
-        ...legacySmartUris,
-        ...appUris,
-      ]);
-      client.postLogoutRedirectUris =
-        this.resolvePostLogoutRedirectUris(client);
-    }
-    return client;
   }
 
   async findByClientId(clientId: string): Promise<Client | null> {
@@ -310,7 +230,6 @@ export class ClientsService {
   constructor(
     private readonly clients: ClientRepository,
     private readonly config: ConfigService,
-    private readonly dataSource: DataSource,
   ) {}
 
   async createClient(input: CreateClientInput): Promise<CreatedClient> {

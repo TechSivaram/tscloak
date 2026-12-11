@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { ClientsService } from '../../clients/clients.service';
 import { SmartApplicationService } from './smart-application.service';
 import { expandSmartScopeGrants } from '../constants/smart-scopes';
 
@@ -7,7 +6,6 @@ import { expandSmartScopeGrants } from '../constants/smart-scopes';
 @Injectable()
 export class SmartTokenService {
   constructor(
-    private readonly clientsService: ClientsService,
     private readonly smartApplicationService: SmartApplicationService,
   ) {}
 
@@ -57,9 +55,7 @@ export class SmartTokenService {
           ...smartResolution.parentClient,
           smartConfig: smartResolution.smartConfig,
         }
-      : await this.clientsService.findByClientIdWithSmartConfig(
-          client.clientId,
-        );
+      : await this.smartApplicationService.findClientForOidc(client.clientId);
 
     const clientResource = `urn:tscloak:client:${encodeURIComponent(client.clientId)}`;
 

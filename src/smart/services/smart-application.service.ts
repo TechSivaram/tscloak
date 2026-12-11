@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { ClientRepository } from '../../clients/repositories/client.repository';
+import { ClientsService } from '../../clients/clients.service';
 import { Client } from '../../clients/entities/client.entity';
 import { ClientSmartConfig } from '../entities/client-smart-config.entity';
 import { ClientSmartApplication } from '../entities/client-smart-application.entity';
@@ -18,14 +18,74 @@ import { isSmartScopeAllowed } from '../constants/smart-scopes';
 @Injectable()
 export class SmartApplicationService {
   constructor(
-    private readonly clients: ClientRepository,
+    private readonly clientsService: ClientsService,
     private readonly dataSource: DataSource,
   ) {}
+
+  /**
+   * Build the OIDC-facing client representation while keeping SMART-specific
+   * redirect URI aggregation and legacy data compatibility inside this module.
+   *
+   * The base ClientsService remains responsible only for ordinary OIDC client
+   * metadata and its standard callback/logout URI rules.
+   */
+  async findClientForOidc(clientId: string): Promise<Client | null> {
+    const [client, clientWithSmartConfig] = await Promise.all([
+      this.clientsService.findByClientId(clientId),
+      this.findClientWithSmartConfig(clientId),
+    ]);
+
+    if (!client) return null;
+
+    const config = clientWithSmartConfig?.smartConfig ?? null;
+    if (!config) return client;
+
+    this.hydrateLegacySmartValues(config);
+    await this.ensureLegacySmartApplications(config);
+
+    const legacySmartUris = (config.redirectUris ?? [])
+      .map((item) => item.value)
+      .filter(Boolean);
+
+    const apps = config.enabled
+      ? await this.dataSource.getRepository(ClientSmartApplication).find({
+          where: { smartConfigId: config.id, enabled: true },
+        })
+      : [];
+
+    const appUris = apps.flatMap((app) => app.redirectUris ?? []);
+
+    client.smartConfig = config;
+    client.redirectUris = [
+      ...new Set([
+        ...(client.redirectUris ?? []),
+        ...legacySmartUris,
+        ...appUris,
+      ]),
+    ];
+
+    return client;
+  }
+
+  private async findClientWithSmartConfig(
+    clientId: string,
+  ): Promise<Client | null> {
+    return this.dataSource.getRepository(Client).findOne({
+      where: { clientId },
+      relations: {
+        smartConfig: {
+          redirectUris: true,
+          launchTypeRecords: true,
+          scopeRecords: true,
+        },
+      },
+    });
+  }
 
   async getSmartConfigForClient(
     clientId: string,
   ): Promise<ClientSmartConfig | null> {
-    const client = await this.clients.findByClientIdWithSmartConfig(clientId);
+    const client = await this.findClientWithSmartConfig(clientId);
     if (!client) throw new NotFoundException('Client not found');
     const config = client.smartConfig;
     if (!config) return null;
