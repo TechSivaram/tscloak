@@ -362,7 +362,10 @@ export class ClientsService {
 
     // Bound page size to keep the admin endpoint responsive even when a
     // client registers a large number of SMART applications.
-    const pageSize = Math.min(100, Math.max(1, Math.floor(options.pageSize || 10)));
+    const pageSize = Math.min(
+      100,
+      Math.max(1, Math.floor(options.pageSize || 10)),
+    );
     const page = Math.max(1, Math.floor(options.page || 1));
     const search = String(options.search ?? '').trim();
 
@@ -456,7 +459,11 @@ export class ClientsService {
       ...new Set(input.redirectUris.map((v) => v.trim()).filter(Boolean)),
     ];
     app.postLogoutRedirectUris = [
-      ...new Set((input.postLogoutRedirectUris ?? []).map((v) => v.trim()).filter(Boolean)),
+      ...new Set(
+        (input.postLogoutRedirectUris ?? [])
+          .map((v) => v.trim())
+          .filter(Boolean),
+      ),
     ];
     app.launchTypes = [...new Set(input.launchTypes)];
     app.allowedScopes = [...new Set(input.allowedScopes)];
@@ -482,7 +489,11 @@ export class ClientsService {
    */
   async findEnabledSmartApplicationByAppId(
     appId: string,
-  ): Promise<{ app: ClientSmartApplication; smartConfig: ClientSmartConfig; parentClient: Client } | null> {
+  ): Promise<{
+    app: ClientSmartApplication;
+    smartConfig: ClientSmartConfig;
+    parentClient: Client;
+  } | null> {
     if (!appId) return null;
 
     const app = await this.dataSource
@@ -507,7 +518,11 @@ export class ClientsService {
   async findSmartApplicationByAppIdAndRedirectUri(
     appId: string,
     redirectUri: string,
-  ): Promise<{ app: ClientSmartApplication; smartConfig: ClientSmartConfig; parentClient: Client } | null> {
+  ): Promise<{
+    app: ClientSmartApplication;
+    smartConfig: ClientSmartConfig;
+    parentClient: Client;
+  } | null> {
     if (!appId || !redirectUri) return null;
 
     const app = await this.dataSource

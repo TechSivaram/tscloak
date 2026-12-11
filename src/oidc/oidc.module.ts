@@ -15,6 +15,7 @@ import { IdentityModule } from 'src/identity/identity.module';
 import { MfaModule } from 'src/mfa/mfa.module';
 import { SecurityModule } from 'src/security/security.module';
 import { SigningKeysModule } from 'src/signing-keys/signing-keys.module';
+import { SmartModule } from '../smart/smart.module';
 import { OidcMfaChallenge } from './entities/oidc-mfa-challenge.entity';
 import { ClientRegistrationPolicyModule } from './services/client-registration-policy/client-registration-policy.module';
 import { OidcMfaChallengeService } from './services/oidc-mfa-challenge.service';
@@ -27,6 +28,7 @@ import { OidcOptionsService } from './services/oidc-options.service';
 
     AuthenticationModule,
     ClientsModule,
+    SmartModule,
     IdentityModule,
     SecurityModule,
     OidcPersistenceModule,
@@ -49,6 +51,7 @@ import { OidcOptionsService } from './services/oidc-options.service';
       imports: [
         ConfigModule,
         ClientsModule,
+        SmartModule,
         IdentityModule,
         OidcPersistenceModule,
         SigningKeysModule,

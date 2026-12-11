@@ -23,8 +23,7 @@ export class AuthenticationService {
     // authorization, client_id is the SMART App ID, while users are owned by
     // the parent TSCloak client. Resolve the app using the exact redirect URI
     // before looking up the user in the parent client's user directory.
-    const normalClient =
-      await this.clientsService.findByClientId(client_id);
+    const normalClient = await this.clientsService.findByClientId(client_id);
 
     let authenticationClientId = client_id;
 
@@ -36,7 +35,10 @@ export class AuthenticationService {
           )
         : null;
 
-      if (!smartResolution?.app?.enabled || !smartResolution.parentClient?.enabled) {
+      if (
+        !smartResolution?.app?.enabled ||
+        !smartResolution.parentClient?.enabled
+      ) {
         throw new UnauthorizedException('Invalid username or password');
       }
 

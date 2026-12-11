@@ -57,8 +57,7 @@ export class OidcClientAdapter {
         appId: clientId,
         redirectUris: logoutApp.app.redirectUris ?? [],
         allowedScopes: logoutApp.app.allowedScopes ?? [],
-        postLogoutRedirectUris:
-          logoutApp.app.postLogoutRedirectUris ?? [],
+        postLogoutRedirectUris: logoutApp.app.postLogoutRedirectUris ?? [],
       });
     }
 

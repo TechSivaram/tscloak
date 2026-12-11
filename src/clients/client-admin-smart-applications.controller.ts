@@ -27,7 +27,11 @@ class SmartApplicationDto {
   @IsOptional() @IsString() id?: string;
   @IsString() name: string;
   @IsArray() @ArrayUnique() @IsString({ each: true }) redirectUris: string[];
-  @IsOptional() @IsArray() @ArrayUnique() @IsString({ each: true }) postLogoutRedirectUris?: string[];
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsString({ each: true })
+  postLogoutRedirectUris?: string[];
   @IsArray() @ArrayUnique() @IsString({ each: true }) launchTypes: string[];
   @IsArray() @ArrayUnique() @IsString({ each: true }) allowedScopes: string[];
   @IsOptional() @IsBoolean() enabled?: boolean;
