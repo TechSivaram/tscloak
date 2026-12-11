@@ -10,33 +10,62 @@ export class SmartAuthorizationService {
   ) {}
 
   async handleAuthorizationRequest(ctx: any, next: () => Promise<any>) {
-    if (ctx.method !== 'GET' || ctx.path !== '/auth') return next();
+    if (!['GET', 'POST'].includes(ctx.method) || ctx.path !== '/auth') {
+      return next();
+    }
+
+    // oidc-provider accepts authorization parameters from the query string
+    // for GET and form-encoded request body for POST. Keep the two transports
+    // separate so a query parameter cannot override a POST form parameter.
+    const requestParams =
+      ctx.method === 'POST'
+        ? (ctx.request?.body ?? ctx.req?.body ?? {})
+        : (ctx.query ?? {});
+
+    if (
+      !requestParams ||
+      typeof requestParams !== 'object' ||
+      Array.isArray(requestParams)
+    ) {
+      ctx.status = 400;
+      ctx.type = 'application/json';
+      ctx.body = {
+        error: 'invalid_request',
+        error_description:
+          'Authorization POST requests must use form-encoded parameters.',
+      };
+      return;
+    }
 
     const clientId =
-      typeof ctx.query.client_id === 'string' ? ctx.query.client_id : undefined;
+      typeof requestParams.client_id === 'string'
+        ? requestParams.client_id
+        : undefined;
     if (!clientId) return next();
 
     const scopeValue =
-      typeof ctx.query.scope === 'string' ? ctx.query.scope : '';
+      typeof requestParams.scope === 'string' ? requestParams.scope : '';
     const requestedScopes = scopeValue.split(/\s+/).filter(Boolean);
     const smartScopes = requestedScopes.filter(
       (scope) =>
         isSmartScope(scope) && !['openid', 'offline_access'].includes(scope),
     );
 
-    const launchValue = ctx.query.launch;
-    const audValue = ctx.query.aud;
-    const resourceValue = ctx.query.resource;
+    const launchValue = requestParams.launch;
+    const audValue = requestParams.aud;
+    const resourceValue = requestParams.resource;
     const isSmartRequest =
       launchValue !== undefined ||
       audValue !== undefined ||
       smartScopes.length > 0 ||
-      ctx.query.appId !== undefined;
+      requestParams.appId !== undefined;
 
     if (!isSmartRequest) return next();
 
     const requestedRedirect =
-      typeof ctx.query.redirect_uri === 'string' ? ctx.query.redirect_uri : '';
+      typeof requestParams.redirect_uri === 'string'
+        ? requestParams.redirect_uri
+        : '';
     const normalClient =
       await this.smartApplicationService.findClientForOidc(clientId);
 
@@ -121,7 +150,7 @@ export class SmartAuthorizationService {
 
     // SMART uses `aud`; oidc-provider selects the resource server using
     // RFC 8707's `resource` parameter.
-    if (aud && !resource) ctx.query.resource = aud;
+    if (aud && !resource) requestParams.resource = aud;
 
     // The SMART App's selected scopes are the runtime authorization
     // boundary. Parent-client scopes are used when configuring the app
@@ -162,7 +191,7 @@ export class SmartAuthorizationService {
       // Preserve any other claims requested by the SMART app while
       // binding the EHR-provided value to this authorization code.
       let claimsRequest: Record<string, any> = {};
-      const rawClaims = ctx.query.claims;
+      const rawClaims = requestParams.claims;
       if (rawClaims !== undefined) {
         if (typeof rawClaims !== 'string') {
           fail('The claims parameter must be a single JSON object.');
@@ -200,7 +229,7 @@ export class SmartAuthorizationService {
         essential: true,
       };
       claimsRequest.userinfo = userInfoClaims;
-      ctx.query.claims = JSON.stringify(claimsRequest);
+      requestParams.claims = JSON.stringify(claimsRequest);
     } else {
       if (requestedScopes.includes('launch')) {
         fail('The launch scope requires an EHR-provided launch parameter.');
@@ -225,9 +254,9 @@ export class SmartAuthorizationService {
 
       // A client must not be able to manufacture a launch claim for a
       // standalone authorization request.
-      if (typeof ctx.query.claims === 'string') {
+      if (typeof requestParams.claims === 'string') {
         try {
-          const requestedClaims = JSON.parse(ctx.query.claims);
+          const requestedClaims = JSON.parse(requestParams.claims);
           if (
             requestedClaims?.userinfo?.launch !== undefined ||
             requestedClaims?.id_token?.launch !== undefined

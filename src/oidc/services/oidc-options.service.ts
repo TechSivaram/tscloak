@@ -75,6 +75,29 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
      */
     const jwks = this.signingKeyService.getPrivateJwks();
 
+    // Authorization POST is enabled for SMART in every environment.
+    // Local HTTP development uses Lax/non-Secure cookies; production
+    // HTTPS deployments use None/Secure for cross-site authorization.
+    const postAuthorizationEnabled =
+      this.config.get<string>('OIDC_POST_AUTHORIZATION') !== 'false';
+    const configuredSameSite = (
+      this.config.get<string>('OIDC_COOKIE_SAME_SITE') ??
+      (this.config.get<string>('NODE_ENV') === 'production' ? 'none' : 'lax')
+    ).toLowerCase();
+    const cookieSameSite = ['strict', 'lax', 'none'].includes(configuredSameSite)
+      ? configuredSameSite
+      : 'lax';
+    const cookieSecure = this.config.get<string>('OIDC_COOKIE_SECURE')
+      ? this.config.get<string>('OIDC_COOKIE_SECURE') === 'true'
+      : this.config.get<string>('NODE_ENV') === 'production';
+
+    if (cookieSameSite === 'none' && !cookieSecure) {
+      throw new Error(
+        'Invalid OIDC cookie configuration: SameSite=None requires OIDC_COOKIE_SECURE=true. ' +
+        'For local HTTP development, use SameSite=Lax and OIDC_COOKIE_SECURE=false.',
+      );
+    }
+
     return {
       factory: ({ issuer, config, module }) => {
         const provider = new module.Provider(issuer, config);
@@ -355,6 +378,20 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
         },
 
         conformIdTokenClaims: false,
+
+        /**
+         * SMART App Launch requires both GET and form-encoded POST
+         * authorization requests. Cookie policy is environment-configurable:
+         * Lax/non-Secure for same-site localhost HTTP development, and
+         * None/Secure for cross-site production HTTPS deployments.
+         */
+        enableHttpPostMethods: postAuthorizationEnabled,
+        cookies: {
+          long: {
+            sameSite: cookieSameSite as 'strict' | 'lax' | 'none',
+            secure: cookieSecure,
+          },
+        },
 
         /**
          * TOKEN AND SESSION LIFETIMES

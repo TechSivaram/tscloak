@@ -252,6 +252,30 @@ describe('OIDC PKCE security (e2e)', () => {
     oidc = await getDiscovery();
   });
 
+  it('accepts form-encoded POST authorization requests', async () => {
+    const agent = request.agent(baseUrl);
+    const { challenge } = createPkce();
+    const params = {
+      client_id: clientId,
+      redirect_uri: redirectUri,
+      response_type: 'code',
+      scope: 'openid profile email offline_access roles',
+      state: `post-state-${randomBytes(12).toString('base64url')}`,
+      nonce: `post-nonce-${randomBytes(12).toString('base64url')}`,
+      code_challenge: challenge,
+      code_challenge_method: 'S256',
+    };
+
+    const endpoint = new URL(oidc.authorization_endpoint);
+    const response = await agent
+      .post(endpoint.pathname)
+      .type('form')
+      .send(params)
+      .ok(() => true);
+
+    expectHostedInteraction(response);
+  });
+
   it('rejects authorization without code_challenge after interaction', async () => {
     const context = await beginAuthorization(oidc.authorization_endpoint, {
       code_challenge: '',
