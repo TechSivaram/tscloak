@@ -1,8 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  expandSmartScopeGrants,
-  SMART_SUPPORTED_SCOPES,
-} from '../../smart/constants/smart-scopes';
+import { SMART_SUPPORTED_SCOPES } from '../../smart/constants/smart-scopes';
 import { ConfigService } from '@nestjs/config';
 import { readFile } from 'fs/promises';
 import { interactionPolicy } from 'oidc-provider';
@@ -21,6 +18,7 @@ import { SigningKeyService } from 'src/signing-keys/services/signing-key/signing
 import { ClientsService } from '../../clients/clients.service';
 import { SmartAuthorizationService } from '../../smart/services/smart-authorization.service';
 import { SmartClientResolutionService } from '../../smart/services/smart-client-resolution.service';
+import { SmartTokenService } from '../../smart/services/smart-token.service';
 import { OidcClientAdapter } from '../adapters/oidc-client.adapter/oidc-client.adapter';
 import { OidcAdapter } from '../adapters/oidc.adapter/oidc.adapter';
 import { oidcRequestContext } from '../oidc-request-context';
@@ -40,6 +38,7 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
     private readonly clientsService: ClientsService,
     private readonly smartAuthorizationService: SmartAuthorizationService,
     private readonly smartClientResolutionService: SmartClientResolutionService,
+    private readonly smartTokenService: SmartTokenService,
   ) {}
 
   /**
@@ -415,7 +414,7 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
          * whose standard claims payload carries the same request context.
          */
         extraTokenClaims: async (ctx) =>
-          this.smartAuthorizationService.getExtraTokenClaims(ctx),
+          this.smartTokenService.getExtraTokenClaims(ctx),
 
         /**
          * Additional dynamic client metadata.
@@ -517,72 +516,12 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
             // including OpenID scope requests.
             useGrantedResource: async () => true,
 
-            getResourceServerInfo: async (ctx, resourceIndicator, client) => {
-              // For SMART requests oidc-provider's client_id is the SMART App ID,
-              // not the parent Client ID. Resolve the app again using the same
-              // appId + redirect_uri pair supplied at token exchange.
-              const oidcParams = (ctx as any)?.oidc?.params ?? {};
-              const requestBody = (ctx as any)?.request?.body ?? {};
-              const tokenRedirectUri =
-                typeof oidcParams.redirect_uri === 'string'
-                  ? oidcParams.redirect_uri
-                  : typeof requestBody.redirect_uri === 'string'
-                    ? requestBody.redirect_uri
-                    : undefined;
-              const smartResolution = tokenRedirectUri
-                ? await this.clientsService.findSmartApplicationByAppIdAndRedirectUri(
-                    client.clientId,
-                    tokenRedirectUri,
-                  )
-                : null;
-              const registeredClient = smartResolution?.parentClient
-                ? {
-                    ...smartResolution.parentClient,
-                    smartConfig: smartResolution.smartConfig,
-                  }
-                : await this.clientsService.findByClientIdWithSmartConfig(
-                    client.clientId,
-                  );
-
-              const clientResource = `urn:tscloak:client:${encodeURIComponent(
-                client.clientId,
-              )}`;
-
-              // Preserve the default TSCloak resource for ordinary OIDC.
-              if (resourceIndicator === clientResource) {
-                return {
-                  audience: client.clientId,
-                  scope:
-                    registeredClient?.allowedScopes.join(' ') ??
-                    'openid profile email offline_access roles',
-                  accessTokenFormat: 'jwt',
-                };
-              }
-
-              // Non-default resources must match this Client's enabled SMART
-              // FHIR audience; arbitrary Resource Indicators are not accepted.
-              if (
-                !registeredClient?.smartConfig?.enabled ||
-                !registeredClient.smartConfig.fhirAudience ||
-                resourceIndicator !== registeredClient.smartConfig.fhirAudience
-              ) {
-                throw new Error('Unregistered SMART FHIR audience');
-              }
-
-              if (!smartResolution?.app) {
-                throw new Error('Unregistered SMART application');
-              }
-
-              return {
-                audience: registeredClient.smartConfig.fhirAudience,
-                // Issue only the grants selected for this SMART App. Do not
-                // widen the token to every scope enabled on the parent client.
-                scope: expandSmartScopeGrants(
-                  smartResolution.app.allowedScopes ?? [],
-                ).join(' '),
-                accessTokenFormat: 'jwt',
-              };
-            },
+            getResourceServerInfo: async (ctx, resourceIndicator, client) =>
+              this.smartTokenService.getResourceServerInfo(
+                ctx,
+                resourceIndicator,
+                client,
+              ),
           },
 
           /**

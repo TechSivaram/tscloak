@@ -244,20 +244,4 @@ export class SmartAuthorizationService {
 
     await next();
   }
-
-  /** Adds the EHR launch context to SMART access tokens at issuance/refresh. */
-  getExtraTokenClaims(ctx: any): Record<string, string> | undefined {
-    const source =
-      ctx.oidc.entities.AuthorizationCode ?? ctx.oidc.entities.RefreshToken;
-    const claims = source?.claims as
-      { userinfo?: { launch?: string | { value?: unknown } } } | undefined;
-    const requestedLaunch = claims?.userinfo?.launch;
-    const launch =
-      typeof requestedLaunch === 'string'
-        ? requestedLaunch
-        : requestedLaunch?.value;
-    return typeof launch === 'string' && launch.length > 0
-      ? { launch }
-      : undefined;
-  }
 }
