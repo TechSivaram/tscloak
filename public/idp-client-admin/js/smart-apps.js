@@ -48,13 +48,42 @@
     document.getElementById('appsCount').textContent =
       totalApps === 0 ? 'No applications found' : `Showing ${first}-${last} of ${totalApps}`;
 
-    list.innerHTML =
-      apps
-        .map(
-          (a) =>
-            `<article class="settings-section"><div class="section-heading"><div><h3>${escapeHtml(a.name)}</h3><p>App ID: <code>${escapeHtml(a.id)}</code></p></div><span>${a.enabled ? 'Enabled' : 'Disabled'}</span></div><p><strong>Redirect URLs</strong><br>${(a.redirectUris || []).map(escapeHtml).join('<br>') || 'None configured'}</p><p><strong>Post-logout redirect URLs</strong><br>${(a.postLogoutRedirectUris || []).map(escapeHtml).join('<br>') || 'None configured'}</p><p><strong>Scopes:</strong> ${(a.allowedScopes || []).length} · <strong>Launch modes:</strong> ${(a.launchTypes || []).map(escapeHtml).join(', ') || 'None'}</p><div class="settings-actions"><button type="button" data-edit="${escapeHtml(a.id)}" class="secondary">Edit</button><button type="button" data-delete="${escapeHtml(a.id)}" class="secondary">Delete</button></div></article>`,
-        )
-        .join('') || `<p>${searchTerm ? 'No SMART applications match your search.' : 'No SMART applications registered yet.'}</p>`;
+    list.innerHTML = apps.length
+      ? `<div class="smart-app-table-wrap"><table class="smart-app-table">
+          <thead><tr>
+            <th scope="col">Application</th>
+            <th scope="col">App ID</th>
+            <th scope="col">Authorization redirect URLs</th>
+            <th scope="col">Post-logout redirect URLs</th>
+            <th scope="col">Scopes</th>
+            <th scope="col">Launch modes</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr></thead>
+          <tbody>${apps.map((a) => {
+            const redirectUris = (a.redirectUris || []).map(escapeHtml);
+            const logoutUris = (a.postLogoutRedirectUris || []).map(escapeHtml);
+            const launchTypes = (a.launchTypes || []).map(escapeHtml);
+            return `<tr>
+              <td class="smart-app-name" data-label="Application"><strong>${escapeHtml(a.name)}</strong></td>
+              <td data-label="App ID"><code class="smart-app-id">${escapeHtml(a.id)}</code></td>
+              <td class="smart-app-urls" data-label="Authorization redirect URLs">${redirectUris.length ? redirectUris.join('<br>') : '<span class="muted">None configured</span>'}</td>
+              <td class="smart-app-urls" data-label="Post-logout redirect URLs">${logoutUris.length ? logoutUris.join('<br>') : '<span class="muted">None configured</span>'}</td>
+              <td data-label="Scopes">${(a.allowedScopes || []).length}</td>
+              <td data-label="Launch modes">${launchTypes.length ? launchTypes.join('<br>') : '<span class="muted">None</span>'}</td>
+              <td data-label="Status"><span class="smart-app-status ${a.enabled ? 'is-enabled' : 'is-disabled'}">${a.enabled ? 'Enabled' : 'Disabled'}</span></td>
+              <td data-label="Actions"><div class="smart-app-row-actions">
+                <button type="button" data-edit="${escapeHtml(a.id)}" class="secondary smart-app-action-btn" aria-label="Edit application" title="Edit application">
+                  <svg class="smart-app-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+                </button>
+                <button type="button" data-delete="${escapeHtml(a.id)}" class="secondary smart-app-action-btn is-destructive" aria-label="Delete application" title="Delete application">
+                  <svg class="smart-app-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
+                </button>
+              </div></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>`
+      : `<p>${searchTerm ? 'No SMART applications match your search.' : 'No SMART applications registered yet.'}</p>`;
 
     const pagination = document.getElementById('appsPagination');
     if (totalPages <= 1) {

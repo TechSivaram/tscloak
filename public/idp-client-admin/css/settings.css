@@ -1190,6 +1190,75 @@ body.smart-page .section-number {
   font-size: 11px;
   white-space: nowrap;
 }
+/* Registered SMART applications are displayed as a compact data grid. */
+.smart-app-grid-container {
+  width: 100%;
+  min-width: 0;
+  margin-top: 18px;
+}
+.smart-app-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+.smart-app-table {
+  width: 100%;
+  min-width: 1120px;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--ink);
+  font-size: 12px;
+}
+.smart-app-table th,
+.smart-app-table td {
+  padding: 13px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.smart-app-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f6f8f7;
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.smart-app-table tbody tr:last-child td { border-bottom: 0; }
+.smart-app-table tbody tr:hover { background: #fbfdfb; }
+.smart-app-table .smart-app-name { min-width: 130px; }
+.smart-app-id {
+  display: inline-block;
+  max-width: 190px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font-size: 10px;
+}
+.smart-app-urls {
+  min-width: 190px;
+  max-width: 260px;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.smart-app-status {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.smart-app-status.is-enabled { color: #147a3d; background: #eaf7ef; }
+.smart-app-status.is-disabled { color: #8a4b16; background: #fff3e4; }
+.smart-app-row-actions { display: flex; gap: 6px; }
+.smart-app-row-actions button { min-height: 32px; padding: 6px 10px; }
+.smart-app-table .muted { color: var(--muted); }
+
 .smart-app-pagination {
   display: flex;
   justify-content: center;
@@ -1233,5 +1302,1040 @@ body.smart-page .section-number {
   }
   .smart-app-count {
     white-space: normal;
+  }
+}
+
+
+/* SMART app editor: override the global two-column form grid.
+   Keep the heading full-width and arrange fields into two deliberate columns. */
+#appEditor form#appForm {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+#appEditor form#appForm > .section-heading {
+  width: 100%;
+  margin-bottom: 22px;
+}
+#appEditor form#appForm > .field-grid {
+  display: grid;
+  width: 100%;
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "app-name launch"
+    "redirect scopes"
+    "logout scopes"
+    "enabled scopes";
+  align-items: start;
+  gap: 16px 20px;
+  padding-top: 0;
+}
+#appEditor form#appForm > .field-grid > label:nth-child(1) {
+  grid-area: app-name;
+  grid-column: auto;
+}
+#appEditor form#appForm > .field-grid > label:nth-child(2) {
+  grid-area: redirect;
+  grid-column: auto;
+}
+#appEditor form#appForm > .field-grid > label:nth-child(3) {
+  grid-area: logout;
+  grid-column: auto;
+}
+#appEditor form#appForm > .field-grid > .selection-fieldset:nth-child(4) {
+  grid-area: launch;
+}
+#appEditor form#appForm > .field-grid > .selection-fieldset:nth-child(5) {
+  grid-area: scopes;
+  min-width: 0;
+}
+#appEditor form#appForm > .field-grid > .toggle-field {
+  grid-area: enabled;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 58px;
+  padding: 13px 15px;
+  border: 1px solid #dce9df;
+  border-radius: 10px;
+  background: #f5faf6;
+}
+#appEditor form#appForm > .field-grid > .toggle-field input {
+  width: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: #16803d;
+}
+#appEditor form#appForm > .settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: none;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+#appEditor #appScopeOptions {
+  grid-template-columns: minmax(0, 1fr);
+  max-height: 360px;
+}
+#appEditor .selection-fieldset {
+  min-width: 0;
+  margin: 0;
+}
+@media (max-width: 900px) {
+  #appEditor form#appForm > .field-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "app-name"
+      "redirect"
+      "logout"
+      "launch"
+      "scopes"
+      "enabled";
+  }
+}
+
+
+/* Keep the app availability switch prominent, immediately below the editor heading. */
+.smart-app-enabled-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: 16px;
+  padding: 12px 15px;
+  border: 1px solid rgba(20, 123, 55, 0.14);
+  border-radius: 9px;
+  background: #f4faf5;
+}
+.smart-app-enabled-row .toggle-field {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  color: var(--ink);
+  cursor: pointer;
+}
+.smart-app-enabled-row .toggle-field input[type='checkbox'] {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: var(--green);
+}
+.smart-app-enabled-row .toggle-field span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.smart-app-enabled-row .toggle-field strong {
+  font-size: 12px;
+  font-weight: 800;
+}
+.smart-app-enabled-row .toggle-field small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+.smart-page .field-grid {
+  padding-top: 18px;
+}
+
+/* Add breathing room between the app availability toggle and its settings. */
+.settings-page #appEditor .smart-app-enabled-row {
+  margin-bottom: 18px;
+}
+
+
+/* SMART Apps registry should use the full workspace width instead of the
+   narrow settings-page column, avoiding unused canvas on wide displays. */
+body.settings-page .main-area main {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-left: clamp(24px, 3vw, 48px);
+  padding-right: clamp(24px, 3vw, 48px);
+}
+
+/* Let the registered-applications grid occupy the available content width. */
+#appsList,
+#appsList .smart-app-table-wrap {
+  width: 100%;
+  max-width: 100%;
+}
+#appsList .smart-app-table {
+  width: 100%;
+  min-width: 1040px;
+  table-layout: fixed;
+}
+
+
+/* Balance SMART Apps registry columns; keep the numeric Scopes column compact. */
+#appsList .smart-app-table th:nth-child(1),
+#appsList .smart-app-table td:nth-child(1) { width: 12%; }
+#appsList .smart-app-table th:nth-child(2),
+#appsList .smart-app-table td:nth-child(2) { width: 13%; }
+#appsList .smart-app-table th:nth-child(3),
+#appsList .smart-app-table td:nth-child(3) { width: 18%; }
+#appsList .smart-app-table th:nth-child(4),
+#appsList .smart-app-table td:nth-child(4) { width: 17%; }
+#appsList .smart-app-table th:nth-child(5),
+#appsList .smart-app-table td:nth-child(5) { width: 6%; }
+#appsList .smart-app-table th:nth-child(6),
+#appsList .smart-app-table td:nth-child(6) { width: 14%; }
+#appsList .smart-app-table th:nth-child(7),
+#appsList .smart-app-table td:nth-child(7) { width: 8%; }
+#appsList .smart-app-table th:nth-child(8),
+#appsList .smart-app-table td:nth-child(8) { width: 12%; }
+#appsList .smart-app-table .smart-app-name { min-width: 0; }
+#appsList .smart-app-table .smart-app-urls { min-width: 0; max-width: none; overflow-wrap: anywhere; }
+#appsList .smart-app-table td:nth-child(5) { white-space: nowrap; }
+
+
+/* SMART Apps readability pass: crisp contrast, legible sizing and stronger hierarchy.
+   Scoped to this page so other client-admin screens retain their existing styling. */
+body.settings-page:has(#appEditor) {
+  color: #17251e;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body.settings-page:has(#appEditor) .settings-intro h2 {
+  color: #17251e;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+body.settings-page:has(#appEditor) .settings-intro p {
+  color: #405349;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+body.settings-page:has(#appEditor) #appEditor,
+body.settings-page:has(#appEditor) #appEditor form,
+body.settings-page:has(#appEditor) #appEditor .field-grid,
+body.settings-page:has(#appEditor) #appEditor .selection-fieldset {
+  color: #1d2b23;
+}
+body.settings-page:has(#appEditor) #appEditor .section-heading h3,
+body.settings-page:has(#appEditor) .settings-section > .section-heading h3 {
+  color: #17251e;
+  font-size: 18px;
+  font-weight: 800;
+}
+body.settings-page:has(#appEditor) #appEditor .section-heading p,
+body.settings-page:has(#appEditor) .settings-section > .section-heading p {
+  color: #52645a;
+  font-size: 13px;
+  font-weight: 500;
+}
+body.settings-page:has(#appEditor) #appEditor .field-grid > label {
+  color: #263a2f;
+  font-size: 13px;
+  font-weight: 750;
+}
+body.settings-page:has(#appEditor) #appEditor input:not([type="checkbox"]),
+body.settings-page:has(#appEditor) #appEditor textarea,
+body.settings-page:has(#appEditor) #appEditor select {
+  color: #17251e;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+body.settings-page:has(#appEditor) #appEditor input::placeholder,
+body.settings-page:has(#appEditor) #appEditor textarea::placeholder {
+  color: #68786e;
+  opacity: 1;
+  font-weight: 500;
+}
+body.settings-page:has(#appEditor) #appEditor .field-grid small,
+body.settings-page:has(#appEditor) #appEditor .smart-app-enabled-row small {
+  color: #52645a;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+body.settings-page:has(#appEditor) #appEditor .selection-fieldset legend,
+body.settings-page:has(#appEditor) #appEditor .selection-options label,
+body.settings-page:has(#appEditor) #appEditor .toggle-field strong {
+  color: #24382d;
+  font-size: 13px;
+  font-weight: 750;
+}
+body.settings-page:has(#appEditor) #appScopeOptions label span {
+  color: #24382d;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+body.settings-page:has(#appEditor) .smart-app-toolbar,
+body.settings-page:has(#appEditor) .smart-app-toolbar label,
+body.settings-page:has(#appEditor) .smart-app-count {
+  color: #34483d;
+  font-size: 13px;
+  font-weight: 650;
+}
+body.settings-page:has(#appEditor) .smart-app-search input,
+body.settings-page:has(#appEditor) .smart-app-page-size select {
+  color: #17251e;
+  font-size: 14px;
+  font-weight: 600;
+}
+body.settings-page:has(#appEditor) .smart-app-table {
+  color: #1c2b22;
+  font-size: 13px;
+  line-height: 1.5;
+}
+body.settings-page:has(#appEditor) .smart-app-table th {
+  color: #263a2f;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .035em;
+}
+body.settings-page:has(#appEditor) .smart-app-table td {
+  color: #26382e;
+  font-size: 13px;
+  font-weight: 500;
+}
+body.settings-page:has(#appEditor) .smart-app-table .smart-app-name strong {
+  color: #17251e;
+  font-size: 13px;
+  font-weight: 800;
+}
+body.settings-page:has(#appEditor) .smart-app-id {
+  color: #34483d;
+  font-size: 11px;
+  font-weight: 600;
+}
+body.settings-page:has(#appEditor) .smart-app-urls {
+  color: #26382e;
+  font-size: 12px;
+  font-weight: 550;
+}
+body.settings-page:has(#appEditor) .smart-app-status {
+  font-size: 11px;
+  font-weight: 850;
+}
+body.settings-page:has(#appEditor) .smart-app-table .muted {
+  color: #68786e;
+}
+body.settings-page:has(#appEditor) #appEditor button,
+body.settings-page:has(#appEditor) .smart-app-row-actions button,
+body.settings-page:has(#appEditor) .smart-app-pagination button {
+  font-size: 13px;
+  font-weight: 750;
+}
+@media (max-width: 700px) {
+  body.settings-page:has(#appEditor) .settings-intro h2 {
+    font-size: 23px;
+  }
+  body.settings-page:has(#appEditor) .settings-intro p {
+    font-size: 14px;
+  }
+}
+
+
+/* SMART Apps: compact, readable mobile registry.
+   Scoped to this page's registry so Users and other tables are unaffected. */
+@media (max-width: 760px) {
+  .smart-app-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    justify-content: start;
+    gap: 10px 12px;
+    width: 100%;
+    min-height: 0;
+    height: auto;
+    padding: 14px 0 4px;
+  }
+
+  .smart-app-search {
+    display: block;
+    grid-column: 1 / -1;
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .smart-app-search input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .smart-app-page-size {
+    display: inline-flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+
+  .smart-app-page-size select {
+    min-width: 68px;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .smart-app-count {
+    justify-self: end;
+    align-self: center;
+    font-size: 13px;
+    line-height: 1.35;
+    text-align: right;
+    white-space: normal;
+  }
+
+  .smart-app-grid-container {
+    width: 100%;
+    min-width: 0;
+    margin-top: 12px;
+  }
+
+  .smart-app-table-wrap {
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .smart-app-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+  }
+
+  .smart-app-table thead {
+    display: none;
+  }
+
+  .smart-app-table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+  }
+
+  .smart-app-table tbody tr {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(24, 62, 39, 0.05);
+  }
+
+  .smart-app-table tbody td,
+  .smart-app-table tbody td.smart-app-name,
+  .smart-app-table tbody td.smart-app-urls {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    padding: 9px 0;
+    border: 0;
+    border-bottom: 1px solid #edf1ee;
+    line-height: 1.45;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .smart-app-table tbody td:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .smart-app-table tbody td::before {
+    display: block;
+    margin: 0 0 4px;
+    color: var(--ink-soft);
+    font-size: 10px;
+    line-height: 1.3;
+    font-weight: 800;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    content: attr(data-label);
+  }
+
+  .smart-app-table .smart-app-name strong {
+    font-size: 16px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+
+  .smart-app-id {
+    display: block;
+    max-width: 100%;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .smart-app-urls {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .smart-app-row-actions {
+    display: flex;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 4px;
+  }
+
+  .smart-app-row-actions button {
+    flex: 0 0 auto;
+    min-width: 84px;
+    min-height: 42px;
+    padding: 8px 14px;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .smart-app-pagination {
+    padding: 12px 0 0;
+  }
+}
+
+
+/* SMART Apps mobile sizing correction.
+   The ID selector below intentionally overrides the desktop fixed table
+   minimum width so the mobile application cards stay inside their panel. */
+@media (max-width: 760px) {
+  body.settings-page:has(#appsList) .main-area main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 14px 12px 24px;
+    overflow-x: clip;
+  }
+
+  body.settings-page:has(#appsList) .settings-section {
+    width: 100%;
+    min-width: 0;
+    padding: 16px 14px 18px;
+    overflow: hidden;
+  }
+
+  body.settings-page:has(#appsList) .smart-app-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 10px;
+    padding-top: 12px;
+  }
+
+  body.settings-page:has(#appsList) .smart-app-page-size {
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  body.settings-page:has(#appsList) .smart-app-page-size select {
+    min-width: 60px;
+    min-height: 40px;
+    padding: 6px 8px;
+  }
+
+  body.settings-page:has(#appsList) .smart-app-count {
+    max-width: 100%;
+    font-size: 12px;
+  }
+
+  body.settings-page:has(#appsList) #appsList,
+  body.settings-page:has(#appsList) #appsList .smart-app-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+    overflow: visible;
+  }
+
+  /* Override the desktop #appsList table min-width: 1040px rule. */
+  body.settings-page:has(#appsList) #appsList .smart-app-table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    table-layout: auto;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+    gap: 10px;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody tr {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 12px 14px;
+    overflow: hidden;
+    border-radius: 12px;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 7px 0;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td::before {
+    margin-bottom: 3px;
+    font-size: 10px;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-id,
+  body.settings-page:has(#appsList) #appsList .smart-app-urls {
+    max-width: 100%;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-row-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 8px;
+    padding-top: 5px;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-row-actions button {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 76px;
+    min-height: 40px;
+    padding: 7px 12px;
+    white-space: nowrap;
+  }
+
+  body.settings-page:has(#appsList) .smart-app-grid-container {
+    margin-top: 8px;
+  }
+
+  body.settings-page:has(#appsList) .smart-app-pagination {
+    padding-top: 10px;
+  }
+}
+
+/* SMART Apps mobile: make field labels visually distinct from their values. */
+@media (max-width: 760px) {
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td {
+    color: #172b22;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td::before {
+    display: table;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 7px;
+    padding: 4px 8px;
+    border-left: 3px solid #168044;
+    border-radius: 4px;
+    background: #eef6f0;
+    color: #52665b;
+    font-size: 11px;
+    line-height: 1.35;
+    font-weight: 800;
+    letter-spacing: 0.055em;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table .smart-app-name strong {
+    color: #14271e;
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-id,
+  body.settings-page:has(#appsList) #appsList .smart-app-urls {
+    color: #172b22;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.55;
+  }
+}
+
+
+/* SMART Apps: compact, scannable mobile registry cards.
+   Desktop table layout is intentionally unaffected. */
+@media (max-width: 760px) {
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody {
+    gap: 14px;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "application status"
+      "appid appid"
+      "auth auth"
+      "logout logout"
+      "scopes launch"
+      "actions actions";
+    align-items: start;
+    column-gap: 14px;
+    row-gap: 0;
+    padding: 14px 16px 12px;
+    background: #fff;
+    border: 1px solid #dce7df;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(22, 64, 39, 0.045);
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td {
+    min-width: 0;
+    margin: 0;
+    padding: 10px 0;
+    border-bottom: 1px solid #edf2ee;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td::before {
+    display: block;
+    width: auto;
+    margin: 0 0 5px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #64756b;
+    font-size: 10px;
+    line-height: 1.25;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(1) {
+    grid-area: application;
+    align-self: center;
+    padding-top: 4px;
+    padding-bottom: 10px;
+    border-bottom: 0;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(1)::before {
+    display: none;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(1) strong {
+    display: block;
+    color: #14271e;
+    font-size: 17px;
+    line-height: 1.3;
+    font-weight: 800;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(2) {
+    grid-area: appid;
+    border-top: 1px solid #edf2ee;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(3) {
+    grid-area: auth;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(4) {
+    grid-area: logout;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(5) {
+    grid-area: scopes;
+    align-self: stretch;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(6) {
+    grid-area: launch;
+    align-self: stretch;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(7) {
+    grid-area: status;
+    justify-self: end;
+    align-self: center;
+    padding: 4px 0 10px;
+    border-bottom: 0;
+    text-align: right;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(7)::before {
+    display: none;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(8) {
+    grid-area: actions;
+    padding-top: 12px;
+    padding-bottom: 2px;
+    border-bottom: 0;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table .smart-app-id {
+    display: block;
+    color: #23382d;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table .smart-app-urls {
+    color: #24372d;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(5),
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(6) {
+    border-bottom: 1px solid #edf2ee;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table .smart-app-row-actions {
+    gap: 10px;
+    padding: 0;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table .smart-app-row-actions button {
+    min-width: 88px;
+    min-height: 40px;
+    font-weight: 700;
+  }
+
+  body.settings-page:has(#appsList) .smart-app-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 12px;
+  }
+
+  body.settings-page:has(#appsList) .smart-app-search {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  body.settings-page:has(#appsList) .smart-app-page-size {
+    grid-column: 1;
+    justify-self: start;
+    flex-direction: row;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  body.settings-page:has(#appsList) .smart-app-count {
+    grid-column: 2;
+    justify-self: end;
+    align-self: center;
+    text-align: right;
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 380px) {
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody tr {
+    column-gap: 10px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table .smart-app-row-actions button {
+    min-width: 80px;
+  }
+}
+
+
+/* SMART Apps action controls: recognizable icons, compact touch targets. */
+body.settings-page:has(#appsList) #appsList .smart-app-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 8px;
+  font-weight: 700;
+}
+
+body.settings-page:has(#appsList) #appsList .smart-app-action-icon {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.settings-page:has(#appsList) #appsList .smart-app-action-btn.is-destructive {
+  color: #a83232;
+  border-color: #e7caca;
+}
+
+body.settings-page:has(#appsList) #appsList .smart-app-action-btn.is-destructive:hover {
+  background: #fff5f5;
+  border-color: #d99b9b;
+}
+
+@media (max-width: 760px) {
+  body.settings-page:has(#appsList) #appsList .smart-app-action-btn {
+    width: 48px;
+    min-width: 48px;
+    min-height: 44px;
+    padding: 10px;
+    border-radius: 10px;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-action-icon {
+    width: 19px;
+    height: 19px;
+    flex-basis: 19px;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-action-text {
+    display: none;
+  }
+}
+
+/* Final SMART Apps mobile polish: keep the Actions label and controls inline,
+   and make field labels clearly secondary to their values. */
+@media (max-width: 760px) {
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td {
+    color: #172b22;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td::before {
+    color: #718278;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.075em;
+    line-height: 1.3;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(2),
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(3),
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(4),
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(5),
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(6) {
+    color: #14271e;
+    font-size: 15px;
+    font-weight: 650;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(8) {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+    white-space: nowrap;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(8)::before {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0 2px 0 0;
+    padding: 0;
+    color: #718278;
+    background: transparent;
+    border: 0;
+    font-size: 10px;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-table .smart-app-row-actions {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-action-btn {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px;
+    white-space: nowrap;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-action-icon {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-action-text {
+    display: inline;
+    font-size: 13px;
+    line-height: 1;
+  }
+}
+
+@media (max-width: 380px) {
+  body.settings-page:has(#appsList) #appsList .smart-app-table tbody td:nth-child(8) {
+    gap: 7px;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-row-actions {
+    gap: 6px;
+  }
+
+  body.settings-page:has(#appsList) #appsList .smart-app-action-btn {
+    width: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    padding: 9px;
   }
 }

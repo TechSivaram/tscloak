@@ -70,6 +70,15 @@
                   <p>Configure application-specific authorization settings.</p>
                 </div>
               </div>
+              <div class="smart-app-enabled-row">
+                <label class="toggle-field">
+                  <input type="checkbox" name="enabled" checked />
+                  <span>
+                    <strong>Enable this SMART app</strong>
+                    <small>Disabled applications cannot initiate SMART authorization.</small>
+                  </span>
+                </label>
+              </div>
               <div class="field-grid">
                 <label
                   >Application name<input
@@ -125,10 +134,6 @@
                   />
                   <div class="selection-options" id="appScopeOptions"></div>
                 </fieldset>
-                <label class="toggle-field"
-                  ><input type="checkbox" name="enabled" checked /> Enable this
-                  SMART app</label
-                >
               </div>
               <div class="settings-actions">
                 <button type="button" class="secondary" id="cancelApp">
@@ -169,7 +174,7 @@
               </label>
               <span id="appsCount" class="smart-app-count" aria-live="polite"></span>
             </div>
-            <div id="appsList" class="field-grid" aria-live="polite"></div>
+            <div id="appsList" class="smart-app-grid-container" aria-live="polite"></div>
             <div id="appsPagination" class="smart-app-pagination" aria-label="SMART applications pages"></div>
           </section>
         </main>
