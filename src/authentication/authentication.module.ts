@@ -5,9 +5,10 @@ import { AuthenticationService } from './authentication.service';
 
 import { ClientsModule } from 'src/clients/clients.module';
 import { IdentityModule } from '../identity/identity.module';
+import { SmartModule } from '../smart/smart.module';
 
 @Module({
-  imports: [IdentityModule, ClientsModule],
+  imports: [IdentityModule, ClientsModule, SmartModule],
 
   providers: [AuthenticationService],
 

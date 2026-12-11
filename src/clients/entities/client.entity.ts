@@ -10,7 +10,7 @@ import {
 
 import { User } from '../../identity/entities/user.entity';
 import { InteractionMode } from '../enums/interaction-mode.enum';
-import { ClientSmartConfig } from './client-smart-config.entity';
+import { ClientSmartConfig } from '../../smart/entities/client-smart-config.entity';
 
 @Entity('clients')
 export class Client {

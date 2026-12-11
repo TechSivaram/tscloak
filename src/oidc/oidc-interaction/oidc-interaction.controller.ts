@@ -25,6 +25,7 @@ import {
 
 import { AuthenticationService } from '../../authentication/authentication.service';
 import { ClientsService } from '../../clients/clients.service';
+import { SmartApplicationService } from '../../smart/services/smart-application.service';
 import { InteractionMode } from '../../clients/enums/interaction-mode.enum';
 import { FederationService } from '../../federation/federation.service';
 import { MfaService } from '../../mfa/services/mfa.service';
@@ -61,6 +62,7 @@ export class OidcInteractionController {
     private readonly authenticationService: AuthenticationService,
     private readonly oidcService: OidcService,
     private readonly clientsService: ClientsService,
+    private readonly smartApplicationService: SmartApplicationService,
     private readonly federationService: FederationService,
     private readonly mfaService: MfaService,
     private readonly oidcMfaChallengeService: OidcMfaChallengeService,
@@ -126,7 +128,7 @@ export class OidcInteractionController {
 
     const smartAppResolution =
       !client && typeof clientId === 'string' && clientId && redirectUri
-        ? await this.clientsService.findSmartApplicationByAppIdAndRedirectUri(
+        ? await this.smartApplicationService.findSmartApplicationByAppIdAndRedirectUri(
             clientId,
             redirectUri,
           )

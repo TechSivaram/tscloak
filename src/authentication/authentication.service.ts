@@ -3,6 +3,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import * as argon2 from 'argon2';
 
 import { ClientsService } from '../clients/clients.service';
+import { SmartApplicationService } from '../smart/services/smart-application.service';
 import { User } from '../identity/entities/user.entity';
 import { IdentityService } from '../identity/identity.service';
 
@@ -11,6 +12,7 @@ export class AuthenticationService {
   constructor(
     private readonly identityService: IdentityService,
     private readonly clientsService: ClientsService,
+    private readonly smartApplicationService: SmartApplicationService,
   ) {}
 
   async authenticate(
@@ -29,7 +31,7 @@ export class AuthenticationService {
 
     if (!normalClient) {
       const smartResolution = redirect_uri
-        ? await this.clientsService.findSmartApplicationByAppIdAndRedirectUri(
+        ? await this.smartApplicationService.findSmartApplicationByAppIdAndRedirectUri(
             client_id,
             redirect_uri,
           )

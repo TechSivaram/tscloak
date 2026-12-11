@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ClientsService } from '../../clients/clients.service';
+import { SmartApplicationService } from './smart-application.service';
 import { Client } from '../../clients/entities/client.entity';
 
 export interface ResolvedSmartOidcClient {
@@ -17,7 +17,9 @@ export interface ResolvedSmartOidcClient {
  */
 @Injectable()
 export class SmartClientResolutionService {
-  constructor(private readonly clientsService: ClientsService) {}
+  constructor(
+    private readonly smartApplicationService: SmartApplicationService,
+  ) {}
 
   async resolve(
     clientId: string,
@@ -33,7 +35,9 @@ export class SmartClientResolutionService {
     // the ID-token audience and expose its own logout redirect allowlist.
     if (isEndSessionRequest) {
       const logoutApp =
-        await this.clientsService.findEnabledSmartApplicationByAppId(clientId);
+        await this.smartApplicationService.findEnabledSmartApplicationByAppId(
+          clientId,
+        );
       if (!logoutApp) return null;
 
       return {
@@ -57,7 +61,7 @@ export class SmartClientResolutionService {
     if (!redirectUri) return null;
 
     const resolved =
-      await this.clientsService.findSmartApplicationByAppIdAndRedirectUri(
+      await this.smartApplicationService.findSmartApplicationByAppIdAndRedirectUri(
         clientId,
         redirectUri,
       );

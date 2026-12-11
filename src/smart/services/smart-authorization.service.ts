@@ -1,11 +1,15 @@
 import { Injectable } from '@nestjs/common';
+import { SmartApplicationService } from './smart-application.service';
 import { ClientsService } from '../../clients/clients.service';
 import { isSmartScope, isSmartScopeAllowed } from '../constants/smart-scopes';
 
 /** Handles SMART App Launch authorization validation within the OIDC lifecycle. */
 @Injectable()
 export class SmartAuthorizationService {
-  constructor(private readonly clientsService: ClientsService) {}
+  constructor(
+    private readonly clientsService: ClientsService,
+    private readonly smartApplicationService: SmartApplicationService,
+  ) {}
 
   async handleAuthorizationRequest(ctx: any, next: () => Promise<any>) {
     if (ctx.method !== 'GET' || ctx.path !== '/auth') return next();
@@ -43,7 +47,7 @@ export class SmartAuthorizationService {
     // parent client using the exact appId + redirect_uri combination.
     const smartResolution = normalClient
       ? null
-      : await this.clientsService.findSmartApplicationByAppIdAndRedirectUri(
+      : await this.smartApplicationService.findSmartApplicationByAppIdAndRedirectUri(
           clientId,
           requestedRedirect,
         );

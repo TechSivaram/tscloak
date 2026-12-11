@@ -8,12 +8,14 @@ import { MfaModule } from 'src/mfa/mfa.module';
 import { RegistrationModule } from 'src/registration/registration.module';
 import { SecurityModule } from 'src/security/security.module';
 import { ClientsModule } from '../clients/clients.module';
+import { SmartModule } from '../smart/smart.module';
 
 @Module({
   imports: [
     IdentityModule,
     //AuthenticationModule,
     ClientsModule,
+    SmartModule,
     SecurityModule,
     RegistrationModule,
     AdminModule,
@@ -26,7 +28,8 @@ import { ClientsModule } from '../clients/clients.module';
         children: [
           IdentityModule, // Resolves to: /api + /users = /api/users
           // AuthenticationModule, // Resolves to: /api + /auth  = /api/auth/login
-          ClientsModule, // Resolves to: /api + /clients
+          ClientsModule,
+          SmartModule, // Resolves to: /api + /clients
           SecurityModule, // Resolves to: /api + /security
           RegistrationModule, // Resolves to: /api + /registration
           AdminModule, // Resolves to: /api + /admin

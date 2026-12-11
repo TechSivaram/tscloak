@@ -19,6 +19,7 @@ import { ClientsService } from '../../clients/clients.service';
 import { SmartAuthorizationService } from '../../smart/services/smart-authorization.service';
 import { SmartClientResolutionService } from '../../smart/services/smart-client-resolution.service';
 import { SmartTokenService } from '../../smart/services/smart-token.service';
+import { SmartApplicationService } from '../../smart/services/smart-application.service';
 import { OidcClientAdapter } from '../adapters/oidc-client.adapter/oidc-client.adapter';
 import { OidcAdapter } from '../adapters/oidc.adapter/oidc.adapter';
 import { oidcRequestContext } from '../oidc-request-context';
@@ -39,6 +40,7 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
     private readonly smartAuthorizationService: SmartAuthorizationService,
     private readonly smartClientResolutionService: SmartClientResolutionService,
     private readonly smartTokenService: SmartTokenService,
+    private readonly smartApplicationService: SmartApplicationService,
   ) {}
 
   /**
@@ -572,7 +574,7 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
               // Resolve them from the SMART Applications table first so the
               // confirmation page displays the registered SMART app name.
               const smartApp = clientId
-                ? await this.clientsService.findEnabledSmartApplicationByAppId(
+                ? await this.smartApplicationService.findEnabledSmartApplicationByAppId(
                     clientId,
                   )
                 : null;

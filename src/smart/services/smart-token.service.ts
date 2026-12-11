@@ -1,11 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { ClientsService } from '../../clients/clients.service';
+import { SmartApplicationService } from './smart-application.service';
 import { expandSmartScopeGrants } from '../constants/smart-scopes';
 
 /** Owns SMART-specific access-token claims and FHIR resource-server policy. */
 @Injectable()
 export class SmartTokenService {
-  constructor(private readonly clientsService: ClientsService) {}
+  constructor(
+    private readonly clientsService: ClientsService,
+    private readonly smartApplicationService: SmartApplicationService,
+  ) {}
 
   /** Adds the opaque EHR launch context to SMART access tokens at issuance/refresh. */
   getExtraTokenClaims(ctx: any): Record<string, string> | undefined {
@@ -43,7 +47,7 @@ export class SmartTokenService {
           ? requestBody.redirect_uri
           : undefined;
     const smartResolution = tokenRedirectUri
-      ? await this.clientsService.findSmartApplicationByAppIdAndRedirectUri(
+      ? await this.smartApplicationService.findSmartApplicationByAppIdAndRedirectUri(
           client.clientId,
           tokenRedirectUri,
         )
