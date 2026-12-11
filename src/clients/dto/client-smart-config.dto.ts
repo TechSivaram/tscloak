@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { SMART_SUPPORTED_SCOPES } from '../smart-scopes';
+import { SMART_SUPPORTED_SCOPES } from '../../smart/constants/smart-scopes';
 import {
   IsArray,
   IsBoolean,

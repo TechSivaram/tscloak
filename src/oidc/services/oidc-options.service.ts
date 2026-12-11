@@ -4,7 +4,7 @@ import {
   isSmartScope,
   isSmartScopeAllowed,
   SMART_SUPPORTED_SCOPES,
-} from '../../clients/smart-scopes';
+} from '../../smart/constants/smart-scopes';
 import { ConfigService } from '@nestjs/config';
 import { readFile } from 'fs/promises';
 import { interactionPolicy } from 'oidc-provider';

@@ -9,7 +9,7 @@ import type { AuthenticatedRequest } from 'src/security/types/authenticated-requ
 import { ClientsService } from './clients.service';
 import { ClientSmartConfigDto } from './dto/client-smart-config.dto';
 import { ClientSmartConfig } from './entities/client-smart-config.entity';
-import { SMART_SUPPORTED_SCOPES } from './smart-scopes';
+import { SMART_SUPPORTED_SCOPES } from '../smart/constants/smart-scopes';
 
 @ApiTags('Client Admin SMART Configuration')
 @Controller('client-admin/smart-config')

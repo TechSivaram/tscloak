@@ -3,7 +3,7 @@ import { ClientsService } from '../../../clients/clients.service';
 import {
   expandSmartScopeGrants,
   SMART_SUPPORTED_SCOPES,
-} from '../../../clients/smart-scopes';
+} from '../../../smart/constants/smart-scopes';
 import { Client } from '../../../clients/entities/client.entity';
 import { InteractionMode } from '../../../clients/enums/interaction-mode.enum';
 import { oidcRequestContext } from '../../oidc-request-context';

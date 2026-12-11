@@ -18,7 +18,7 @@ import {
 import { ClientSmartConfigDto } from './dto/client-smart-config.dto';
 import { InteractionMode } from './enums/interaction-mode.enum';
 import { ClientRepository } from './repositories/client.repository';
-import { isSmartScopeAllowed } from './smart-scopes';
+import { isSmartScopeAllowed } from '../smart/constants/smart-scopes';
 
 export interface CreateClientInput {
   name: string;
