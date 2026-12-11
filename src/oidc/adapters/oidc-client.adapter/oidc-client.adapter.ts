@@ -7,11 +7,13 @@ import {
 import { Client } from '../../../clients/entities/client.entity';
 import { InteractionMode } from '../../../clients/enums/interaction-mode.enum';
 import { oidcRequestContext } from '../../oidc-request-context';
+import { SmartClientResolutionService } from '../../../smart/services/smart-client-resolution.service';
 
 export class OidcClientAdapter {
   constructor(
     private readonly clientsService: ClientsService,
     private readonly config: ConfigService,
+    private readonly smartClientResolutionService: SmartClientResolutionService,
   ) {}
 
   /**
@@ -34,57 +36,22 @@ export class OidcClientAdapter {
       return this.toOidcClient(client);
     }
 
-    // For SMART, client_id carries the SMART App ID. Resolve it together
-    // with redirect_uri, then use the owning TSCloak client internally.
-    // oidc-provider invokes find() for both /auth and /token; in both cases
-    // the request context contains the parsed request parameters.
-    const request = oidcRequestContext.getStore();
-    const requestPath = (request?.path ?? '').split('?')[0];
-    const isEndSessionRequest =
-      request?.oidc?.route === 'end_session' ||
-      request?.oidc?.route === 'session.end' ||
-      requestPath === '/session/end';
+    // SMART App IDs are resolved by the SMART module. The adapter only maps
+    // the resolved parent client and app-specific metadata to oidc-provider.
+    const resolvedSmartClient = await this.smartClientResolutionService.resolve(
+      clientId,
+      oidcRequestContext.getStore(),
+    );
 
-    // RP-Initiated Logout has no original redirect_uri parameter. Resolve the
-    // app from the ID-token audience (client_id) and expose its own registered
-    // post-logout redirect allowlist to oidc-provider.
-    if (isEndSessionRequest) {
-      const logoutApp =
-        await this.clientsService.findEnabledSmartApplicationByAppId(clientId);
-      if (!logoutApp) return undefined;
-
-      return this.toOidcClient(logoutApp.parentClient, {
-        appId: clientId,
-        redirectUris: logoutApp.app.redirectUris ?? [],
-        allowedScopes: logoutApp.app.allowedScopes ?? [],
-        postLogoutRedirectUris: logoutApp.app.postLogoutRedirectUris ?? [],
-      });
+    if (!resolvedSmartClient || !resolvedSmartClient.parentClient.enabled) {
+      return undefined;
     }
 
-    const params = request?.oidc?.params ?? {};
-    const query = (request as any)?.query ?? {};
-    const redirectUri =
-      typeof params.redirect_uri === 'string'
-        ? params.redirect_uri
-        : typeof query.redirect_uri === 'string'
-          ? query.redirect_uri
-          : undefined;
-
-    if (!redirectUri) return undefined;
-
-    const resolved =
-      await this.clientsService.findSmartApplicationByAppIdAndRedirectUri(
-        clientId,
-        redirectUri,
-      );
-
-    if (!resolved) return undefined;
-
-    return this.toOidcClient(resolved.parentClient, {
-      appId: clientId,
-      redirectUris: resolved.app.redirectUris ?? [],
-      allowedScopes: resolved.app.allowedScopes ?? [],
-      postLogoutRedirectUris: resolved.app.postLogoutRedirectUris ?? [],
+    return this.toOidcClient(resolvedSmartClient.parentClient, {
+      appId: resolvedSmartClient.appId,
+      redirectUris: resolvedSmartClient.redirectUris,
+      allowedScopes: resolvedSmartClient.allowedScopes,
+      postLogoutRedirectUris: resolvedSmartClient.postLogoutRedirectUris,
     });
   }
 

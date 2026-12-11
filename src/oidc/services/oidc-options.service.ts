@@ -20,6 +20,7 @@ import { SigningKeyService } from 'src/signing-keys/services/signing-key/signing
 
 import { ClientsService } from '../../clients/clients.service';
 import { SmartAuthorizationService } from '../../smart/services/smart-authorization.service';
+import { SmartClientResolutionService } from '../../smart/services/smart-client-resolution.service';
 import { OidcClientAdapter } from '../adapters/oidc-client.adapter/oidc-client.adapter';
 import { OidcAdapter } from '../adapters/oidc.adapter/oidc.adapter';
 import { oidcRequestContext } from '../oidc-request-context';
@@ -38,6 +39,7 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
     private readonly clientRegistrationPolicyService: ClientRegistrationPolicyService,
     private readonly clientsService: ClientsService,
     private readonly smartAuthorizationService: SmartAuthorizationService,
+    private readonly smartClientResolutionService: SmartClientResolutionService,
   ) {}
 
   /**
@@ -795,7 +797,11 @@ export class OidcOptionsService implements OidcModuleOptionsFactory {
        * ClientsService
        */
       if (modelName === 'Client') {
-        return new OidcClientAdapter(this.clientsService, this.config);
+        return new OidcClientAdapter(
+          this.clientsService,
+          this.config,
+          this.smartClientResolutionService,
+        );
       }
 
       /**
